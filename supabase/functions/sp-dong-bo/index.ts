@@ -237,7 +237,7 @@ Deno.serve(async (req) => {
     if (!u) return json({ error: 'Cần đăng nhập' }, 401);
     const m = u.app_metadata || {}, q: string[] = Array.isArray(m.permissions) ? m.permissions : [];
     ai = m.name || m.username || 'không rõ';
-    quanTri = m.position === 'supreme' || q.includes('*') || q.includes('settings') || q.includes('sp-sua');
+    quanTri = m.position === 'supreme' || q.includes('*') || q.includes('settings');   // = la_quan_tri(); 'sp-sua' KHÔNG được quét toàn bộ
   }
   try {
     if (kieu === 'ids') return json(await chayIds(Array.isArray(body.ids) ? body.ids : []));

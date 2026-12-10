@@ -12,7 +12,7 @@ Có phần **quản lý** (ẩn / nổi bật / ghi chú Sale / mô tả gửi k
 Nguồn dữ liệu = **hàng hoá KiotViet** (chỉ ĐỌC Kiot). Bỏ hết phần không cần của web Kiot: giỏ hàng, đặt hàng, banner, popup, SEO, tên miền, bài viết, giao diện.
 
 ## Phạm vi
-- Thư mục: `D:\catalog-sp` (anh dặn để NGOÀI Desktop). Repo dự kiến: `hh-vibecode/catalog-sp` (CHƯA tạo — xem VIEC.md).
+- Thư mục: `D:\catalog-sp` (anh dặn để NGOÀI Desktop). Repo: `hh-vibecode/catalog-sp`, web: https://hh-vibecode.github.io/catalog-sp/ (Pages từ nhánh main).
 - Chỉ sửa / commit repo này. `mkt-sale-app`, `qc-cskh`, `ke-toan`, `van-hanh-don` là repo khác — CHỈ ĐỌC từ đây.
 - Supabase `bcrpxfvvjsjpvbksqzls` dùng CHUNG với các app khác. Đọc trước:
   https://github.com/hh-vibecode/mkt-sale-app/blob/main/QUY-UOC-DUNG-CHUNG-SUPABASE.md

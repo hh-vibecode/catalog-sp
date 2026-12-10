@@ -16,14 +16,14 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 ## 2. ĐÃ LÀM (10/12/2026) — trạng thái từng phần
 | Phần | Trạng thái | Ghi chú |
 |---|---|---|
-| Thư mục `D:\catalog-sp`, git init (nhánh main) | xong | CHƯA có remote, CHƯA tạo repo GitHub |
+| Thư mục + git (nhánh main) | xong | Repo **hh-vibecode/catalog-sp** (public) + Pages https://hh-vibecode.github.io/catalog-sp/ (tạo 10/12 ~15:00). Có 2 bản thư mục `D:\catalog-sp` và `Desktop\catalog-sp` — xem mục 5 |
 | `sp-keys.local.txt` | xong | ghép từ vh-keys (SUPABASE_ACCESS_TOKEN, GITHUB_TOKEN) + khoá Kiot của mkt-sale-app + SP_CRON_KEY ngẫu nhiên |
 | CSDL `supabase-schema-sp.sql` | **ĐÃ CHẠY trên Supabase** | bảng sp_chi_nhanh, sp_nhom, sp_hang, sp_gia_von, sp_mau, sp_tuy_chinh, sp_dong_bo, sp_moc; view sp_mau_v; hàm (mục 3) |
 | Secrets Supabase `SP_KIOT_CLIENT_ID / SECRET / RETAILER`, `SP_CRON_KEY` | **ĐÃ ĐẨY** | khoá Kiot là khoá chung của shop: đổi khoá Kiot thì đổi cả ở đây |
 | Edge Function `sp-dong-bo` | **ĐÃ DEPLOY** | `supabase/functions/sp-dong-bo/index.ts` |
 | pg_cron `sp-dong-bo-15p` (8,23,38,53 mỗi giờ) + `sp-dong-bo-dem` (19:10 UTC = 2h10 VN, quét toàn bộ) | **ĐANG CHẠY** | muốn dừng: `select cron.unschedule('sp-dong-bo-15p'); select cron.unschedule('sp-dong-bo-dem');` |
 | Quét toàn bộ lần đầu | xong 10/12 ~14:45 VN | 35 giây: 7.718 mã hàng → 3.811 sản phẩm (gộp biến thể); 2.809 đang KD, 2.428 có ảnh, 1.844 còn hàng; 85 nhóm, 3 chi nhánh; sp_hang ~8 MB |
-| `index.html` (giao diện catalog + quản lý) | **BẢN NHÁP, CHƯA CHẠY THỬ LẦN NÀO** | viết xong 1 lượt, chưa mở trình duyệt, chưa kiểm cú pháp. Phiên sau phải kiểm kỹ từ đầu |
+| `index.html` (giao diện catalog + quản lý) | **ĐÃ LÊN WEB (v2)**, chạy thử bằng dữ liệu thật + phiên giả | CHƯA kiểm: đăng nhập tài khoản thật, Sao chép ảnh vào clipboard, Chia sẻ trên điện thoại thật (mục 4) |
 | Đăng ký tiền tố `sp_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app) | xong (phiên MKT commit) | |
 
 ## 3. THIẾT KẾ ĐANG CÓ
@@ -54,24 +54,22 @@ lượt sau (EdgeRuntime.waitUntil), lượt cuối `sp_danh_dau_xoa` (chỉ khi
 **Đăng nhập:** Edge Function `dang-nhap` dùng chung (tài khoản app MKT). Trang lưu phiên ở localStorage khoá RIÊNG `spPhien` / `spTk`
 (cùng tên miền hh-vibecode.github.io với app MKT — KHÔNG dùng khoá `sbPhien` của MKT để khỏi đè phiên nhau).
 
-**Giao diện (index.html nháp):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
+**Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
 cây nhóm bên trái (điện thoại: ngăn kéo), lọc Còn hàng / Gồm ngừng KD / lọc quản lý, sắp xếp, cuộn tải thêm 48 / lần.
 Chi tiết: ảnh lớn + vuốt + dải ảnh nhỏ, Sao chép ảnh (clipboard PNG) / Tải về / Chia sẻ (Web Share, gửi Zalo trên điện thoại) / chọn nhiều ảnh;
-chọn mẫu theo từng thuộc tính; giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (tồn / khách đặt / có thể bán), bảng tất cả mẫu;
+chọn mẫu theo từng thuộc tính (sản phẩm có nhiều đơn vị tính thì thêm thuộc tính "ĐƠN VỊ"; giá trị trùng hoa/thường gộp lại); giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (tồn / khách đặt / có thể bán), bảng tất cả mẫu;
 "Kiểm tồn ngay trên Kiot"; "Chép thông tin gửi khách" (không kèm tồn / giá ĐL); ghi chú Sale (khung vàng); mô tả (HTML Kiot đã lọc thẻ).
 Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh bìa, ẩn ảnh; trang Quản lý: số tổng, nhật ký đồng bộ, nút đồng bộ, ẩn nhóm hàng.
 Ảnh nhỏ trên lưới qua **wsrv.nl** (proxy ảnh công khai) vì CDN Kiot không có ảnh thu nhỏ — lỗi thì tự quay về ảnh gốc.
 
 ## 4. ĐANG NỢ (phiên sau làm)
-1. **Kiểm `index.html` từ đầu**: cú pháp, đăng nhập thật, lưới, lọc (đặc biệt `and=(tim.ilike...)`, `nhom_duong=cs.{}`, `ton_cn->cXXX=gt.0` qua PostgREST),
-   chi tiết, sao chép / tải / chia sẻ ảnh (Chrome máy tính + điện thoại), kiểm tồn ngay, quản lý. Xem trên điện thoại.
-2. Tạo repo GitHub + bật Pages: `scripts/tao-repo.js` (repo public như các app khác; dữ liệu nằm sau đăng nhập). Rồi báo anh link
-   https://hh-vibecode.github.io/catalog-sp/
-3. Kiểm `lastModifiedFrom` của Kiot hiểu giờ VN hay UTC (lượt 'moi' đang gửi giờ VN, lùi 20 phút). Nếu Kiot hiểu UTC thì đang sót 7 tiếng
-   → so `sp_hang.sua_kiot` mới nhất với Kiot sau vài lượt 15 phút.
-4. Theo dõi nhật ký `sp_dong_bo` vài ngày (lượt lỗi, thời gian), lượt quét đêm 2h10.
+1. **Thử bằng tài khoản thật** (Claude không có mật khẩu nên chưa thử được): đăng nhập, Sao chép ảnh (Chrome máy tính → dán Zalo),
+   Chia sẻ ảnh trên điện thoại thật (Android + iPhone), Kiểm tồn ngay, ✏ Sửa / ảnh bìa / ẩn ảnh. Anh báo lỗi gì thì ghi vào đây.
+2. Theo dõi nhật ký `sp_dong_bo` vài ngày (lượt lỗi, thời gian), lượt quét đêm 2h10 VN (lượt đầu: đêm 10 → 11/12).
 
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
+- **2 bản thư mục**: `D:\catalog-sp` (anh dặn để ngoài Desktop) và `C:\Users\HP\Desktop\catalog-sp` (giống hệt lúc 14:53; anh đang mở bản này).
+  Phiên 10/12 chiều sửa + đẩy từ bản Desktop; bản D: đang CŨ hơn và chưa nối remote. Giữ bản nào? Bản còn lại xoá để khỏi sửa nhầm.
 - **Giá đại lý**: đang cho MỌI tài khoản đăng nhập xem (ẩn sau nút "Xem", không bao giờ vào "Chép thông tin gửi khách"). Có cần chỉ Sale Sỉ / quản lý xem?
 - **Giá vốn**: chỉ quản trị (supreme / '*' / 'settings').
 - **Ai sửa catalog**: quản trị + tài khoản có mã quyền `sp-sua` (thêm ở Phân quyền app MKT).
@@ -83,3 +81,12 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
   quét toàn bộ lần đầu 7.718 mã / 35 giây; viết index.html nháp (chưa chạy thử). Anh dặn chỉ bày ra cho luồng khác làm → dừng, ghi sổ này.
+- 10/12/2026 ~15:00 (phiên Catalog, Monsieur Claude): kiểm index.html từ đầu — cú pháp OK; chạy mọi câu lọc PostgREST trên dữ liệu thật
+  (tìm không dấu, nhom_duong=cs, ton_cn->cXXX=gt.0; đếm nhóm 2.809 khớp tổng); chụp thử máy tính + điện thoại (phiên giả, dữ liệu thật).
+  Sửa: (1) Kiot tách mỗi ĐƠN VỊ TÍNH thành 1 mã (Lòng sớ "tờ" 500đ / "tập" 25.000đ cùng thuộc tính) → trước chọn đủ thuộc tính chỉ ra bản đầu,
+  nay Đơn vị là 1 thuộc tính chọn được; (2) gộp giá trị trùng hoa / thường ("bé" / "Bé"); (3) thuộc tính chỉ 1 giá trị không bắt chọn;
+  (4) điện thoại: chi tiết tràn ngang (chip, ảnh bị cắt) + đầu trang 2 dòng; (5) chi tiết thiếu đường nhóm (không tải nhom_duong);
+  (6) mở link #sp= trực tiếp thì ✕ / Esc thoát khỏi app; (7) chip có dấu ' làm vỡ nút; (8) bấm nền tối đóng chi tiết;
+  (9) Edge: 'sp-sua' không còn được quét toàn bộ (chỉ quản trị, khớp sổ) — đã deploy lại.
+  Kiểm: Kiot hiểu lastModifiedFrom là GIỜ VN (Edge gửi đúng, không sót — xong nợ cũ số 3); quyền CSDL giả 3 loại thẻ (Sale / sp-sua / supreme) đúng;
+  Edge 'ids' 4,1 giây, không đăng nhập → 401; ảnh CDN Kiot tải + đổi PNG được. Tạo repo hh-vibecode/catalog-sp + bật Pages.

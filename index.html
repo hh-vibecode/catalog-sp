@@ -165,7 +165,7 @@ table.bang tr.ngung td{color:var(--nhat)}
   aside#ben.mo{transform:none}
   #manBen{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:55}
   #nutNhom{display:inline-flex}
-  .ct{grid-template-columns:1fr;padding:12px}
+  .ct{grid-template-columns:minmax(0,1fr);padding:12px}
   .lop{padding:0}
   .hop{border-radius:0;min-height:100%}
   .hop-dau{border-radius:0}
@@ -174,6 +174,10 @@ table.bang tr.ngung td{color:var(--nhat)}
 @media (max-width:600px){
   .top{flex-wrap:wrap;padding:8px 10px;gap:8px}
   .logo span{display:none}
+  .top .phai{gap:6px;min-width:0}
+  #o-kho{max-width:150px;min-width:0}
+  #nutQl span{display:none}
+  #nutQl{padding:0 9px}
   .tim{order:3;flex-basis:100%;max-width:none}
   main{padding:10px 10px 60px}
   .luoi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -246,7 +250,7 @@ table.bang tr.ngung td{color:var(--nhat)}
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 1, APP_VERSION = '10/12 15:20';
+const APP_BAN = 2, APP_VERSION = '10/12 14:59';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -390,7 +394,7 @@ async function taiTiep() {
   S.dangTai = true; const luot = S.luot;
   $('cuoi').innerHTML = '<span class="xoay"></span>';
   try {
-    const sel = 'mau_id,ten,ma,nhom,so_bien_the,so_anh,anh,gia_min,gia_max,ton_tong,dat_tong,ton_cn,dang_ban,an,noi_bat,co_ghi_chu';
+    const sel = 'mau_id,ten,ma,nhom,nhom_duong,so_bien_the,so_anh,anh,gia_min,gia_max,ton_tong,dat_tong,ton_cn,dang_ban,an,noi_bat,co_ghi_chu';
     const { d, tong } = await api(`/rest/v1/sp_mau_v?select=${sel}&${locQuery()}&limit=${MOI_TRANG}&offset=${S.trang * MOI_TRANG}`,
       { headers: S.trang === 0 ? { Prefer: 'count=exact' } : {}, dem: true });
     if (luot !== S.luot) return;
@@ -459,7 +463,7 @@ async function moChiTiet(id, khongDayLichSu) {
   try {
     const ql = laQuanLy();
     const [bt, tc, mau] = await Promise.all([
-      api(`/rest/v1/sp_hang?mau_id=eq.${id}&da_xoa=is.false&loai=neq.3&select=id,ma,ten,ten_day,thuoc_tinh,anh,gia,gia_dl,ton,ton_tong,dat_tong,dang_ban,don_vi,mo_ta,cap_nhat&order=id`),
+      api(`/rest/v1/sp_hang?mau_id=eq.${id}&da_xoa=is.false&or=(loai.is.null,loai.neq.3)&select=id,ma,ten,ten_day,thuoc_tinh,anh,gia,gia_dl,ton,ton_tong,dat_tong,dang_ban,don_vi,mo_ta,cap_nhat&order=id`),
       api(`/rest/v1/sp_tuy_chinh?mau_id=eq.${id}`),
       MAU[id] ? Promise.resolve([MAU[id]]) : api(`/rest/v1/sp_mau_v?mau_id=eq.${id}`)]);
     if (!bt || !bt.length) { $('hopCt').querySelector('.trong').textContent = 'Không tìm thấy sản phẩm (có thể đã xoá trên Kiot)'; return; }
@@ -468,12 +472,19 @@ async function moChiTiet(id, khongDayLichSu) {
     let von = {};
     if (laQuanTri()) { try { (await api(`/rest/v1/sp_gia_von?id=in.(${bt.map((b) => b.id).join(',')})&select=id,gia_von`) || []).forEach((v) => { von[v.id] = v.gia_von; }); } catch (e) {} }
     bt.sort((a, b) => (b.dang_ban - a.dang_ban) || (a.id === id ? -1 : b.id === id ? 1 : 0) || a.gia - b.gia || a.id - b.id);
-    CT = { mau: m, bt, tc: (tc && tc[0]) || { mau_id: id, anh_an: [] }, von, chon: {}, vt: null, i: 0, chonAnh: new Set(), moGiaDl: false, ql };
+    // Kiot tách mỗi ĐƠN VỊ TÍNH thành 1 mã riêng (vd Lòng sớ "tờ" / "tập" cùng thuộc tính) -> coi đơn vị là 1 thuộc tính để chọn được
+    const coDv = new Set(bt.map((b) => b.don_vi || '')).size > 1;
+    // Kiot gõ tay nên 1 giá trị có nhiều kiểu hoa / thường ("bé" / "Bé", "Cầu siêu" / "Cầu Siêu") -> gộp về kiểu gặp đầu tiên
+    const chuan = {};
+    bt.forEach((b) => (b.thuoc_tinh || []).forEach((a) => { const c = (chuan[a.k] = chuan[a.k] || {}), x = String(a.v ?? '').trim().toLowerCase(); c[x] = c[x] || String(a.v ?? '').trim(); }));
+    bt.forEach((b) => { b.thuoc_tinh = (b.thuoc_tinh || []).map((a) => ({ k: a.k, v: chuan[a.k][String(a.v ?? '').trim().toLowerCase()] })); });
+    CT = { mau: m, bt, tc: (tc && tc[0]) || { mau_id: id, anh_an: [] }, von, chon: {}, vt: null, i: 0, chonAnh: new Set(), moGiaDl: false, ql, coDv };
     if (bt.length === 1) CT.vt = bt[0];
     dungAnh(); veCt();
   } catch (e) { $('hopCt').querySelector('.trong').innerHTML = `<span style="color:var(--do)">Lỗi: ${esc(e.message)}</span>`; }
 }
 function dongCt() { $('lopCt').hidden = true; document.body.style.overflow = ''; CT = null; }
+$('lopCt').addEventListener('click', (e) => { if (e.target === $('lopCt')) history.back(); });
 window.addEventListener('popstate', () => { const m = location.hash.match(/^#sp=(\d+)/); if (m) moChiTiet(+m[1], true); else if (!$('lopCt').hidden) dongCt(); });
 function dungAnh() {   // ảnh bìa -> ảnh biến thể đang chọn -> ảnh các biến thể còn lại (bỏ trùng); Sale không thấy ảnh đã ẩn
   const an = new Set(CT.tc.anh_an || []), ds = [], co = new Set();
@@ -486,25 +497,26 @@ function dungAnh() {   // ảnh bìa -> ảnh biến thể đang chọn -> ảnh
   CT.anh = ds; if (CT.i >= ds.length) CT.i = 0;
 }
 // thuộc tính: nhóm theo tên (KÍCH THƯỚC, CHẤT LIỆU…); chọn từng giá trị -> lọc biến thể
+const tts = (b) => (b.thuoc_tinh || []).concat(CT && CT.coDv ? [{ k: 'ĐƠN VỊ', v: b.don_vi || '—' }] : []);
 function thuocTinh() {
   const ks = [], vs = {};
-  CT.bt.forEach((b) => (b.thuoc_tinh || []).forEach((a) => { if (!vs[a.k]) { vs[a.k] = []; ks.push(a.k); } if (!vs[a.k].includes(a.v)) vs[a.k].push(a.v); }));
+  CT.bt.forEach((b) => tts(b).forEach((a) => { if (!vs[a.k]) { vs[a.k] = []; ks.push(a.k); } if (!vs[a.k].includes(a.v)) vs[a.k].push(a.v); }));
   ks.forEach((k) => vs[k].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true })));
   return { ks, vs };
 }
-const ttCua = (b, k) => ((b.thuoc_tinh || []).find((a) => a.k === k) || {}).v;
+const ttCua = (b, k) => (tts(b).find((a) => a.k === k) || {}).v;
 const khop = (b, chon) => Object.entries(chon).every(([k, v]) => ttCua(b, k) === v);
-const nhanBt = (b) => (b.thuoc_tinh || []).map((a) => a.v).join(' · ') || (b.ten_day && b.ten_day !== b.ten ? b.ten_day.replace(b.ten, '').replace(/^\s*-\s*/, '') : b.ma);
+const nhanBt = (b) => tts(b).map((a) => a.v).join(' · ') ||(b.ten_day && b.ten_day !== b.ten ? b.ten_day.replace(b.ten, '').replace(/^\s*-\s*/, '') : b.ma);
 function chonGiaTri(k, v) {
   if (CT.chon[k] === v) delete CT.chon[k]; else CT.chon[k] = v;
   const hop = CT.bt.filter((b) => khop(b, CT.chon));
-  const { ks } = thuocTinh();
-  CT.vt = hop.length === 1 || (hop.length && ks.every((x) => CT.chon[x])) ? hop[0] : null;
+  const { ks, vs } = thuocTinh();
+  CT.vt = hop.length === 1 || (hop.length && ks.every((x) => CT.chon[x] || vs[x].length === 1)) ? hop[0] : null;
   CT.i = 0; dungAnh(); veCt();
 }
 function chonBienThe(id) {
   const b = CT.bt.find((x) => x.id === id); if (!b) return;
-  CT.vt = b; CT.chon = {}; (b.thuoc_tinh || []).forEach((a) => { CT.chon[a.k] = a.v; });
+  CT.vt = b; CT.chon = {}; tts(b).forEach((a) => { CT.chon[a.k] = a.v; });
   CT.i = 0; dungAnh(); veCt();
 }
 function veCt() {
@@ -548,7 +560,7 @@ function veCt() {
       ${tc.ghi_chu ? `<div class="khoi ghi-chu"><div class="khoi-tieu">Lưu ý cho Sale (không gửi khách)</div><div class="nd">${esc(tc.ghi_chu)}</div></div>` : ''}
       ${ks.length && bt.length > 1 ? `<div class="khoi">${ks.map((k) => `<div class="tt-nhom"><div class="k">${esc(k)}</div><div class="vs">${vs[k].map((v) => {
           const coThe = bt.some((b) => ttCua(b, k) === v && khop(b, Object.fromEntries(Object.entries(CT.chon).filter(([x]) => x !== k))));
-          return `<button class="chip${CT.chon[k] === v ? ' bat' : ''}${coThe ? '' : ' mo'}" onclick='chonGiaTri(${JSON.stringify(k)},${JSON.stringify(v)})'>${esc(v)}</button>`; }).join('')}</div></div>`).join('')}</div>`
+          return `<button class="chip${CT.chon[k] === v ? ' bat' : ''}${coThe ? '' : ' mo'}" onclick="chonGiaTri(${esc(JSON.stringify(k))},${esc(JSON.stringify(v))})">${esc(v)}</button>`; }).join('')}</div></div>`).join('')}</div>`
         : (!ks.length && bt.length > 1 ? `<div class="khoi"><div class="tt-nhom"><div class="k">Mẫu</div><div class="vs">${bt.map((b) => `<button class="chip${vt && vt.id === b.id ? ' bat' : ''}" onclick="chonBienThe(${b.id})">${esc(nhanBt(b))}</button>`).join('')}</div></div></div>` : '')}
       <div class="khoi">
         ${vt ? `
@@ -564,7 +576,7 @@ function veCt() {
           <table class="bang" style="margin-top:10px"><thead><tr><th>Kho</th><th class="so">Tồn</th><th class="so">Khách đặt</th><th class="so">Có thể bán</th></tr></thead><tbody>
             ${tonVt(vt).map((x) => `<tr><td>${esc(x.c.ten)}</td><td class="so">${so(x.t)}</td><td class="so">${so(x.d)}</td><td class="so"><b style="color:${x.t - x.d > 0 ? 'var(--xanh)' : 'var(--nhat)'}">${so(Math.max(0, x.t - x.d))}</b></td></tr>`).join('')}
           </tbody></table>`
-        : `<div class="khoi-tieu">${hop.length} mẫu${Object.keys(CT.chon).length ? ' khớp' : ''} · chọn ${esc(ks.filter((k) => !CT.chon[k]).join(', ').toLowerCase() || 'mẫu')} để xem chi tiết</div>
+        : `<div class="khoi-tieu">${hop.length} mẫu${Object.keys(CT.chon).length ? ' khớp' : ''} · chọn ${esc(ks.filter((k) => !CT.chon[k] && vs[k].length > 1).join(', ').toLowerCase() || 'mẫu')} để xem chi tiết</div>
           <div class="gia-to">${hop.some((b) => b.gia > 0) ? (giaMin === giaMax ? tien(giaMin) : tien(giaMin) + ' – ' + tien(giaMax)) : '<span style="color:var(--nhat);font-size:18px">Chưa có giá</span>'}</div>`}
         <div class="hang-nut">
           <button class="nut nho" id="nutKiemTon" onclick="kiemTonNgay()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Kiểm tồn ngay trên Kiot</button>
@@ -744,7 +756,10 @@ async function batDau() {
   $('nutQl').hidden = !laQuanLy(); $('o-ql').hidden = !laQuanLy();
   try { await taiNen(); } catch (e) { $('dem').innerHTML = `<span style="color:var(--do)">Lỗi: ${esc(e.message)}</span>`; return; }
   await taiLai();
-  const m = location.hash.match(/^#sp=(\d+)/); if (m) moChiTiet(+m[1], true);
+  // mở thẳng link #sp=…: chèn trang danh sách phía trước để nút ✕ / Esc / Back quay về danh sách, không thoát khỏi app
+  const m = location.hash.match(/^#sp=(\d+)/);
+  if (m && !(history.state && history.state.sp)) { history.replaceState(null, '', location.pathname + location.search); moChiTiet(+m[1]); }
+  else if (m) moChiTiet(+m[1], true);
 }
 batDau();
 </script>

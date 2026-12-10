@@ -271,7 +271,7 @@ table.bang tr.ngung td{color:var(--nhat)}
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 4, APP_VERSION = '10/12 15:31';
+const APP_BAN = 5, APP_VERSION = '10/12 15:38';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -797,7 +797,7 @@ async function veQl() {
           <div class="o"><div class="k">Còn hàng</div><div class="v">${so(tk[2])}</div></div>
           <div class="o"><div class="k">Đang ẩn</div><div class="v">${so(tk[3])}</div></div>
           <div class="o"><div class="k">Ngừng KD</div><div class="v">${so(tk[4])}</div></div>
-          <div class="o"><div class="k">Lịch tự động</div><div class="v" style="font-size:13px;font-weight:700;padding-top:4px">15 phút / lần<br>quét toàn bộ 2h10</div></div></div>
+          <div class="o"><div class="k">Lịch tự động</div><div class="v" style="font-size:13px;font-weight:700;padding-top:4px">2 tiếng / lần<br>quét toàn bộ 2h10</div></div></div>
         <div class="khoi" style="margin:0 0 12px"><label style="display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="qlAnMoi" ${cd && cd.an_hang_moi ? 'checked' : ''}> Tự ẩn hàng mới từ Kiot (chờ duyệt mới hiện)</label>
           <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge ${cd && cd.cho_duyet ? 'cam' : ''}">${so(cd ? cd.cho_duyet : 0)} sản phẩm chờ duyệt</span>${cd && cd.cho_duyet ? '<button class="nut nho" id="qlXemCho">Xem để duyệt</button>' : ''}</div></div>
         <div class="hang-nut" style="margin:0 0 12px"><button class="nut chinh" id="qlMoi">Đồng bộ phần mới</button>${laQuanTri() ? '<button class="nut" id="qlFull">Quét lại toàn bộ</button>' : ''}</div>

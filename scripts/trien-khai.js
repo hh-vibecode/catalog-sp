@@ -22,11 +22,12 @@ const chiEdge = process.argv[2] === 'edge';
   const d = await fetch(API + '/functions/deploy?slug=sp-dong-bo', { method: 'POST', headers: H, body: fd });
   console.log('deploy sp-dong-bo:', d.status, d.ok ? '' : (await d.text()).slice(0, 300));
   if (!d.ok || chiEdge) return;
-  // 3. lịch pg_cron (giờ UTC). Phút 8,23,38,53 để lệch sync-kiot-15p của MKT (5,20,35,50) và kt-kiot của Kế toán (2,17,32,47).
-  //    sp-dong-bo-15p: kéo phần Kiot vừa sửa (giá, ảnh, tồn) · sp-dong-bo-dem: 19:10 UTC = 2h10 VN quét lại toàn bộ + đánh dấu hàng đã xoá.
+  // 3. lịch pg_cron (giờ UTC). Anh chốt 10/12: 2 TIẾNG / LẦN (phút 8, giờ UTC chẵn = 7h08, 9h08 … VN) — lệch sync-kiot của MKT / Kế toán.
+  //    sp-dong-bo-2h: phần Kiot vừa sửa + quét lại toàn bộ tồn · sp-dong-bo-dem: 19:10 UTC = 2h10 VN quét lại toàn bộ + đánh dấu hàng đã xoá.
   const goi = (body) => `select net.http_post(url := 'https://${REF}.supabase.co/functions/v1/sp-dong-bo',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-sp-cron', '${K.SP_CRON_KEY}'), body := '${body}'::jsonb, timeout_milliseconds := 150000)`;
-  for (const [ten, lich, body] of [['sp-dong-bo-15p', '8,23,38,53 * * * *', '{"kieu":"moi"}'], ['sp-dong-bo-dem', '10 19 * * *', '{"kieu":"full"}']]) {
+  await sql(`select cron.unschedule('sp-dong-bo-15p') where exists (select 1 from cron.job where jobname = 'sp-dong-bo-15p')`);   // lịch cũ 15 phút (bỏ 10/12)
+  for (const [ten, lich, body] of [['sp-dong-bo-2h', '8 */2 * * *', '{"kieu":"moi"}'], ['sp-dong-bo-dem', '10 19 * * *', '{"kieu":"full"}']]) {
     await sql(`select cron.unschedule('${ten}') where exists (select 1 from cron.job where jobname = '${ten}')`);
     await sql(`select cron.schedule('${ten}', '${lich}', $c$${goi(body)}$c$)`);
   }

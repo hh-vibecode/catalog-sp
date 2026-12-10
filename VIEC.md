@@ -24,7 +24,7 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | CSDL `supabase-schema-sp.sql` | **ĐÃ CHẠY trên Supabase** | bảng sp_chi_nhanh, sp_nhom, sp_hang, sp_gia_von, sp_mau, sp_tuy_chinh, sp_dong_bo, sp_moc; view sp_mau_v; hàm (mục 3) |
 | Secrets Supabase `SP_KIOT_CLIENT_ID / SECRET / RETAILER`, `SP_CRON_KEY` | **ĐÃ ĐẨY** | khoá Kiot là khoá chung của shop: đổi khoá Kiot thì đổi cả ở đây |
 | Edge Function `sp-dong-bo` | **ĐÃ DEPLOY** | `supabase/functions/sp-dong-bo/index.ts` |
-| pg_cron `sp-dong-bo-15p` (8,23,38,53 mỗi giờ) + `sp-dong-bo-dem` (19:10 UTC = 2h10 VN, quét toàn bộ) | **ĐANG CHẠY** | muốn dừng: `select cron.unschedule('sp-dong-bo-15p'); select cron.unschedule('sp-dong-bo-dem');` |
+| pg_cron `sp-dong-bo-2h` (phút 8 giờ UTC chẵn = 7h08, 9h08 … VN; anh chốt 2 tiếng / lần 10/12) + `sp-dong-bo-dem` (19:10 UTC = 2h10 VN, quét toàn bộ) | **ĐANG CHẠY** | muốn dừng: `select cron.unschedule('sp-dong-bo-2h'); select cron.unschedule('sp-dong-bo-dem');` |
 | Quét toàn bộ lần đầu | xong 10/12 ~14:45 VN | 35 giây: 7.718 mã hàng → 3.811 sản phẩm (gộp biến thể); 2.809 đang KD, 2.428 có ảnh, 1.844 còn hàng; 85 nhóm, 3 chi nhánh; sp_hang ~8 MB |
 | `index.html` (giao diện catalog + quản lý) | **ĐÃ LÊN WEB (v2)**, chạy thử bằng dữ liệu thật + phiên giả | CHƯA kiểm: đăng nhập tài khoản thật, Sao chép ảnh vào clipboard, Chia sẻ trên điện thoại thật (mục 4) |
 | Đăng ký tiền tố `sp_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app) | xong (phiên MKT commit) | |
@@ -70,7 +70,7 @@ Mã vào + mật khẩu KHÔNG ghi ở repo (public): nằm ở `sp-keys.local.t
 · NHÂN VIÊN (mã vào: đủ tồn, giá ĐL, kiểm tồn, "Chép link cho khách xem") · QUẢN LÝ (tài khoản: sửa, Chọn nhiều → Ẩn / Hiện / Nổi bật
 hàng loạt qua `sp_luu_nhieu`, lọc "Hàng mới chờ duyệt", ô "Tự ẩn hàng mới" = sp_moc 'an_hang_moi' + `sp_tu_an_hang_moi()` Edge gọi sau
 mỗi lần dựng sp_mau; cột `sp_tuy_chinh.cho_duyet`).
-**Tồn:** mỗi lượt 15 phút quét LẠI TOÀN BỘ productOnHands (78 trang, ~9 giây) — vì bán / trả / chuyển kho KHÔNG đổi modifiedDate trên Kiot.
+**Tồn:** mỗi lượt (2 tiếng / lần) quét LẠI TOÀN BỘ productOnHands (78 trang, ~9 giây) — vì bán / trả / chuyển kho KHÔNG đổi modifiedDate trên Kiot.
 
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
 cây nhóm bên trái (điện thoại: ngăn kéo), lọc Còn hàng / Gồm ngừng KD / lọc quản lý, sắp xếp, cuộn tải thêm 48 / lần.
@@ -98,6 +98,7 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
 - **Tải ảnh thêm** (ngoài ảnh Kiot) — chưa làm; ảnh vẫn quản lý trên Kiot.
 
 ## 5b. ĐÃ CHỐT
+- 10/12/2026: đồng bộ Kiot 2 TIẾNG / LẦN (bỏ 15 phút) — tồn trên app chậm tối đa 2 tiếng, cần chính xác bấm "Kiểm tồn ngay".
 - 10/12/2026: nhân sự chỉ cần MÃ VÀO chung để xem (không tài khoản); sửa / quản lý dùng TÀI KHOẢN RIÊNG của Catalog, không dùng chung
   tài khoản app MKT; tạo cho anh 1 tài khoản admin. Giá vốn + quét toàn bộ: chỉ admin.
 - 10/12/2026 (theo yêu cầu bổ sung): mở link KHÔNG mã = TRANG KHÁCH công khai. Khách thấy: ảnh (bỏ ảnh đã ẩn), tên, mã, thuộc tính, giá bán
@@ -129,3 +130,4 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
   Chọn nhiều ẩn / hiện / nổi bật, tự ẩn hàng mới (đang TẮT, chờ anh), khách xếp hàng còn hàng lên trước. Kiểm thật: khách không đọc được
   bảng gốc / giá ĐL / sửa; 2.809 sp (1.328 còn hàng có thể bán); giao diện 3 chế độ chạy đúng. Ghi chú: lượt thử ẩn hàng loạt đã bật rồi tắt
   "nổi bật" của 2 sản phẩm (6062947, 6629069) → còn 2 dòng sp_tuy_chinh mặc định, vô hại.
+- 10/12/2026 ~15:38 (phiên Catalog): anh chốt giãn lịch → `sp-dong-bo-2h` ('8 */2 * * *' UTC), gỡ `sp-dong-bo-15p`; deploy lại qua scripts/trien-khai.js.

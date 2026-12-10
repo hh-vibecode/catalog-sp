@@ -2,7 +2,7 @@
 // CHỈ ĐỌC Kiot (GET). Ghi bảng sp_* bằng service_role. Monsieur Claude 10/12/2026
 //
 // Kiểu chạy (body JSON):
-//   {kieu:'moi'}            — hàng Kiot sửa từ mốc lần trước (lùi 20 phút cho chắc) + tồn đổi + mã đã xoá. pg_cron 15 phút / lần.
+//   {kieu:'moi'}            — hàng Kiot sửa từ mốc lần trước (lùi 20 phút cho chắc) + quét lại toàn bộ tồn + mã đã xoá. pg_cron 2 tiếng / lần (anh chốt 10/12).
 //   {kieu:'full', tu?, phien?} — quét lại toàn bộ. Mỗi lượt xử lý tối đa TRANG_MOI_LUOT trang rồi tự gọi lượt sau (tránh quá giờ / CPU);
 //                             lượt cuối đánh dấu mã không còn trên Kiot (sp_danh_dau_xoa). pg_cron 2h10 VN hằng đêm.
 //   {kieu:'ids', ids:[..]}   — "Kiểm tồn ngay": lấy trực tiếp từ Kiot ≤ 40 mã (các biến thể của 1 sản phẩm), trả dòng mới về trang.

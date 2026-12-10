@@ -104,6 +104,11 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
 - 10/12/2026 (theo yêu cầu bổ sung): mở link KHÔNG mã = TRANG KHÁCH công khai. Khách thấy: ảnh (bỏ ảnh đã ẩn), tên, mã, thuộc tính, giá bán
   lẻ (basePrice), mô tả, "Còn hàng / Hết hàng" = có thể bán (tồn − khách đặt) tổng 3 kho > 0. KHÔNG thấy: số tồn, giá đại lý, giá vốn,
   ghi chú Sale. Hàng ẩn / ngừng KD / nhóm ẩn không hiện với khách. (Claude tự chọn hiện giá bán lẻ cho khách — xem mục 5.)
+- 10/12/2026: GIAO DIỆN THEO WEB KIOT (sieuthidotho285.web-store.online) — thanh cam #CA741D "Thư Viện Sản Phẩm" + ô tìm có nút Tìm kiếm,
+  cột Danh mục, tiêu đề mục dạng tab cam, lưới ô trắng viền mảnh, giá đỏ, nút "Xem chi tiết" cam nhạt, HẾT HÀNG = thẻ đỏ góc ảnh + chữ đỏ,
+  chi tiết = trang nền xám thẻ trắng, đường dẫn nhóm, ô thuộc tính viền cam, "Mô tả chi tiết" thẻ riêng. Anh bị OCD: MỌI ô phải thẳng hàng
+  (tên luôn 2 dòng, mã 1 dòng, giá 1 dòng — điện thoại khoảng giá hiện "Từ …", dòng tồn luôn có). Không giỏ hàng / mua ngay.
+  (Thay luật cũ "tối giản trắng / xám" trong CLAUDE.md.) Link trong mô tả / ghi chú bấm được, mở tab mới.
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -131,3 +136,9 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
   bảng gốc / giá ĐL / sửa; 2.809 sp (1.328 còn hàng có thể bán); giao diện 3 chế độ chạy đúng. Ghi chú: lượt thử ẩn hàng loạt đã bật rồi tắt
   "nổi bật" của 2 sản phẩm (6062947, 6629069) → còn 2 dòng sp_tuy_chinh mặc định, vô hại.
 - 10/12/2026 ~15:38 (phiên Catalog): anh chốt giãn lịch → `sp-dong-bo-2h` ('8 */2 * * *' UTC), gỡ `sp-dong-bo-15p`; deploy lại qua scripts/trien-khai.js.
+- 10/12/2026 ~15:50 (phiên Catalog, Monsieur Claude): (a) link Drive / web trong mô tả Kiot, mô tả tự viết, ghi chú Sale → bấm được, mở tab mới
+  (chỉ http/https; bỏ dấu câu cuối link; link javascript: bị gỡ). (b) Làm lại giao diện theo web Kiot (mục 5b) + hết hàng thẻ đỏ; ô chọn kho
+  chuyển xuống hàng lọc; hàng viên nhóm con chỉ hiện trên điện thoại (máy tính đã có cột trái); bấm tên trang về đầu; bỏ "bấm nền đóng chi tiết"
+  (chi tiết giờ là trang). (c) Anh nhắn giữa chừng "căn chỉnh lại dòng cho đều, bị OCD" → cố định chiều cao từng dòng trong ô. Kiểm: Chrome không
+  giao diện, máy tính 1366 + điện thoại 390, chế độ khách + nhân viên, danh sách / nhóm / chi tiết — không lỗi JS, các ô thẳng hàng. CHƯA kiểm:
+  chế độ quản lý sau đổi giao diện (chỉ đổi CSS, chức năng giữ nguyên), iPhone thật.

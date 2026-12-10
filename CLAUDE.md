@@ -35,7 +35,8 @@ Nguồn dữ liệu = **hàng hoá KiotViet** (chỉ ĐỌC Kiot). Bỏ hết ph
 - **Dọn rác**: hồ sơ trình duyệt tạm / ảnh chụp màn hình làm xong việc nào xoá luôn (ổ C máy anh hay đầy).
 
 ## Giao diện
-- Tối giản, trắng / xám / chữ đậm, màu chỉ điểm xuyết. Không icon emoji trang trí (chỉ SVG + ✏ ✓ ✕ ▶ ☰).
+- **Theo web bán hàng Kiot** (anh chốt 10/12): thanh cam #CA741D, lưới ô viền mảnh, giá đỏ #E94235, nút cam nhạt, hết hàng thẻ đỏ.
+  **Mọi ô / hàng phải thẳng đều** (anh OCD): dòng trong ô cố định chiều cao, chữ dài cắt "…". Không icon emoji trang trí (chỉ SVG + ✏ ✓ ✕ ▶ ☰ ‹).
 - Không dòng chú thích dài dưới tiêu đề — dùng badge gọn. Bảng: số căn phải thẳng cột.
 - Sale dùng điện thoại nhiều: lưới 2 cột, nút to, vuốt ảnh, nút Chia sẻ (gửi Zalo).
 

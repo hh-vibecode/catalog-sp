@@ -3,7 +3,7 @@
 -- Nguồn: hàng hoá KiotViet (chỉ ĐỌC Kiot, Edge Function sp-dong-bo kéo về). Project Supabase dùng chung -> chỉ tạo đồ sp_*.
 -- Quyền: người đăng nhập (thẻ phiên từ Edge Function dang-nhap) ĐỌC; sửa tuỳ chỉnh catalog = quản trị (la_quan_tri())
 --        hoặc tài khoản có mã quyền 'sp-sua'. Giá vốn chỉ quản trị đọc. Ghi dữ liệu Kiot chỉ service_role (Edge).
--- Chạy lại được. SAU ĐÓ PHẢI chạy lại supabase-schema-sp-xem.sql (mã vào + tài khoản riêng, 10/12) vì file này revoke anon.
+-- Chạy lại được. SAU ĐÓ PHẢI chạy lại theo thứ tự supabase-schema-sp-xem.sql rồi supabase-schema-sp-khach.sql (10/12) vì file này revoke anon + tạo lại view sp_mau_v.
 -- ════════════════════════════════════════════════════════════════════════════════════════════════
 
 -- 1) Dữ liệu kéo từ Kiot ─────────────────────────────────────────────────────────────────────────

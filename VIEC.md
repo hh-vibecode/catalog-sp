@@ -12,6 +12,9 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
   popup, Bộ Công Thương, điều hướng / Trang trí cửa hàng: giao diện, kho giao diện, kho hình ảnh, banner / Hàng hoá: danh sách hàng hoá,
   nhóm hàng, danh mục nổi bật / Bài viết). Web hiện tại: https://sieuthidotho285.web-store.online/ (giao diện Bolt).
 - Anh dặn: để thư mục NGOÀI Desktop → `D:\catalog-sp`.
+- **Yêu cầu bổ sung 10/12 chiều** (anh chuyển ảnh chat của đội Sale, "xử lý luôn phần này"): web Kiot có 2 hạn chế —
+  (1) chỉ lấy tồn 1 cơ sở, không phải tổng 3 cơ sở; (2) đã ẩn hết sản phẩm không chủ đạo nhưng Kiot cập nhật là hiện lại full danh sách,
+  hàng mới cũng tự hiện. Cần web để Sale gửi khách sỉ / lẻ, KHÁCH TỰ XEM hết thông số, hình ảnh, mô tả từng sản phẩm (mô tả + ảnh đã gắn trên Kiot).
 
 ## 2. ĐÃ LÀM (10/12/2026) — trạng thái từng phần
 | Phần | Trạng thái | Ghi chú |
@@ -63,6 +66,12 @@ Mã vào + mật khẩu KHÔNG ghi ở repo (public): nằm ở `sp-keys.local.t
 - Tạo / đặt lại tài khoản: `scripts/tai-khoan.js tao <ten_dn> "<Tên>" <admin|sua>` (sinh mật khẩu ngẫu nhiên vào sp-keys). Tự đổi mật khẩu: Quản lý → Tài khoản.
 - Tài khoản đang có: `hoanghai` (Hoàng Hải, admin).
 
+**3 chế độ trang:** KHÁCH (không mã: view `sp_kh_mau` / `sp_kh_hang` / `sp_kh_nhom` + rpc `sp_kh_dem`, file `supabase-schema-sp-khach.sql`)
+· NHÂN VIÊN (mã vào: đủ tồn, giá ĐL, kiểm tồn, "Chép link cho khách xem") · QUẢN LÝ (tài khoản: sửa, Chọn nhiều → Ẩn / Hiện / Nổi bật
+hàng loạt qua `sp_luu_nhieu`, lọc "Hàng mới chờ duyệt", ô "Tự ẩn hàng mới" = sp_moc 'an_hang_moi' + `sp_tu_an_hang_moi()` Edge gọi sau
+mỗi lần dựng sp_mau; cột `sp_tuy_chinh.cho_duyet`).
+**Tồn:** mỗi lượt 15 phút quét LẠI TOÀN BỘ productOnHands (78 trang, ~9 giây) — vì bán / trả / chuyển kho KHÔNG đổi modifiedDate trên Kiot.
+
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
 cây nhóm bên trái (điện thoại: ngăn kéo), lọc Còn hàng / Gồm ngừng KD / lọc quản lý, sắp xếp, cuộn tải thêm 48 / lần.
 Chi tiết: ảnh lớn + vuốt + dải ảnh nhỏ, Sao chép ảnh (clipboard PNG) / Tải về / Chia sẻ (Web Share, gửi Zalo trên điện thoại) / chọn nhiều ảnh;
@@ -83,12 +92,17 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
   Mã ngắn + dễ lộ (nhân viên nghỉ việc vẫn nhớ). Có cần chỉ tài khoản quản lý mới thấy giá đại lý không?
 - **Ảnh thu nhỏ qua wsrv.nl** (dịch vụ ngoài, miễn phí): chỉ gửi URL ảnh công khai của Kiot. Phương án B nếu anh không muốn phụ thuộc:
   job GitHub Actions tự làm ảnh nhỏ (sharp ghim phiên bản) lưu bucket Storage `sp-anh`.
-- **Có cần trang công khai gửi link sản phẩm cho khách** (không tồn, không giá ĐL) không? Hiện chỉ nội bộ.
+- **Trang khách hiện giá bán lẻ** (như web Kiot). Khách sỉ cũng thấy giá lẻ. Có muốn ẩn giá với khách / hiện "Liên hệ" không?
+- **Bật "Tự ẩn hàng mới từ Kiot"?** Đã làm xong nhưng ĐANG TẮT (Quản lý → Đồng bộ Kiot → ô tích). Bật lên: hàng đang có giữ nguyên,
+  hàng tạo mới trên Kiot sau đó tự ẩn + cờ "Chờ duyệt" tới khi quản lý bấm Hiện / duyệt.
 - **Tải ảnh thêm** (ngoài ảnh Kiot) — chưa làm; ảnh vẫn quản lý trên Kiot.
 
 ## 5b. ĐÃ CHỐT
 - 10/12/2026: nhân sự chỉ cần MÃ VÀO chung để xem (không tài khoản); sửa / quản lý dùng TÀI KHOẢN RIÊNG của Catalog, không dùng chung
   tài khoản app MKT; tạo cho anh 1 tài khoản admin. Giá vốn + quét toàn bộ: chỉ admin.
+- 10/12/2026 (theo yêu cầu bổ sung): mở link KHÔNG mã = TRANG KHÁCH công khai. Khách thấy: ảnh (bỏ ảnh đã ẩn), tên, mã, thuộc tính, giá bán
+  lẻ (basePrice), mô tả, "Còn hàng / Hết hàng" = có thể bán (tồn − khách đặt) tổng 3 kho > 0. KHÔNG thấy: số tồn, giá đại lý, giá vốn,
+  ghi chú Sale. Hàng ẩn / ngừng KD / nhóm ẩn không hiện với khách. (Claude tự chọn hiện giá bán lẻ cho khách — xem mục 5.)
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -109,3 +123,9 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
   Kiểm thật qua khoá anon: không / sai mã → 0 dòng; đúng mã → 3.811 sp, không giá vốn, không sửa, không đọc sp_moc; admin → giá vốn, sửa;
   đăng xuất → thẻ chết; Edge: không gì 401, mã vào + 'moi' 403, mã vào + 'ids' OK. Chạy thử giao diện thật (Chrome không giao diện): sai / đúng mã,
   sai / đúng mật khẩu admin, kiểm tồn, Quản lý, tab Tài khoản — đúng hết.
+- 10/12/2026 ~15:30 (phiên Catalog, Monsieur Claude): (a) LỖI LỚN tìm ra khi anh hỏi "Kiot update có tự cập nhật không": bán hàng trên Kiot
+  KHÔNG đổi modifiedDate (hàng lẫn productOnHands) → lượt 15 phút sót tồn do bán (vd SP000571 Kiot 46, app 48). Sửa Edge: mỗi lượt quét lại
+  toàn bộ tồn (~9 giây); chạy thử: 28 mã đổi tồn, khớp Kiot; lượt 15 phút giờ ~16 giây. (b) Yêu cầu bổ sung của đội Sale: trang KHÁCH công khai,
+  Chọn nhiều ẩn / hiện / nổi bật, tự ẩn hàng mới (đang TẮT, chờ anh), khách xếp hàng còn hàng lên trước. Kiểm thật: khách không đọc được
+  bảng gốc / giá ĐL / sửa; 2.809 sp (1.328 còn hàng có thể bán); giao diện 3 chế độ chạy đúng. Ghi chú: lượt thử ẩn hàng loạt đã bật rồi tắt
+  "nổi bật" của 2 sản phẩm (6062947, 6629069) → còn 2 dòng sp_tuy_chinh mặc định, vô hại.

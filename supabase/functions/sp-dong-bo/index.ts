@@ -108,6 +108,11 @@ async function dongBoNhom(luc: string) {
   const cn = await kiot('branches?pageSize=100');
   await ghi('sp_chi_nhanh', (cn.data || []).map((b: any, i: number) => ({ id: b.id, ten: b.branchName, thu_tu: i, cap_nhat: luc })));
 }
+// dựng lại sp_mau (gộp biến thể) rồi tự ẩn hàng mới nếu quản lý bật (supabase-schema-sp-khach.sql)
+async function lamMoiMau() {
+  const { error } = await sb.rpc('sp_lam_moi_mau'); if (error) throw new Error('Dựng sp_mau lỗi: ' + error.message);
+  const { error: e2 } = await sb.rpc('sp_tu_an_hang_moi'); if (e2) throw new Error('Tự ẩn hàng mới lỗi: ' + e2.message);
+}
 async function moc(khoa: string, gia_tri?: string) {
   if (gia_tri === undefined) { const { data } = await sb.from('sp_moc').select('gia_tri').eq('khoa', khoa).maybeSingle(); return data?.gia_tri ?? null; }
   await sb.from('sp_moc').upsert({ khoa, gia_tri, cap_nhat: new Date().toISOString() });
@@ -132,11 +137,15 @@ async function chayMoi(ai: string) {
       tong = j.total || 0; const d = j.data || []; ds = ds.concat(d); xoa = xoa.concat(j.removeId || []);
       if (!d.length) break; off += PAGE;
     }
-    // 2) tồn đổi (bán / nhập / chuyển kho có thể không đổi ngày sửa hàng)
-    let tonDs: any[] = []; off = 0; tong = 1;
-    while (off < tong) {
-      const j = await kiot(`productOnHands?pageSize=${PAGE}&currentItem=${off}&lastModifiedFrom=${tuLui}`);
-      tong = j.total || 0; const d = j.data || []; tonDs = tonDs.concat(d); if (!d.length) break; off += PAGE;
+    // 2) TỒN: quét LẠI TOÀN BỘ productOnHands mỗi lượt. Đo 10/12: bán hàng / trả / chuyển kho KHÔNG đổi modifiedDate của hàng lẫn
+    //    productOnHands -> lọc lastModifiedFrom sót hết tồn do bán. Toàn bộ 78 trang, 6 song song ~9 giây; CSDL chỉ ghi mã có tồn đổi.
+    const dau = await kiot(`productOnHands?pageSize=${PAGE}&currentItem=0`);
+    let tonDs: any[] = dau.data || [];
+    const soTrangTon = Math.ceil((dau.total || 0) / PAGE);
+    for (let t = 1; t < soTrangTon; t += 6) {
+      const lo = [];
+      for (let k = t; k < Math.min(soTrangTon, t + 6); k++) lo.push(kiot(`productOnHands?pageSize=${PAGE}&currentItem=${k * PAGE}`));
+      (await Promise.all(lo)).forEach((j: any) => { tonDs = tonDs.concat(j.data || []); });
     }
     const daCo: Record<string, boolean> = {}; ds.forEach((p) => { daCo[p.id] = true; });
     const coNhomMoi = ds.some((p) => p.categoryId) && (await (async () => {
@@ -158,7 +167,7 @@ async function chayMoi(ai: string) {
       const { data, error } = await sb.from('sp_hang').update({ da_xoa: true }).in('id', xoa).eq('da_xoa', false).select('id');
       if (error) throw new Error('Đánh dấu xoá lỗi: ' + error.message); soXoa = (data || []).length;
     }
-    if (soSp || soTon || soXoa) { const { error } = await sb.rpc('sp_lam_moi_mau'); if (error) throw new Error('Dựng sp_mau lỗi: ' + error.message); }
+    if (soSp || soTon || soXoa) await lamMoiMau();
     await moc('kiot_sua_tu', gioVN(batDau));
     await ghiLog(logId, { ket_thuc: new Date().toISOString(), so_sp: soSp, so_ton: soTon, so_xoa: soXoa, trang_thai: 'xong' });
     return { kieu: 'moi', tu: tuLui, so_sp: soSp, so_ton: soTon, so_xoa: soXoa, ms: Date.now() - batDau };
@@ -200,7 +209,7 @@ async function chayFull(ai: string, tu: number, phien: string | null, logIdVao: 
     // lượt cuối: đánh dấu mã không còn trên Kiot + dựng lại sp_mau
     const { data: soXoa, error: e1 } = await sb.rpc('sp_danh_dau_xoa', { p_tu: phienLuc });
     if (e1) throw new Error('Đánh dấu xoá lỗi: ' + e1.message);
-    const { error: e2 } = await sb.rpc('sp_lam_moi_mau'); if (e2) throw new Error('Dựng sp_mau lỗi: ' + e2.message);
+    await lamMoiMau();
     await ghiLog(logId, { ket_thuc: new Date().toISOString(), so_sp: cong, so_xoa: Number(soXoa), trang_thai: Number(soXoa) < 0 ? 'xong_khong_xoa' : 'xong',
       loi: Number(soXoa) < 0 ? 'Lượt quét chạm < 95% mã, không đánh dấu xoá' : null });
     return { kieu: 'full', trang: `${tu}-${den}/${soTrang}`, so_sp: cong, so_xoa: soXoa, ms: Date.now() - batDau };
@@ -218,7 +227,7 @@ async function chayIds(ids: number[]) {
     const kq = await Promise.all(ids.slice(i, i + 5).map((id) => kiot(`products/${id}?includeInventory=true&includePricebook=true`).catch(() => null)));
     kq.forEach((p) => { if (p && p.id) ds.push(p); });
   }
-  if (ds.length) { await ghiHang(ds, luc); const { error } = await sb.rpc('sp_lam_moi_mau'); if (error) throw new Error('Dựng sp_mau lỗi: ' + error.message); }
+  if (ds.length) { await ghiHang(ds, luc); await lamMoiMau(); }
   return { kieu: 'ids', so_sp: ds.length, luc,
     hang: ds.map((p) => ({ id: p.id, ...tonCua(p), gia: Number(p.basePrice) || 0, dang_ban: p.isActive !== false })) };
 }

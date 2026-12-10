@@ -45,6 +45,7 @@ KHÔNG có bản thu nhỏ (~270 KB / ảnh).
 - `sp_mau` 1 dòng / sản phẩm (gộp biến thể), dựng lại bằng `sp_lam_moi_mau()` sau mỗi lượt đồng bộ có thay đổi. `ton_cn` khoá dạng `"c<id cn>"`
   (tiền tố c vì PostgREST hiểu khoá toàn số là chỉ số mảng — lọc `ton_cn->c1304441=gt.0`, đã thử bằng SQL ra đúng).
 - `sp_tuy_chinh` (mau_id): an, noi_bat, ghi_chu (nội bộ Sale), mo_ta (gửi khách), anh_bia, anh_an, sua_boi, sua_luc. Ghi qua `sp_luu_tuy_chinh(mau_id, jsonb)`.
+  (Từ v7 giao diện chỉ dùng an / noi_bat / cho_duyet; ghi_chu, mo_ta, anh_bia, anh_an bỏ khỏi giao diện — cột còn, đang trống.)
 - `sp_nhom` (cây nhóm Kiot, duong = id từ gốc, cột `an` = ẩn cả nhóm) — ghi `an` qua `sp_luu_nhom(id, an)`.
 - `sp_dong_bo` nhật ký lượt chạy; `sp_moc` mốc (`kiot_sua_tu`, `nhom_luc`) chỉ service_role.
 - View `sp_mau_v` (security_invoker) = sp_mau + tuỳ chỉnh + cờ nhom_an. RPC `sp_dem_nhom(p_ca_ngung)` đếm theo nhóm.
@@ -76,13 +77,14 @@ mỗi lần dựng sp_mau; cột `sp_tuy_chinh.cho_duyet`).
 cây nhóm bên trái (điện thoại: ngăn kéo), lọc Còn hàng / Gồm ngừng KD / lọc quản lý, sắp xếp, cuộn tải thêm 48 / lần.
 Chi tiết: ảnh lớn + vuốt + dải ảnh nhỏ, Sao chép ảnh (clipboard PNG) / Tải về / Chia sẻ (Web Share, gửi Zalo trên điện thoại) / chọn nhiều ảnh;
 chọn mẫu theo từng thuộc tính (sản phẩm có nhiều đơn vị tính thì thêm thuộc tính "ĐƠN VỊ"; giá trị trùng hoa/thường gộp lại); giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (tồn / khách đặt / có thể bán), bảng tất cả mẫu;
-"Kiểm tồn ngay trên Kiot"; "Chép thông tin gửi khách" (không kèm tồn / giá ĐL); ghi chú Sale (khung vàng); mô tả (HTML Kiot đã lọc thẻ).
-Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh bìa, ẩn ảnh; trang Quản lý: số tổng, nhật ký đồng bộ, nút đồng bộ, ẩn nhóm hàng.
+"Kiểm tồn ngay trên Kiot"; "Chép thông tin gửi khách" (không kèm tồn / giá ĐL); mô tả (HTML Kiot đã lọc thẻ, link bấm được).
+Quản lý (CHỈ HIỂN THỊ): nút Nổi bật / Ẩn khỏi catalog ở chi tiết, Chọn nhiều ẩn / hiện / nổi bật; trang Quản lý: số tổng, nhật ký đồng bộ,
+nút đồng bộ, tab Nhóm hàng (cây nhóm mẹ → nhóm con, công tắc hiện / ẩn từng nhóm), tab Tài khoản.
 Ảnh nhỏ trên lưới qua **wsrv.nl** (proxy ảnh công khai) vì CDN Kiot không có ảnh thu nhỏ — lỗi thì tự quay về ảnh gốc.
 
 ## 4. ĐANG NỢ (phiên sau làm)
 1. **Anh / Sale thử trên máy thật** (trình duyệt tự động không làm được): Sao chép ảnh (Chrome máy tính → dán Zalo), Chia sẻ ảnh trên
-   điện thoại thật (Android + iPhone), ✏ Sửa / ảnh bìa / ẩn ảnh bằng tài khoản admin. Anh báo lỗi gì thì ghi vào đây.
+   điện thoại thật (Android + iPhone), nút Nổi bật / Ẩn + tab Nhóm hàng bằng tài khoản admin. Anh báo lỗi gì thì ghi vào đây.
 2. Theo dõi nhật ký `sp_dong_bo` vài ngày (lượt lỗi, thời gian), lượt quét đêm 2h10 VN (lượt đầu: đêm 10 → 11/12).
 
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
@@ -95,7 +97,6 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
 - **Trang khách hiện giá bán lẻ** (như web Kiot). Khách sỉ cũng thấy giá lẻ. Có muốn ẩn giá với khách / hiện "Liên hệ" không?
 - **Bật "Tự ẩn hàng mới từ Kiot"?** Đã làm xong nhưng ĐANG TẮT (Quản lý → Đồng bộ Kiot → ô tích). Bật lên: hàng đang có giữ nguyên,
   hàng tạo mới trên Kiot sau đó tự ẩn + cờ "Chờ duyệt" tới khi quản lý bấm Hiện / duyệt.
-- **Tải ảnh thêm** (ngoài ảnh Kiot) — chưa làm; ảnh vẫn quản lý trên Kiot.
 
 ## 5b. ĐÃ CHỐT
 - 10/12/2026: đồng bộ Kiot 2 TIẾNG / LẦN (bỏ 15 phút) — tồn trên app chậm tối đa 2 tiếng, cần chính xác bấm "Kiểm tồn ngay".
@@ -109,6 +110,10 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
   chi tiết = trang nền xám thẻ trắng, đường dẫn nhóm, ô thuộc tính viền cam, "Mô tả chi tiết" thẻ riêng. Anh bị OCD: MỌI ô phải thẳng hàng
   (tên luôn 2 dòng, mã 1 dòng, giá 1 dòng — điện thoại khoảng giá hiện "Từ …", dòng tồn luôn có). Không giỏ hàng / mua ngay.
   (Thay luật cũ "tối giản trắng / xám" trong CLAUDE.md.) Link trong mô tả / ghi chú bấm được, mở tab mới.
+
+- 10/12/2026: CATALOG CHỈ LO GIAO DIỆN / HIỂN THỊ. Sửa dữ liệu (tên, giá, ảnh, mô tả, danh mục nổi bật…) làm trên KIOT. Ở đây chỉ:
+  ẩn / hiện sản phẩm, nổi bật, ẩn / hiện nhóm (từng nhóm con), đồng bộ. Đã bỏ: ghi chú Sale, mô tả gửi khách, ảnh bìa, ẩn ảnh.
+  Không làm "Danh mục nổi bật" kiểu Kiot ở đây (anh gửi ảnh màn Kiot rồi chốt: sửa gì lên Kiot).
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -142,3 +147,8 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
   (chi tiết giờ là trang). (c) Anh nhắn giữa chừng "căn chỉnh lại dòng cho đều, bị OCD" → cố định chiều cao từng dòng trong ô. Kiểm: Chrome không
   giao diện, máy tính 1366 + điện thoại 390, chế độ khách + nhân viên, danh sách / nhóm / chi tiết — không lỗi JS, các ô thẳng hàng. CHƯA kiểm:
   chế độ quản lý sau đổi giao diện (chỉ đổi CSS, chức năng giữ nguyên), iPhone thật.
+- 10/12/2026 ~16:00 (phiên Catalog, Monsieur Claude): v7 — (a) tab Quản lý → Nhóm hàng làm lại: thẻ nhóm mẹ + lưới nhóm con 2 cột thẳng hàng,
+  công tắc hiện / ẩn TỪNG nhóm con, tìm nhóm, Mở hết / Thu gọn, đếm nhóm đang ẩn (85 nhóm: 18 mẹ, 67 con, 2 cấp). (b) Anh chốt sửa dữ liệu
+  về Kiot → bỏ ghi chú Sale / mô tả gửi khách / ảnh bìa / ẩn ảnh (CSDL kiểm: 0 dòng có dữ liệu các mục này, không mất gì); nút ✏ Sửa thay bằng
+  2 nút Nổi bật / Ẩn khỏi catalog. Kiểm thật bằng tài khoản admin: ẩn 1 nhóm con (TƯỢNG THẦN TÀI - THỔ ĐỊA) rồi hiện lại, bật rồi tắt nổi bật
+  SP 9452825 → CSDL trả về như cũ (an=false, noi_bat=false); phiên thử đã đăng xuất. Chưa đụng CSDL (cột cũ để nguyên, view khách vẫn đọc).

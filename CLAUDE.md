@@ -8,7 +8,8 @@ Các phiên Claude KHÔNG đọc được hội thoại của nhau — mọi th�
 ## App này là gì
 Làm lại tính năng "web bán hàng" của KiotViet (sieuthidotho285.web-store.online) thành **catalog nội bộ cho Sale**:
 xem sản phẩm, kiểm tra sản phẩm (mẫu / kích thước / chất liệu / giá), **lấy ảnh gửi khách**, **kiểm tồn** theo kho.
-Có phần **quản lý** (ẩn / nổi bật / ghi chú Sale / mô tả gửi khách / ảnh bìa / ẩn ảnh / ẩn nhóm, xem đồng bộ).
+Có phần **quản lý** CHỈ HIỂN THỊ (ẩn / hiện sản phẩm, nổi bật, ẩn / hiện từng nhóm, xem đồng bộ).
+**Catalog chỉ lo giao diện — sửa dữ liệu (tên, giá, ảnh, mô tả, danh mục…) làm trên Kiot** (anh chốt 10/12). Đừng thêm ô sửa dữ liệu.
 Nguồn dữ liệu = **hàng hoá KiotViet** (chỉ ĐỌC Kiot). Bỏ hết phần không cần của web Kiot: giỏ hàng, đặt hàng, banner, popup, SEO, tên miền, bài viết, giao diện.
 
 ## Phạm vi

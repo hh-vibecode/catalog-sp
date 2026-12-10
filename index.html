@@ -158,7 +158,6 @@ main{flex:1;min-width:0;padding:16px 16px 60px}
 .gal-chinh .mui{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid var(--vien);background:rgba(255,255,255,.92);font-size:18px;font-weight:700}
 .gal-chinh .mui.t{left:10px}.gal-chinh .mui.p{right:10px}
 .gal-chinh .vt{position:absolute;bottom:10px;left:10px;background:rgba(31,35,40,.6);color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px}
-.gal-chinh .an-tag{position:absolute;top:10px;left:10px}
 .gal-nut{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .gal-nho{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
 .gal-nho .o{position:relative;aspect-ratio:1/1;border:1px solid var(--vien);border-radius:6px;overflow:hidden;background:#fff;cursor:pointer}
@@ -199,22 +198,48 @@ table.bang tr.ngung td{color:var(--nhat)}
 .chu-het{color:var(--do);font-weight:700}
 .chu-con{color:var(--xanh);font-weight:700}
 .cuon{overflow:auto;max-height:360px}
-.ghi-chu{background:var(--vang);border-color:#fde68a}
-.ghi-chu .nd{white-space:pre-wrap;font-weight:600}
 .mo-ta{font-size:14px;line-height:1.65;overflow-wrap:anywhere;color:var(--chu)}
 .mo-ta img{max-width:100%;height:auto}
 .mo-ta p{margin:0 0 8px}
-.mo-ta a,.ghi-chu a{color:#1d4ed8;text-decoration:underline;word-break:break-all;font-weight:600}
+.mo-ta a{color:#1d4ed8;text-decoration:underline;word-break:break-all;font-weight:600}
 .mo-ta.tho{white-space:pre-wrap}
 .hang-nut{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .hang-nut .nut.to{height:42px;padding:0 18px;font-size:14px}
 .sua label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}
-.sua textarea{width:100%;min-height:70px;border:1px solid var(--vien);border-radius:6px;padding:8px 10px;resize:vertical}
 .sua .o-nhap{width:100%;height:38px;border:1px solid var(--vien);border-radius:6px;padding:0 10px}
-.sua .bat-tat{display:flex;gap:16px;flex-wrap:wrap}
-.sua .bat-tat label{display:flex;align-items:center;gap:6px;margin:0;font-weight:600}
 .ql-tab{display:flex;gap:6px;padding:12px 16px 0}
 .ql-than{padding:14px 16px 20px}
+/* quản lý: cây nhóm hàng (nhóm mẹ = thẻ, nhóm con = lưới 2 cột thẳng hàng) */
+.qn-dau{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.qn-dau .gian{flex:1}
+.qn-dau .o-nhap{width:220px;height:34px;border:1px solid var(--vien);border-radius:6px;padding:0 10px}
+.qn-dau .o-nhap:focus{outline:none;border-color:var(--cam)}
+.qn-goi{margin-bottom:12px}
+.qn-goi .badge{height:auto;min-height:20px;padding:3px 8px;white-space:normal;font-weight:600}
+.qn-the{border:1px solid var(--vien);border-radius:var(--bo);margin-bottom:10px;overflow:hidden;background:#fff}
+.qn-me{display:flex;align-items:center;gap:10px;height:56px;padding:0 14px 0 8px;background:#fafafa}
+.qn-mo{width:24px;flex:none;text-align:center;color:var(--phu);font-size:11px;cursor:pointer}
+.qn-ten{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.qn-ten[data-mo]{cursor:pointer}
+.qn-ten b{font-size:14px;font-weight:700;color:var(--dam);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qn-ten small{font-size:12px;color:var(--phu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qn-ten small .do{color:var(--do);font-weight:700}
+.qn-tt{width:72px;flex:none;text-align:right;font-size:12px;font-weight:700;color:var(--xanh)}
+.qn-tt.an{color:var(--do)}
+.qn-con{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--vien)}
+.qn-dong{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 42px;border-bottom:1px solid #f1f2f4}
+.qn-con .qn-dong:nth-child(odd){border-right:1px solid #f1f2f4}
+.qn-ten-con{flex:1;min-width:0;font-size:13.5px;color:var(--chu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qn-so{width:48px;flex:none;text-align:right;font-size:12.5px;color:var(--phu);font-variant-numeric:tabular-nums}
+.qn-the.da-an .qn-ten b,.qn-dong.da-an .qn-ten-con{color:var(--nhat);text-decoration:line-through}
+.cong-tac{position:relative;display:inline-block;width:40px;height:22px;flex:none;cursor:pointer}
+.cong-tac input{position:absolute;opacity:0;width:0;height:0}
+.cong-tac span{position:absolute;inset:0;background:#d1d5db;border-radius:999px;transition:background .15s}
+.cong-tac span::before{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.cong-tac input:checked+span{background:var(--cam)}
+.cong-tac input:checked+span::before{transform:translateX(18px)}
+.cong-tac input:focus-visible+span{box-shadow:0 0 0 3px var(--cam-nen)}
+.cong-tac.khoa{opacity:.4;cursor:not-allowed}
 .so-lon{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .so-lon .o{border:1px solid var(--vien);border-radius:var(--bo);padding:10px 12px}
 .so-lon .o .k{font-size:12px;color:var(--phu);font-weight:600}
@@ -272,6 +297,13 @@ table.bang tr.ngung td{color:var(--nhat)}
   .thanh select.chon{flex:none}
   .the .xem{height:32px;font-size:13px}
   #hopCt>.hop-dau{padding:8px 10px}
+  .qn-con{grid-template-columns:minmax(0,1fr)}
+  .qn-con .qn-dong:nth-child(odd){border-right:0}
+  .qn-dong{padding-left:32px}
+  .qn-tt{display:none}
+  .qn-dau .o-nhap{flex:1 1 0;min-width:0;width:auto}
+  .qn-dau .gian{display:none}
+  #qnDem{order:5;flex:1 1 100%}
   .nguoi{display:none}
 }
 </style>
@@ -331,7 +363,7 @@ table.bang tr.ngung td{color:var(--nhat)}
         <select class="chon" id="o-kho" title="Xem tồn theo kho"></select>
         <select class="chon" id="o-ql" hidden title="Lọc quản lý">
           <option value="">Tất cả</option><option value="an">Đang ẩn</option><option value="noi_bat">Nổi bật</option>
-          <option value="cho_duyet">Hàng mới chờ duyệt</option><option value="ghi_chu">Có ghi chú Sale</option><option value="khong_anh">Chưa có ảnh</option>
+          <option value="cho_duyet">Hàng mới chờ duyệt</option><option value="khong_anh">Chưa có ảnh</option>
         </select>
         <button class="chip" id="nutChon" hidden onclick="batChonNhieu(!S.chonNhieu)">Chọn nhiều</button>
         <div class="gian"></div>
@@ -352,7 +384,7 @@ table.bang tr.ngung td{color:var(--nhat)}
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 6, APP_VERSION = '10/12 15:50';
+const APP_BAN = 7, APP_VERSION = '10/12 15:59';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -502,7 +534,6 @@ function locQuery() {
   else if (S.ql === 'cho_duyet') p.push('cho_duyet=is.true');
   else if (S.ql === 'an') p.push('an=is.true');
   else if (S.ql === 'noi_bat') p.push('noi_bat=is.true');
-  else if (S.ql === 'ghi_chu') p.push('co_ghi_chu=is.true');
   else if (S.ql === 'khong_anh') p.push('anh=is.null');
   if (S.con) p.push(KHO ? `ton_cn->c${KHO}=gt.0` : 'ton_tong=gt.0');
   const sx = { moi: 'noi_bat.desc,sua_kiot.desc.nullslast', ten: 'ten.asc', gia_tang: 'gia_min.asc.nullslast', gia_giam: 'gia_max.desc.nullslast', ton: 'ton_tong.desc' }[S.sx];
@@ -522,7 +553,7 @@ async function taiTiep() {
   $('cuoi').innerHTML = '<span class="xoay"></span>';
   try {
     const [bang, sel] = laKhach() ? ['sp_kh_mau', 'mau_id,ten,ma,nhom_duong,so_bien_the,so_anh,anh,gia_min,gia_max,con_hang,noi_bat']
-      : ['sp_mau_v', 'mau_id,ten,ma,nhom,nhom_duong,so_bien_the,so_anh,anh,gia_min,gia_max,ton_tong,dat_tong,ton_cn,dang_ban,an,noi_bat,co_ghi_chu,cho_duyet'];
+      : ['sp_mau_v', 'mau_id,ten,ma,nhom,nhom_duong,so_bien_the,so_anh,anh,gia_min,gia_max,ton_tong,dat_tong,ton_cn,dang_ban,an,noi_bat,cho_duyet'];
     const { d, tong } = await api(`/rest/v1/${bang}?select=${sel}&${locQuery()}&limit=${MOI_TRANG}&offset=${S.trang * MOI_TRANG}`,
       { headers: S.trang === 0 ? { Prefer: 'count=exact' } : {}, dem: true });
     if (luot !== S.luot) return;
@@ -548,7 +579,7 @@ function theHtml(m) {   // ô sản phẩm kiểu web Kiot: ảnh vuông, tên 2
   return `<div class="the${m.dang_ban === false ? ' ngung' : ''}${chon ? ' da-chon' : ''}" data-id="${m.mau_id}">
     <div class="anh">${m.anh ? `<img loading="lazy" alt="" src="${esc(thumb(m.anh))}" data-goc="${esc(m.anh)}" onerror="anhLoi(this)">` : '<span class="khong">Chưa có ảnh</span>'}
       ${S.chonNhieu ? `<span class="o-chon">${chon ? '✓' : ''}</span>` : ''}
-      <div class="goc">${het ? '<span class="badge het">Hết hàng</span>' : ''}${m.noi_bat ? '<span class="badge den">Nổi bật</span>' : ''}${m.cho_duyet ? '<span class="badge cam">Chờ duyệt</span>' : m.an ? '<span class="badge do">Đang ẩn</span>' : ''}${m.dang_ban === false ? '<span class="badge">Ngừng KD</span>' : ''}${m.co_ghi_chu ? '<span class="badge cam">Lưu ý</span>' : ''}</div>
+      <div class="goc">${het ? '<span class="badge het">Hết hàng</span>' : ''}${m.noi_bat ? '<span class="badge den">Nổi bật</span>' : ''}${m.cho_duyet ? '<span class="badge cam">Chờ duyệt</span>' : m.an ? '<span class="badge do">Đang ẩn</span>' : ''}${m.dang_ban === false ? '<span class="badge">Ngừng KD</span>' : ''}</div>
       ${m.so_anh > 1 ? `<span class="so-anh">${m.so_anh} ảnh</span>` : ''}</div>
     <div class="tt"><div class="ten">${esc(m.ten)}</div>
       <div class="ma">${esc(m.ma)}${m.so_bien_the > 1 ? ` · ${m.so_bien_the} mẫu` : ''}</div>
@@ -650,7 +681,7 @@ async function moChiTiet(id, khongDayLichSu) {
   try {
     const ql = laQuanLy(), kh = laKhach();
     const [bt, tc, mau] = kh ? await Promise.all([   // khách: view sp_kh_* (không tồn số, không giá ĐL, không ghi chú, bỏ ảnh đã ẩn)
-      api(`/rest/v1/sp_kh_hang?mau_id=eq.${id}&select=id,ma,ten,ten_day,thuoc_tinh,anh,gia,don_vi,mo_ta,con_hang,dang_ban,cap_nhat,mo_ta_gui,anh_bia&order=id`),
+      api(`/rest/v1/sp_kh_hang?mau_id=eq.${id}&select=id,ma,ten,ten_day,thuoc_tinh,anh,gia,don_vi,mo_ta,con_hang,dang_ban,cap_nhat&order=id`),
       Promise.resolve(null),
       MAU[id] ? Promise.resolve([MAU[id]]) : api(`/rest/v1/sp_kh_mau?mau_id=eq.${id}`)])
     : await Promise.all([
@@ -658,7 +689,7 @@ async function moChiTiet(id, khongDayLichSu) {
       api(`/rest/v1/sp_tuy_chinh?mau_id=eq.${id}`),
       MAU[id] ? Promise.resolve([MAU[id]]) : api(`/rest/v1/sp_mau_v?mau_id=eq.${id}`)]);
     if (!bt || !bt.length) { $('hopCt').querySelector('.trong').textContent = kh ? 'Sản phẩm này hiện không còn trong catalog' : 'Không tìm thấy sản phẩm (có thể đã xoá trên Kiot)'; return; }
-    const tcKh = kh ? [{ mau_id: id, anh_an: [], mo_ta: bt[0].mo_ta_gui, anh_bia: bt[0].anh_bia }] : null;
+    const tcKh = kh ? [{ mau_id: id, anh_an: [] }] : null;
     const m = (mau && mau[0]) || { mau_id: id, ten: bt[0].ten };
     MAU[id] = m;
     let von = {};
@@ -681,11 +712,9 @@ window.addEventListener('popstate', () => { const m = location.hash.match(/^#sp=
 function dungAnh() {   // ảnh bìa -> ảnh biến thể đang chọn -> ảnh các biến thể còn lại (bỏ trùng); Sale không thấy ảnh đã ẩn
   const an = new Set(CT.tc.anh_an || []), ds = [], co = new Set();
   const them = (u) => { if (u && !co.has(u) && (CT.ql || !an.has(u))) { co.add(u); ds.push(u); } };
-  if (!CT.vt) them(CT.tc.anh_bia);
   if (CT.vt) (CT.vt.anh || []).forEach(them);
   CT.bt.filter((b) => b.dang_ban || !CT.bt.some((x) => x.dang_ban)).forEach((b) => (b.anh || []).forEach(them));
   CT.bt.forEach((b) => (b.anh || []).forEach(them));
-  if (CT.vt) them(CT.tc.anh_bia);
   CT.anh = ds; if (CT.i >= ds.length) CT.i = 0;
 }
 // thuộc tính: nhóm theo tên (KÍCH THƯỚC, CHẤT LIỆU…); chọn từng giá trị -> lọc biến thể
@@ -724,32 +753,28 @@ function veCt() {
   const html = `
   <div class="hop-dau"><button class="dong" onclick="history.back()" title="Quay lại (Esc)">‹</button>
     <div class="tieu"><a onclick="denNhom(null)">Trang chủ</a>${(nhom ? nhom.duong : []).filter((x) => NHOM[x]).map((x) => ` › <a onclick="denNhom(${x})">${esc(NHOM[x].ten)}</a>`).join('')} › <span class="cuoi-vun">${esc(m.ten)}</span></div>
-    ${ql ? `<button class="nut nho" onclick="moSua()">✏ Sửa</button>` : ''}</div>
+    ${ql ? `<button class="nut nho" onclick="doiHien({noi_bat:${!tc.noi_bat}},this)">${tc.noi_bat ? 'Bỏ nổi bật' : 'Nổi bật'}</button>
+      <button class="nut nho" onclick="doiHien({an:${!(tc.an || tc.cho_duyet)}},this)">${tc.an || tc.cho_duyet ? 'Hiện trong catalog' : 'Ẩn khỏi catalog'}</button>` : ''}</div>
   <div class="ct">
     <div>
       <div class="gal-chinh" id="galChinh">${u ? `<img src="${esc(u)}" alt="">` : '<span style="color:var(--nhat)">Chưa có ảnh</span>'}
         ${CT.anh.length > 1 ? `<button class="mui t" onclick="doiAnh(-1)">‹</button><button class="mui p" onclick="doiAnh(1)">›</button>` : ''}
         ${CT.anh.length ? `<span class="vt">${CT.i + 1} / ${CT.anh.length}</span>` : ''}
-        ${u && an.has(u) ? '<span class="an-tag badge do">Ảnh đang ẩn với Sale</span>' : ''}</div>
+</div>
       ${u ? `<div class="gal-nut">
         <button class="nut nho" onclick="chepAnh(CT.anh[CT.i])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Sao chép ảnh</button>
         <button class="nut nho" onclick="taiAnh([CT.anh[CT.i]])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Tải về</button>
         ${navigator.share ? `<button class="nut nho" onclick="chiaSe([CT.anh[CT.i]])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Chia sẻ</button>` : ''}
         ${CT.anh.length > 1 ? `<button class="nut nho" onclick="chonTatAnh()">${CT.chonAnh.size === CT.anh.length ? 'Bỏ chọn' : 'Chọn tất cả ảnh'}</button>` : ''}
-        ${CT.chonAnh.size ? `<button class="nut nho chinh" onclick="taiAnh([...CT.chonAnh])">Tải ${CT.chonAnh.size} ảnh</button>${navigator.share ? `<button class="nut nho chinh" onclick="chiaSe([...CT.chonAnh])">Chia sẻ ${CT.chonAnh.size} ảnh</button>` : ''}` : ''}
-        ${ql ? `<button class="nut nho" onclick="datBia()">${tc.anh_bia === u ? 'Đang là ảnh bìa' : 'Đặt làm ảnh bìa'}</button>
-                <button class="nut nho" onclick="anHienAnh()">${an.has(u) ? 'Hiện ảnh này' : 'Ẩn ảnh này'}</button>` : ''}
-      </div>` : ''}
+        ${CT.chonAnh.size ? `<button class="nut nho chinh" onclick="taiAnh([...CT.chonAnh])">Tải ${CT.chonAnh.size} ảnh</button>${navigator.share ? `<button class="nut nho chinh" onclick="chiaSe([...CT.chonAnh])">Chia sẻ ${CT.chonAnh.size} ảnh</button>` : ''}` : ''}      </div>` : ''}
       ${CT.anh.length > 1 ? `<div class="gal-nho">${CT.anh.map((x, i) => `<div class="o${i === CT.i ? ' bat' : ''}${an.has(x) ? ' da-an' : ''}" onclick="denAnh(${i})">
           <img loading="lazy" src="${esc(thumb(x, 140))}" data-goc="${esc(x)}" onerror="anhLoi(this)" alt="">
-          <span class="tick${CT.chonAnh.has(x) ? ' co' : ''}" onclick="event.stopPropagation();chonAnh(${i})">${CT.chonAnh.has(x) ? '✓' : ''}</span>
-          ${tc.anh_bia === x ? '<span class="bia badge den">Bìa</span>' : ''}</div>`).join('')}</div>` : ''}
+          <span class="tick${CT.chonAnh.has(x) ? ' co' : ''}" onclick="event.stopPropagation();chonAnh(${i})">${CT.chonAnh.has(x) ? '✓' : ''}</span></div>`).join('')}</div>` : ''}
     </div>
     <div>
       <h2>${esc(m.ten)}</h2>
       <div class="duong">${esc(vt ? vt.ma : m.ma)}${nhom ? ' · ' + esc(nhom.duong_ten) : ''}</div>
       <div class="hang-tag">${bt.length > 1 ? `<span class="badge">${bt.filter((b) => b.dang_ban).length} mẫu</span>` : ''}${tc.noi_bat ? '<span class="badge den">Nổi bật</span>' : ''}${tc.cho_duyet ? '<span class="badge cam">Hàng mới — chờ duyệt (đang ẩn)</span>' : tc.an ? '<span class="badge do">Đang ẩn khỏi catalog</span>' : ''}${m.dang_ban === false ? '<span class="badge">Ngừng kinh doanh</span>' : ''}</div>
-      ${tc.ghi_chu ? `<div class="khoi ghi-chu"><div class="khoi-tieu">Lưu ý cho Sale (không gửi khách)</div><div class="nd">${linkTho(tc.ghi_chu)}</div></div>` : ''}
       ${ks.length && bt.length > 1 ? `<div class="khoi">${ks.map((k) => `<div class="tt-nhom"><div class="k">${esc(k)}</div><div class="vs">${vs[k].map((v) => {
           const coThe = bt.some((b) => ttCua(b, k) === v && khop(b, Object.fromEntries(Object.entries(CT.chon).filter(([x]) => x !== k))));
           return `<button class="chip${CT.chon[k] === v ? ' bat' : ''}${coThe ? '' : ' mo'}" onclick="chonGiaTri(${esc(JSON.stringify(k))},${esc(JSON.stringify(v))})">${esc(v)}</button>`; }).join('')}</div></div>`).join('')}</div>`
@@ -785,11 +810,10 @@ function veCt() {
         <button class="nut chinh to" onclick="chepThongTin()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Chép thông tin gửi khách</button>
         <button class="nut cam-nhat to" onclick="chepLink()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Chép link cho khách xem</button>
       </div>`}
-      <div id="vungSua"></div>
     </div>
   </div>
-  ${tc.mo_ta || (bt.find((b) => b.mo_ta) || {}).mo_ta ? `<div class="ct-mo-ta"><h3>Mô tả chi tiết</h3>
-    ${tc.mo_ta ? `<div class="mo-ta tho">${linkTho(tc.mo_ta)}</div>` : `<div class="mo-ta">${sachHtml(((vt && vt.mo_ta) ? vt : bt.find((b) => b.mo_ta)).mo_ta)}</div>`}</div>` : ''}`;
+  ${(bt.find((b) => b.mo_ta) || {}).mo_ta ? `<div class="ct-mo-ta"><h3>Mô tả chi tiết</h3>
+    <div class="mo-ta">${sachHtml(((vt && vt.mo_ta) ? vt : bt.find((b) => b.mo_ta)).mo_ta)}</div></div>` : ''}`;
   $('hopCt').innerHTML = html;
   vuot($('galChinh'));
 }
@@ -843,7 +867,6 @@ function chepThongTin() {
     const hop = ban.filter((b) => khop(b, CT.chon));
     (hop.length ? hop : ban).slice(0, 40).forEach((b) => { t += `- ${nhanBt(b)}: ${tien(b.gia)}\n`; });
   }
-  if (tc.mo_ta) t += '\n' + tc.mo_ta + '\n';
   navigator.clipboard.writeText(t.trim()).then(() => toast('Đã chép thông tin (không kèm tồn / giá đại lý)'), () => toast('Không chép được'));
 }
 function chepLink() {   // link mở thẳng sản phẩm ở trang KHÁCH (máy khách không có mã -> chỉ thấy ảnh / thông số / giá bán / còn hàng)
@@ -863,39 +886,47 @@ async function kiemTonNgay() {
   } catch (e) { toast('Lỗi kiểm tồn: ' + e.message); nut.disabled = false; nut.textContent = 'Kiểm tồn ngay trên Kiot'; }
 }
 
-// ── QUẢN LÝ: sửa 1 sản phẩm ──
-async function luuTc(p, bao) {
-  const r = await api('/rest/v1/rpc/sp_luu_tuy_chinh', { method: 'POST', body: { p_mau_id: CT.mau.mau_id, p } });
-  CT.tc = r || CT.tc;
-  const m = MAU[CT.mau.mau_id];
-  if (m) { m.an = CT.tc.an; m.noi_bat = CT.tc.noi_bat; m.cho_duyet = CT.tc.cho_duyet; m.co_ghi_chu = !!CT.tc.ghi_chu; if (CT.tc.anh_bia) m.anh = CT.tc.anh_bia;
-    const el = document.querySelector(`.the[data-id="${m.mau_id}"]`); if (el) el.outerHTML = theHtml(m); }
-  if (bao) toast(bao);
-}
-async function datBia() { try { const u = CT.anh[CT.i]; await luuTc({ anh_bia: CT.tc.anh_bia === u ? '' : u }, 'Đã lưu ảnh bìa'); dungAnh(); veAnhChinh(); } catch (e) { toast('Lỗi: ' + e.message); } }
-async function anHienAnh() {
-  try { const u = CT.anh[CT.i]; const s = new Set(CT.tc.anh_an || []); s.has(u) ? s.delete(u) : s.add(u);
-    await luuTc({ anh_an: [...s] }, s.has(u) ? 'Đã ẩn ảnh với Sale' : 'Đã hiện lại ảnh'); veAnhChinh(); } catch (e) { toast('Lỗi: ' + e.message); }
-}
-function moSua() {
-  const tc = CT.tc, v = $('vungSua'); if (!v) return;
-  v.innerHTML = `<div class="khoi sua"><div class="khoi-tieu">Sửa trong catalog (không đổi Kiot)</div>
-    <div class="bat-tat"><label><input type="checkbox" id="s-an" ${tc.an ? 'checked' : ''}> Ẩn khỏi catalog</label><label><input type="checkbox" id="s-nb" ${tc.noi_bat ? 'checked' : ''}> Nổi bật (lên đầu)</label></div>
-    <label for="s-gc">Lưu ý cho Sale (nội bộ)</label><textarea id="s-gc" placeholder="Vd: hàng đặt xưởng 7 ngày, chất liệu dễ nhầm…">${esc(tc.ghi_chu || '')}</textarea>
-    <label for="s-mt">Mô tả gửi khách (để trống = dùng mô tả Kiot; có nội dung thì kèm khi chép thông tin)</label><textarea id="s-mt" style="min-height:110px">${esc(tc.mo_ta || '')}</textarea>
-    <div class="hang-nut"><button class="nut chinh" id="s-luu">✓ Lưu</button><button class="nut" onclick="$('vungSua').innerHTML=''">Huỷ</button>
-    ${tc.sua_boi ? `<span style="color:var(--nhat);font-size:12px;align-self:center">Sửa lần cuối: ${esc(tc.sua_boi)} · ${gioVN(tc.sua_luc)}</span>` : ''}</div></div>`;
-  v.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  $('s-luu').onclick = async () => {
-    const nut = $('s-luu'); nut.disabled = true;
-    try { await luuTc({ an: $('s-an').checked, noi_bat: $('s-nb').checked, ghi_chu: $('s-gc').value, mo_ta: $('s-mt').value }, 'Đã lưu');
-      const sc = $('lopCt').scrollTop; veCt(); $('lopCt').scrollTop = sc; }
-    catch (e) { toast('Lỗi: ' + e.message); nut.disabled = false; }
-  };
+// ── QUẢN LÝ 1 sản phẩm: CHỈ HIỂN THỊ (ẩn / hiện, nổi bật). Sửa dữ liệu (tên, giá, ảnh, mô tả…) làm trên Kiot — anh Hải chốt 10/12. ──
+async function doiHien(p, nut) {
+  nut.disabled = true;
+  try {
+    const r = await api('/rest/v1/rpc/sp_luu_tuy_chinh', { method: 'POST', body: { p_mau_id: CT.mau.mau_id, p } });
+    CT.tc = r || Object.assign(CT.tc, p);
+    const m = MAU[CT.mau.mau_id];
+    if (m) { m.an = CT.tc.an; m.noi_bat = CT.tc.noi_bat; m.cho_duyet = CT.tc.cho_duyet;
+      const el = document.querySelector(`.the[data-id="${m.mau_id}"]`); if (el) el.outerHTML = theHtml(m); }
+    toast('an' in p ? (p.an ? 'Đã ẩn khỏi catalog' : 'Đã hiện trong catalog') : (p.noi_bat ? 'Đã đặt nổi bật' : 'Đã bỏ nổi bật'));
+    const sc = $('lopCt').scrollTop; veCt(); $('lopCt').scrollTop = sc;
+  } catch (e) { toast('Lỗi: ' + e.message); nut.disabled = false; }
 }
 
 // ── QUẢN LÝ: trang chung (đồng bộ, nhóm hàng) ──
 let QL_TAB = 'dong_bo';
+// tab Nhóm hàng: cây nhóm mẹ -> nhóm con, mỗi nhóm 1 công tắc hiện / ẩn (anh Hải 10/12: ẩn được từng nhóm con, không phải ẩn cả nhóm mẹ)
+const QN = { tim: '', dong: new Set() };   // dong = nhóm mẹ đang thu gọn
+function veNhomQl() {
+  const el = $('qlNhom'); if (!el) return;
+  const con = {}; Object.values(NHOM).forEach((n) => { const k = n.cha_id && NHOM[n.cha_id] ? n.cha_id : 0; (con[k] = con[k] || []).push(n); });
+  const xep = (a, b) => (DEM[b.id] || 0) - (DEM[a.id] || 0) || a.ten.localeCompare(b.ten, 'vi');
+  const q = boDau(QN.tim.trim()), khop = (n) => !q || boDau(n.ten).includes(q);
+  const sw = (n, khoa) => `<label class="cong-tac${khoa ? ' khoa' : ''}" title="${khoa ? 'Nhóm mẹ đang ẩn' : n.an ? 'Đang ẩn — bấm để hiện' : 'Đang hiện — bấm để ẩn'}"><input type="checkbox" data-hien="${n.id}" ${n.an ? '' : 'checked'} ${khoa ? 'disabled' : ''}><span></span></label>`;
+  const goc = (con[0] || []).sort(xep), tatCa = Object.values(NHOM), soAn = tatCa.filter((n) => n.an).length;
+  $('qnDem').innerHTML = `<span class="badge">${so(goc.length)} nhóm mẹ · ${so(tatCa.length - goc.length)} nhóm con</span> <span class="badge ${soAn ? 'do' : ''}">${so(soAn)} nhóm đang ẩn</span>`;
+  el.innerHTML = goc.map((g) => {
+    const cs = (con[g.id] || []).sort(xep), hien = khop(g) ? cs : cs.filter(khop);
+    if (!khop(g) && !hien.length) return '';
+    const mo = !!q || !QN.dong.has(g.id), conAn = cs.filter((c) => c.an).length;
+    return `<div class="qn-the${g.an ? ' da-an' : ''}">
+      <div class="qn-me">
+        <span class="qn-mo"${cs.length ? ` data-mo="${g.id}"` : ''}>${cs.length ? (mo ? '▼' : '▶') : ''}</span>
+        <div class="qn-ten"${cs.length ? ` data-mo="${g.id}"` : ''}><b>${esc(g.ten)}</b>
+          <small>${so(DEM[g.id] || 0)} sản phẩm${cs.length ? ` · ${cs.length} nhóm con` : ''}${conAn && !g.an ? ` · <span class="do">${conAn} con đang ẩn</span>` : ''}</small></div>
+        <span class="qn-tt${g.an ? ' an' : ''}">${g.an ? 'Đang ẩn' : 'Đang hiện'}</span>${sw(g)}</div>
+      ${mo && hien.length ? `<div class="qn-con">${hien.map((c) => `<div class="qn-dong${c.an || g.an ? ' da-an' : ''}">
+          <span class="qn-ten-con" title="${esc(c.ten)}">${esc(c.ten)}</span><span class="qn-so">${so(DEM[c.id] || 0)}</span>${sw(c, g.an)}</div>`).join('')}</div>` : ''}
+    </div>`;
+  }).join('') || '<div class="trong">Không có nhóm nào khớp</div>';
+}
 $('nutQl').onclick = () => { $('lopQl').hidden = false; document.body.style.overflow = 'hidden'; veQl(); };
 function dongQl() { $('lopQl').hidden = true; document.body.style.overflow = ''; }
 $('lopQl').addEventListener('click', (e) => { if (e.target === $('lopQl')) dongQl(); });
@@ -949,16 +980,24 @@ async function veQl() {
         catch (e) { toast('Lỗi: ' + e.message); } finally { nut.disabled = false; }
       };
     } else {
-      const ds = Object.values(NHOM).sort((a, b) => a.duong_ten.localeCompare(b.duong_ten, 'vi'));
-      $('qlThan').innerHTML = `<div style="color:var(--phu);font-size:12.5px;margin-bottom:8px"><span class="badge">Ẩn nhóm = ẩn cả nhóm con khỏi catalog của Sale</span></div>
-        <div class="cuon" style="max-height:520px"><table class="bang"><thead><tr><th>Nhóm hàng</th><th class="so">Sản phẩm</th><th class="so">Ẩn</th></tr></thead><tbody>
-        ${ds.map((n) => `<tr><td style="padding-left:${8 + (n.duong.length - 1) * 18}px">${esc(n.ten)}</td><td class="so">${so(DEM[n.id] || 0)}</td>
-          <td class="so"><input type="checkbox" data-an="${n.id}" ${n.an ? 'checked' : ''}></td></tr>`).join('')}</tbody></table></div>`;
-      $('qlThan').querySelectorAll('[data-an]').forEach((c) => c.onchange = async () => {
-        c.disabled = true;
-        try { await api('/rest/v1/rpc/sp_luu_nhom', { method: 'POST', body: { p_id: +c.dataset.an, p_an: c.checked } }); NHOM[c.dataset.an].an = c.checked; toast(c.checked ? 'Đã ẩn nhóm' : 'Đã hiện nhóm'); veNhom(); taiLai(); }
-        catch (e) { toast('Lỗi: ' + e.message); c.checked = !c.checked; } finally { c.disabled = false; }
-      });
+      $('qlThan').innerHTML = `<div class="qn-dau">
+          <input id="qnTim" class="o-nhap" type="search" placeholder="Tìm nhóm…" autocomplete="off" value="${esc(QN.tim)}">
+          <span id="qnDem"></span><span class="gian"></span>
+          <button class="nut nho" id="qnMo">Mở hết</button><button class="nut nho" id="qnThu">Thu gọn</button></div>
+        <div class="qn-goi"><span class="badge">Công tắc cam = đang hiện · tắt = ẩn khỏi catalog (Sale + khách) · ẩn nhóm mẹ = ẩn cả nhóm con</span></div>
+        <div id="qlNhom"></div>`;
+      veNhomQl();
+      $('qnTim').oninput = (e) => { QN.tim = e.target.value; veNhomQl(); };
+      $('qnMo').onclick = () => { QN.dong.clear(); veNhomQl(); };
+      $('qnThu').onclick = () => { Object.values(NHOM).forEach((n) => { if (!n.cha_id || !NHOM[n.cha_id]) QN.dong.add(n.id); }); veNhomQl(); };
+      $('qlNhom').onclick = (e) => { const m = e.target.closest('[data-mo]'); if (!m) return; const id = +m.dataset.mo; QN.dong.has(id) ? QN.dong.delete(id) : QN.dong.add(id); veNhomQl(); };
+      $('qlNhom').onchange = async (e) => {
+        const c = e.target.closest('[data-hien]'); if (!c) return;
+        const id = +c.dataset.hien, an = !c.checked; c.disabled = true;
+        try { await api('/rest/v1/rpc/sp_luu_nhom', { method: 'POST', body: { p_id: id, p_an: an } }); NHOM[id].an = an;
+          toast(`${an ? 'Đã ẩn' : 'Đã hiện'} nhóm ${NHOM[id].ten}`); veNhomQl(); veNhom(); taiLai(); }
+        catch (err) { toast('Lỗi: ' + err.message); c.checked = !c.checked; c.disabled = false; }
+      };
     }
   } catch (e) { $('qlThan').innerHTML = `<span style="color:var(--do)">Lỗi: ${esc(e.message)}</span>`; }
 }

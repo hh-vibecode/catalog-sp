@@ -1,0 +1,257 @@
+// EDGE FUNCTION sp-dong-bo — kéo HÀNG HOÁ KiotViet vào bảng sp_* cho app Catalog sản phẩm (hh-vibecode/catalog-sp).
+// CHỈ ĐỌC Kiot (GET). Ghi bảng sp_* bằng service_role. Monsieur Claude 10/12/2026
+//
+// Kiểu chạy (body JSON):
+//   {kieu:'moi'}            — hàng Kiot sửa từ mốc lần trước (lùi 20 phút cho chắc) + tồn đổi + mã đã xoá. pg_cron 15 phút / lần.
+//   {kieu:'full', tu?, phien?} — quét lại toàn bộ. Mỗi lượt xử lý tối đa TRANG_MOI_LUOT trang rồi tự gọi lượt sau (tránh quá giờ / CPU);
+//                             lượt cuối đánh dấu mã không còn trên Kiot (sp_danh_dau_xoa). pg_cron 2h10 VN hằng đêm.
+//   {kieu:'ids', ids:[..]}   — "Kiểm tồn ngay": lấy trực tiếp từ Kiot ≤ 40 mã (các biến thể của 1 sản phẩm), trả dòng mới về trang.
+// Ai được gọi: pg_cron (header x-sp-cron = secret SP_CRON_KEY), hoặc người đăng nhập app (thẻ phiên dang-nhap):
+//   'moi' / 'ids' ai cũng được; 'full' chỉ quản trị.
+// Secrets: SP_KIOT_CLIENT_ID, SP_KIOT_CLIENT_SECRET, SP_KIOT_RETAILER, SP_CRON_KEY (+ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY có sẵn).
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+
+const SB_URL = Deno.env.get('SUPABASE_URL') ?? '';
+const SRV = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const KID = Deno.env.get('SP_KIOT_CLIENT_ID') ?? '';
+const KSEC = Deno.env.get('SP_KIOT_CLIENT_SECRET') ?? '';
+const RET = Deno.env.get('SP_KIOT_RETAILER') || 'sieuthidotho285';
+const CRON = Deno.env.get('SP_CRON_KEY') ?? '';
+const KIOT = 'https://public.kiotapi.com/';
+const PAGE = 100, TRANG_MOI_LUOT = 30, SONG_SONG = 3;
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+const ngu = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const sb = createClient(SB_URL, SRV, { auth: { persistSession: false, autoRefreshToken: false } });
+
+// giờ VN dạng Kiot "YYYY-MM-DDTHH:mm:ss" (Kiot ghi giờ địa phương, không múi)
+const gioVN = (ms: number) => new Date(ms + 7 * 3600e3).toISOString().slice(0, 19);
+const boDau = (s: string) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
+
+let _tk = '';
+async function kiotToken() {
+  if (_tk) return _tk;
+  const r = await fetch('https://id.kiotviet.vn/connect/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ scopes: 'PublicApi.Access', grant_type: 'client_credentials', client_id: KID, client_secret: KSEC }) });
+  const j = await r.json().catch(() => ({}));
+  if (!j.access_token) throw new Error('Không lấy được token Kiot (' + r.status + ')');
+  return (_tk = j.access_token);
+}
+async function kiot(duong: string, lan = 0): Promise<any> {
+  const r = await fetch(KIOT + duong, { headers: { Retailer: RET, Authorization: 'Bearer ' + await kiotToken() } });
+  if ((r.status === 429 || r.status >= 500) && lan < 3) { await ngu(1500 * (lan + 1)); return kiot(duong, lan + 1); }
+  if (!r.ok) throw new Error(`Kiot ${duong.split('?')[0]} lỗi ${r.status}: ${(await r.text()).slice(0, 150)}`);
+  return r.json();
+}
+
+function tonCua(p: any) {
+  const ton: Record<string, { t: number; d: number }> = {}; let tt = 0, dt = 0;
+  for (const i of p.inventories || []) {
+    const t = Number(i.onHand) || 0, d = Number(i.reserved) || 0;
+    ton[String(i.branchId)] = { t, d }; tt += t; dt += d;
+  }
+  return { ton, ton_tong: tt, dat_tong: dt };
+}
+function dongCua(p: any, luc: string) {
+  const bayGio = Date.now();
+  const gia_dl: Record<string, number> = {};
+  for (const b of p.priceBooks || []) {
+    if (b.isActive === false) continue;
+    if (b.endDate && Date.parse(b.endDate + '+07:00') < bayGio) continue;
+    if (b.priceBookName && b.price != null) gia_dl[b.priceBookName] = Number(b.price);
+  }
+  const tt = (p.attributes || []).map((a: any) => ({ k: a.attributeName, v: a.attributeValue }));
+  const von = (p.inventories || []).map((i: any) => Number(i.cost)).find((x: number) => x > 0);
+  return {
+    hang: {
+      id: p.id, ma: p.code, ten: p.name || p.fullName, ten_day: p.fullName || p.name, mau_id: p.masterProductId || p.id,
+      co_bien_the: !!p.hasVariants, nhom_id: p.categoryId || null, nhom: p.categoryName || null, don_vi: p.unit || null, loai: p.type ?? null,
+      gia: Number(p.basePrice) || 0, gia_dl, thuoc_tinh: tt, anh: Array.isArray(p.images) ? p.images.filter((u: any) => typeof u === 'string') : [],
+      mo_ta: p.description || null, ...tonCua(p), dang_ban: p.isActive !== false, ban_duoc: p.allowsSale !== false,
+      tim: boDau([p.fullName, p.name, p.code, ...tt.map((a: any) => a.v)].filter(Boolean).join(' ')),
+      sua_kiot: p.modifiedDate ? p.modifiedDate.slice(0, 23) + '+07:00' : null, da_xoa: false, cap_nhat: luc,
+    },
+    von: { id: p.id, gia_von: von ?? null, cap_nhat: luc },
+  };
+}
+async function ghi(bang: string, rows: any[], khoa = 'id') {
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await sb.from(bang).upsert(rows.slice(i, i + 500), { onConflict: khoa, returning: 'minimal' } as any);
+    if (error) throw new Error(`Ghi ${bang} lỗi: ${error.message}`);
+  }
+}
+async function ghiHang(ds: any[], luc: string) {
+  const co: Record<string, boolean> = {};
+  const rows = ds.filter((p) => p && p.id && p.code && !co[p.id] && (co[p.id] = true)).map((p) => dongCua(p, luc));
+  await ghi('sp_hang', rows.map((r) => r.hang));
+  await ghi('sp_gia_von', rows.map((r) => r.von));
+  return rows.length;
+}
+// danh mục nhóm + chi nhánh (rẻ: 2–3 lệnh)
+async function dongBoNhom(luc: string) {
+  let ds: any[] = [], off = 0, tong = 1;
+  while (off < tong) { const j = await kiot(`categories?pageSize=100&currentItem=${off}&hierarchicalData=false`); tong = j.total || 0; const d = j.data || []; ds = ds.concat(d); if (!d.length) break; off += 100; }
+  const theoId: Record<string, any> = {}; ds.forEach((c) => { theoId[c.categoryId] = c; });
+  const rows = ds.map((c) => {
+    const duong: number[] = [c.categoryId], ten: string[] = [c.categoryName]; let g = c, buoc = 0;
+    while (g.parentId && theoId[g.parentId] && buoc++ < 20) { g = theoId[g.parentId]; duong.unshift(g.categoryId); ten.unshift(g.categoryName); }
+    return { id: c.categoryId, ten: c.categoryName, cha_id: c.parentId || null, goc_id: duong[0], duong, duong_ten: ten.join(' › '), cap_nhat: luc };
+  });
+  await ghi('sp_nhom', rows);   // không gửi cột an / thu_tu -> giữ nguyên tuỳ chỉnh
+  const cn = await kiot('branches?pageSize=100');
+  await ghi('sp_chi_nhanh', (cn.data || []).map((b: any, i: number) => ({ id: b.id, ten: b.branchName, thu_tu: i, cap_nhat: luc })));
+}
+async function moc(khoa: string, gia_tri?: string) {
+  if (gia_tri === undefined) { const { data } = await sb.from('sp_moc').select('gia_tri').eq('khoa', khoa).maybeSingle(); return data?.gia_tri ?? null; }
+  await sb.from('sp_moc').upsert({ khoa, gia_tri, cap_nhat: new Date().toISOString() });
+  return gia_tri;
+}
+async function ghiLog(id: number | null, body: any) {
+  if (id) { await sb.from('sp_dong_bo').update(body).eq('id', id); return id; }
+  const { data } = await sb.from('sp_dong_bo').insert(body).select('id').single(); return data?.id ?? null;
+}
+
+// ── các kiểu chạy ──
+async function chayMoi(ai: string) {
+  const batDau = Date.now(), luc = new Date().toISOString();
+  const tu = (await moc('kiot_sua_tu')) || gioVN(batDau - 26 * 3600e3);
+  const tuLui = gioVN(Date.parse(tu + '+07:00') - 20 * 60e3);
+  const logId = await ghiLog(null, { kieu: 'moi', ai });
+  try {
+    // 1) hàng sửa từ mốc (đủ giá / ảnh / tồn / bảng giá) + mã đã xoá
+    let ds: any[] = [], xoa: number[] = [], off = 0, tong = 1;
+    while (off < tong) {
+      const j = await kiot(`products?pageSize=${PAGE}&currentItem=${off}&lastModifiedFrom=${tuLui}&includeInventory=true&includePricebook=true&includeRemoveIds=true&orderBy=modifiedDate&orderDirection=Asc`);
+      tong = j.total || 0; const d = j.data || []; ds = ds.concat(d); xoa = xoa.concat(j.removeId || []);
+      if (!d.length) break; off += PAGE;
+    }
+    // 2) tồn đổi (bán / nhập / chuyển kho có thể không đổi ngày sửa hàng)
+    let tonDs: any[] = []; off = 0; tong = 1;
+    while (off < tong) {
+      const j = await kiot(`productOnHands?pageSize=${PAGE}&currentItem=${off}&lastModifiedFrom=${tuLui}`);
+      tong = j.total || 0; const d = j.data || []; tonDs = tonDs.concat(d); if (!d.length) break; off += PAGE;
+    }
+    const daCo: Record<string, boolean> = {}; ds.forEach((p) => { daCo[p.id] = true; });
+    const coNhomMoi = ds.some((p) => p.categoryId) && (await (async () => {
+      const ids = [...new Set(ds.map((p) => p.categoryId).filter(Boolean))];
+      if (!ids.length) return false;
+      const { data } = await sb.from('sp_nhom').select('id').in('id', ids);
+      return (data || []).length < ids.length;
+    })());
+    if (coNhomMoi || !(await moc('nhom_luc'))) { await dongBoNhom(luc); await moc('nhom_luc', luc); }
+    const soSp = ds.length ? await ghiHang(ds, luc) : 0;
+    const tonRows = tonDs.filter((x) => !daCo[x.id]).map((x) => ({ id: x.id, ...tonCua(x) }));
+    let soTon = 0;
+    for (let i = 0; i < tonRows.length; i += 500) {
+      const { data, error } = await sb.rpc('sp_cap_nhat_ton', { p: tonRows.slice(i, i + 500) });
+      if (error) throw new Error('Cập nhật tồn lỗi: ' + error.message); soTon += Number(data) || 0;
+    }
+    let soXoa = 0;
+    if (xoa.length) {
+      const { data, error } = await sb.from('sp_hang').update({ da_xoa: true }).in('id', xoa).eq('da_xoa', false).select('id');
+      if (error) throw new Error('Đánh dấu xoá lỗi: ' + error.message); soXoa = (data || []).length;
+    }
+    if (soSp || soTon || soXoa) { const { error } = await sb.rpc('sp_lam_moi_mau'); if (error) throw new Error('Dựng sp_mau lỗi: ' + error.message); }
+    await moc('kiot_sua_tu', gioVN(batDau));
+    await ghiLog(logId, { ket_thuc: new Date().toISOString(), so_sp: soSp, so_ton: soTon, so_xoa: soXoa, trang_thai: 'xong' });
+    return { kieu: 'moi', tu: tuLui, so_sp: soSp, so_ton: soTon, so_xoa: soXoa, ms: Date.now() - batDau };
+  } catch (e) {
+    await ghiLog(logId, { ket_thuc: new Date().toISOString(), trang_thai: 'loi', loi: String((e as Error).message || e).slice(0, 500) });
+    throw e;
+  }
+}
+
+async function chayFull(ai: string, tu: number, phien: string | null, logIdVao: number | null) {
+  const batDau = Date.now();
+  const phienLuc = phien || new Date().toISOString();
+  const logId = logIdVao || await ghiLog(null, { kieu: 'full', ai, bat_dau: phienLuc });
+  try {
+    if (!tu) { await dongBoNhom(phienLuc); await moc('nhom_luc', phienLuc); }
+    const dau = await kiot(`products?pageSize=1&currentItem=0`);
+    const tong = dau.total || 0, soTrang = Math.ceil(tong / PAGE);
+    const den = Math.min(soTrang, tu + TRANG_MOI_LUOT);
+    let soSp = 0;
+    for (let t = tu; t < den; t += SONG_SONG) {
+      const lo = [];
+      for (let k = t; k < Math.min(den, t + SONG_SONG); k++)
+        lo.push(kiot(`products?pageSize=${PAGE}&currentItem=${k * PAGE}&includeInventory=true&includePricebook=true&orderBy=id&orderDirection=Asc`));
+      const kq = await Promise.all(lo);
+      soSp += await ghiHang(kq.flatMap((j: any) => j.data || []), new Date().toISOString());
+    }
+    const { data: cu } = await sb.from('sp_dong_bo').select('so_sp').eq('id', logId).single();
+    const cong = (cu?.so_sp || 0) + soSp;
+    if (den < soTrang) {
+      await ghiLog(logId, { so_sp: cong, loi: `đã ${den}/${soTrang} trang` });
+      // lượt sau: tự gọi lại, không chờ (EdgeRuntime giữ lệnh gọi tới khi gửi xong)
+      const tiep = fetch(`${SB_URL}/functions/v1/sp-dong-bo`, { method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-sp-cron': CRON },
+        body: JSON.stringify({ kieu: 'full', tu: den, phien: phienLuc, log_id: logId, ai }) }).catch(() => null);
+      // @ts-ignore EdgeRuntime có sẵn trên Supabase
+      if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(tiep); else await tiep;
+      return { kieu: 'full', trang: `${tu}-${den}/${soTrang}`, so_sp: soSp, tiep: true, ms: Date.now() - batDau };
+    }
+    // lượt cuối: đánh dấu mã không còn trên Kiot + dựng lại sp_mau
+    const { data: soXoa, error: e1 } = await sb.rpc('sp_danh_dau_xoa', { p_tu: phienLuc });
+    if (e1) throw new Error('Đánh dấu xoá lỗi: ' + e1.message);
+    const { error: e2 } = await sb.rpc('sp_lam_moi_mau'); if (e2) throw new Error('Dựng sp_mau lỗi: ' + e2.message);
+    await ghiLog(logId, { ket_thuc: new Date().toISOString(), so_sp: cong, so_xoa: Number(soXoa), trang_thai: Number(soXoa) < 0 ? 'xong_khong_xoa' : 'xong',
+      loi: Number(soXoa) < 0 ? 'Lượt quét chạm < 95% mã, không đánh dấu xoá' : null });
+    return { kieu: 'full', trang: `${tu}-${den}/${soTrang}`, so_sp: cong, so_xoa: soXoa, ms: Date.now() - batDau };
+  } catch (e) {
+    await ghiLog(logId, { ket_thuc: new Date().toISOString(), trang_thai: 'loi', loi: String((e as Error).message || e).slice(0, 500) });
+    throw e;
+  }
+}
+
+async function chayIds(ids: number[]) {
+  const luc = new Date().toISOString();
+  ids = [...new Set(ids.map(Number).filter((x) => x > 0))].slice(0, 40);
+  const ds: any[] = [];
+  for (let i = 0; i < ids.length; i += 5) {
+    const kq = await Promise.all(ids.slice(i, i + 5).map((id) => kiot(`products/${id}?includeInventory=true&includePricebook=true`).catch(() => null)));
+    kq.forEach((p) => { if (p && p.id) ds.push(p); });
+  }
+  if (ds.length) { await ghiHang(ds, luc); const { error } = await sb.rpc('sp_lam_moi_mau'); if (error) throw new Error('Dựng sp_mau lỗi: ' + error.message); }
+  return { kieu: 'ids', so_sp: ds.length, luc,
+    hang: ds.map((p) => ({ id: p.id, ...tonCua(p), gia: Number(p.basePrice) || 0, dang_ban: p.isActive !== false })) };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json({ error: 'Chỉ nhận POST' }, 405);
+  if (!SB_URL || !SRV || !KID || !KSEC || !CRON) return json({ error: 'Thiếu cấu hình máy chủ' }, 500);
+  const body = await req.json().catch(() => ({}));
+  const kieu = String(body.kieu || 'moi');
+  // ai gọi?
+  let ai = '', quanTri = false;
+  if (req.headers.get('x-sp-cron') === CRON) { ai = body.ai || 'lịch'; quanTri = true; }
+  else {
+    const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+    const { data } = jwt ? await sb.auth.getUser(jwt) : { data: null } as any;
+    const u = data?.user;
+    if (!u) return json({ error: 'Cần đăng nhập' }, 401);
+    const m = u.app_metadata || {}, q: string[] = Array.isArray(m.permissions) ? m.permissions : [];
+    ai = m.name || m.username || 'không rõ';
+    quanTri = m.position === 'supreme' || q.includes('*') || q.includes('settings') || q.includes('sp-sua');
+  }
+  try {
+    if (kieu === 'ids') return json(await chayIds(Array.isArray(body.ids) ? body.ids : []));
+    if (kieu === 'full') {
+      if (!quanTri) return json({ error: 'Chỉ quản trị được quét toàn bộ' }, 403);
+      return json(await chayFull(ai, Number(body.tu) || 0, body.phien || null, Number(body.log_id) || null));
+    }
+    // 'moi': người dùng bấm tay thì giãn 60 giây giữa 2 lượt
+    if (req.headers.get('x-sp-cron') !== CRON) {
+      const { data: g } = await sb.from('sp_dong_bo').select('bat_dau, trang_thai').eq('kieu', 'moi').order('id', { ascending: false }).limit(1).maybeSingle();
+      if (g && Date.now() - Date.parse(g.bat_dau) < 60e3) return json({ kieu: 'moi', bo_qua: 'vừa đồng bộ < 1 phút trước' });
+    }
+    return json(await chayMoi(ai));
+  } catch (e) {
+    return json({ error: String((e as Error).message || e).slice(0, 300) }, 500);
+  }
+});

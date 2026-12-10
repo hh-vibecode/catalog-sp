@@ -1,0 +1,85 @@
+# SỔ VIỆC — App Catalog sản phẩm
+
+> Đầu phiên đọc sổ này. Xong việc thì xoá khỏi ĐANG NỢ + 1 dòng NHẬT KÝ. Ghi sổ + commit NGAY TRONG PHIÊN.
+> Tạo 10/12/2026 bởi phiên MKT/Sale (Monsieur Claude) — anh giao: "tạo folder vs các thứ note lại, bày ra cho luồng khác làm".
+> Phiên MKT lỡ làm hơi quá (đã dựng CSDL + đồng bộ chạy thật + bản nháp giao diện) — xem mục 2 để biết cái gì ĐANG CHẠY THẬT.
+
+## 1. YÊU CẦU GỐC (anh Hải, 10/12/2026)
+"Tạo 1 repo nữa, xây lại tính năng web bán hàng của Kiot, vì Kiot thiếu nhiều tính năng nên muốn làm riêng.
+Bao gồm phần quản lý và giao diện web (dữ liệu nguồn lấy từ hàng hoá của Kiot) — lược bỏ mấy cái không cần thiết,
+tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản phẩm, kiểm tra sản phẩm, lấy ảnh gửi khách và kiểm tồn."
+- Ảnh anh gửi: trang quản lý "Bán online > Website của tôi" của Kiot (Website / Thiết lập đồng bộ / Thiết lập chung: hiển thị, tên miền, SEO,
+  popup, Bộ Công Thương, điều hướng / Trang trí cửa hàng: giao diện, kho giao diện, kho hình ảnh, banner / Hàng hoá: danh sách hàng hoá,
+  nhóm hàng, danh mục nổi bật / Bài viết). Web hiện tại: https://sieuthidotho285.web-store.online/ (giao diện Bolt).
+- Anh dặn: để thư mục NGOÀI Desktop → `D:\catalog-sp`.
+
+## 2. ĐÃ LÀM (10/12/2026) — trạng thái từng phần
+| Phần | Trạng thái | Ghi chú |
+|---|---|---|
+| Thư mục `D:\catalog-sp`, git init (nhánh main) | xong | CHƯA có remote, CHƯA tạo repo GitHub |
+| `sp-keys.local.txt` | xong | ghép từ vh-keys (SUPABASE_ACCESS_TOKEN, GITHUB_TOKEN) + khoá Kiot của mkt-sale-app + SP_CRON_KEY ngẫu nhiên |
+| CSDL `supabase-schema-sp.sql` | **ĐÃ CHẠY trên Supabase** | bảng sp_chi_nhanh, sp_nhom, sp_hang, sp_gia_von, sp_mau, sp_tuy_chinh, sp_dong_bo, sp_moc; view sp_mau_v; hàm (mục 3) |
+| Secrets Supabase `SP_KIOT_CLIENT_ID / SECRET / RETAILER`, `SP_CRON_KEY` | **ĐÃ ĐẨY** | khoá Kiot là khoá chung của shop: đổi khoá Kiot thì đổi cả ở đây |
+| Edge Function `sp-dong-bo` | **ĐÃ DEPLOY** | `supabase/functions/sp-dong-bo/index.ts` |
+| pg_cron `sp-dong-bo-15p` (8,23,38,53 mỗi giờ) + `sp-dong-bo-dem` (19:10 UTC = 2h10 VN, quét toàn bộ) | **ĐANG CHẠY** | muốn dừng: `select cron.unschedule('sp-dong-bo-15p'); select cron.unschedule('sp-dong-bo-dem');` |
+| Quét toàn bộ lần đầu | xong 10/12 ~14:45 VN | 35 giây: 7.718 mã hàng → 3.811 sản phẩm (gộp biến thể); 2.809 đang KD, 2.428 có ảnh, 1.844 còn hàng; 85 nhóm, 3 chi nhánh; sp_hang ~8 MB |
+| `index.html` (giao diện catalog + quản lý) | **BẢN NHÁP, CHƯA CHẠY THỬ LẦN NÀO** | viết xong 1 lượt, chưa mở trình duyệt, chưa kiểm cú pháp. Phiên sau phải kiểm kỹ từ đầu |
+| Đăng ký tiền tố `sp_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app) | xong (phiên MKT commit) | |
+
+## 3. THIẾT KẾ ĐANG CÓ
+**Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
+tới 152 biến thể. 6.429 mã có ảnh (14.008 ảnh). Tồn theo 3 chi nhánh: Đồ thờ Hiền Thủy (1304441), Đồ Thờ Chánh Tâm (1000000112),
+Tổng kho sỉ Shidai (1000000174) — mỗi chi nhánh có onHand + reserved (khách đặt). Giá: basePrice + 2 bảng giá
+"Bảng giá đại lí chung" / "Bảng giá đại lí chiến lược". Giá vốn (cost) trong inventories. Loại: 1 combo, 2 hàng thường, 3 dịch vụ (bỏ 3).
+`products?lastModifiedFrom=` (giờ VN, không múi) + `productOnHands?lastModifiedFrom=` + `includeRemoveIds=true` → kéo phần mới được.
+1 trang 100 mã ~0,8 giây. Ảnh CDN Kiot: CORS mở (`Access-Control-Allow-Origin: *`) → trang tải / sao chép / chia sẻ ảnh được;
+KHÔNG có bản thu nhỏ (~270 KB / ảnh).
+
+**Bảng (`supabase-schema-sp.sql`):**
+- `sp_hang` 1 dòng / mã Kiot: ma, ten, ten_day, mau_id (= masterProductId hoặc id), nhom_id, gia, gia_dl jsonb {tên bảng giá: giá}, thuoc_tinh [{k,v}],
+  anh [url], mo_ta (HTML Kiot), ton {"<id cn>": {t, d}}, ton_tong, dat_tong, dang_ban, tim (chữ thường không dấu để tìm), sua_kiot, da_xoa, cap_nhat.
+- `sp_gia_von` riêng — RLS chỉ `la_quan_tri()` đọc.
+- `sp_mau` 1 dòng / sản phẩm (gộp biến thể), dựng lại bằng `sp_lam_moi_mau()` sau mỗi lượt đồng bộ có thay đổi. `ton_cn` khoá dạng `"c<id cn>"`
+  (tiền tố c vì PostgREST hiểu khoá toàn số là chỉ số mảng — lọc `ton_cn->c1304441=gt.0`, đã thử bằng SQL ra đúng).
+- `sp_tuy_chinh` (mau_id): an, noi_bat, ghi_chu (nội bộ Sale), mo_ta (gửi khách), anh_bia, anh_an, sua_boi, sua_luc. Ghi qua `sp_luu_tuy_chinh(mau_id, jsonb)`.
+- `sp_nhom` (cây nhóm Kiot, duong = id từ gốc, cột `an` = ẩn cả nhóm) — ghi `an` qua `sp_luu_nhom(id, an)`.
+- `sp_dong_bo` nhật ký lượt chạy; `sp_moc` mốc (`kiot_sua_tu`, `nhom_luc`) chỉ service_role.
+- View `sp_mau_v` (security_invoker) = sp_mau + tuỳ chỉnh + cờ nhom_an. RPC `sp_dem_nhom(p_ca_ngung)` đếm theo nhóm.
+- Quyền: authenticated ĐỌC mọi sp_* (trừ giá vốn, sp_moc). Sửa = `sp_sua_duoc()` = `la_quan_tri()` hoặc mã quyền `sp-sua` trong permissions.
+
+**Edge `sp-dong-bo`** (verify_jwt tắt, tự kiểm): header `x-sp-cron` = SP_CRON_KEY, hoặc thẻ phiên người đăng nhập.
+`{kieu:'moi'}` phần sửa từ mốc (lùi 20 phút) + tồn đổi + mã xoá; người bấm tay giãn 60 giây. `{kieu:'full'}` chỉ quản trị: 30 trang / lượt rồi tự gọi
+lượt sau (EdgeRuntime.waitUntil), lượt cuối `sp_danh_dau_xoa` (chỉ khi chạm ≥ 95% mã). `{kieu:'ids', ids}` "Kiểm tồn ngay" ≤ 40 mã, trả tồn mới.
+
+**Đăng nhập:** Edge Function `dang-nhap` dùng chung (tài khoản app MKT). Trang lưu phiên ở localStorage khoá RIÊNG `spPhien` / `spTk`
+(cùng tên miền hh-vibecode.github.io với app MKT — KHÔNG dùng khoá `sbPhien` của MKT để khỏi đè phiên nhau).
+
+**Giao diện (index.html nháp):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
+cây nhóm bên trái (điện thoại: ngăn kéo), lọc Còn hàng / Gồm ngừng KD / lọc quản lý, sắp xếp, cuộn tải thêm 48 / lần.
+Chi tiết: ảnh lớn + vuốt + dải ảnh nhỏ, Sao chép ảnh (clipboard PNG) / Tải về / Chia sẻ (Web Share, gửi Zalo trên điện thoại) / chọn nhiều ảnh;
+chọn mẫu theo từng thuộc tính; giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (tồn / khách đặt / có thể bán), bảng tất cả mẫu;
+"Kiểm tồn ngay trên Kiot"; "Chép thông tin gửi khách" (không kèm tồn / giá ĐL); ghi chú Sale (khung vàng); mô tả (HTML Kiot đã lọc thẻ).
+Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh bìa, ẩn ảnh; trang Quản lý: số tổng, nhật ký đồng bộ, nút đồng bộ, ẩn nhóm hàng.
+Ảnh nhỏ trên lưới qua **wsrv.nl** (proxy ảnh công khai) vì CDN Kiot không có ảnh thu nhỏ — lỗi thì tự quay về ảnh gốc.
+
+## 4. ĐANG NỢ (phiên sau làm)
+1. **Kiểm `index.html` từ đầu**: cú pháp, đăng nhập thật, lưới, lọc (đặc biệt `and=(tim.ilike...)`, `nhom_duong=cs.{}`, `ton_cn->cXXX=gt.0` qua PostgREST),
+   chi tiết, sao chép / tải / chia sẻ ảnh (Chrome máy tính + điện thoại), kiểm tồn ngay, quản lý. Xem trên điện thoại.
+2. Tạo repo GitHub + bật Pages: `scripts/tao-repo.js` (repo public như các app khác; dữ liệu nằm sau đăng nhập). Rồi báo anh link
+   https://hh-vibecode.github.io/catalog-sp/
+3. Kiểm `lastModifiedFrom` của Kiot hiểu giờ VN hay UTC (lượt 'moi' đang gửi giờ VN, lùi 20 phút). Nếu Kiot hiểu UTC thì đang sót 7 tiếng
+   → so `sp_hang.sua_kiot` mới nhất với Kiot sau vài lượt 15 phút.
+4. Theo dõi nhật ký `sp_dong_bo` vài ngày (lượt lỗi, thời gian), lượt quét đêm 2h10.
+
+## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
+- **Giá đại lý**: đang cho MỌI tài khoản đăng nhập xem (ẩn sau nút "Xem", không bao giờ vào "Chép thông tin gửi khách"). Có cần chỉ Sale Sỉ / quản lý xem?
+- **Giá vốn**: chỉ quản trị (supreme / '*' / 'settings').
+- **Ai sửa catalog**: quản trị + tài khoản có mã quyền `sp-sua` (thêm ở Phân quyền app MKT).
+- **Ảnh thu nhỏ qua wsrv.nl** (dịch vụ ngoài, miễn phí): chỉ gửi URL ảnh công khai của Kiot. Phương án B nếu anh không muốn phụ thuộc:
+  job GitHub Actions tự làm ảnh nhỏ (sharp ghim phiên bản) lưu bucket Storage `sp-anh`.
+- **Có cần trang công khai gửi link sản phẩm cho khách** (không tồn, không giá ĐL) không? Hiện chỉ nội bộ.
+- **Tải ảnh thêm** (ngoài ảnh Kiot) — chưa làm; ảnh vẫn quản lý trên Kiot.
+
+## 6. NHẬT KÝ
+- 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
+  quét toàn bộ lần đầu 7.718 mã / 35 giây; viết index.html nháp (chưa chạy thử). Anh dặn chỉ bày ra cho luồng khác làm → dừng, ghi sổ này.

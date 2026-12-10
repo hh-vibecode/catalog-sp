@@ -6,7 +6,7 @@
 <title>Catalog sản phẩm</title>
 <link rel="icon" href="favicon.svg">
 <!-- App Catalog sản phẩm (hh-vibecode/catalog-sp) — Sale xem hàng, lấy ảnh gửi khách, kiểm tồn. Nguồn: hàng hoá KiotViet
-     (Edge Function sp-dong-bo kéo về bảng sp_*). Đăng nhập bằng tài khoản app MKT/Sale. Monsieur Claude 10/12/2026 -->
+     (Edge Function sp-dong-bo kéo về bảng sp_*). Nhân sự vào bằng MÃ VÀO chung; sửa / quản lý bằng tài khoản riêng của Catalog. Monsieur Claude 10/12/2026 -->
 <style>
 :root{--nen:#f4f4f5;--the:#fff;--chu:#18181b;--phu:#71717a;--nhat:#a1a1aa;--vien:#e4e4e7;--nhan:#c2410c;--nhan-nen:#fff7ed;--xanh:#15803d;--do:#b91c1c;--vang:#fef9c3;
   --bo:10px;--bong:0 1px 2px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.06)}
@@ -40,7 +40,8 @@ select.chon{height:34px;border:1px solid var(--vien);border-radius:8px;backgroun
 #dangNhap label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
 #dangNhap input{width:100%;height:40px;border:1px solid var(--vien);border-radius:8px;padding:0 12px}
 #dangNhap .nut{width:100%;justify-content:center;height:42px;margin-top:20px}
-#dnLoi{color:var(--do);font-size:13px;min-height:18px;margin-top:10px}
+#dangNhap .loi{color:var(--do);font-size:13px;min-height:18px;margin-top:10px}
+#dangNhap .lien{display:block;width:100%;border:0;background:none;color:var(--phu);font-weight:600;font-size:13px;margin-top:6px;padding:6px;text-decoration:underline}
 
 /* khung */
 .top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--vien);display:flex;align-items:center;gap:10px;padding:10px 16px}
@@ -147,6 +148,7 @@ table.bang tr.ngung td{color:var(--nhat)}
 .hang-nut{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .sua label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}
 .sua textarea{width:100%;min-height:70px;border:1px solid var(--vien);border-radius:8px;padding:8px 10px;resize:vertical}
+.sua .o-nhap{width:100%;height:38px;border:1px solid var(--vien);border-radius:8px;padding:0 10px}
 .sua .bat-tat{display:flex;gap:16px;flex-wrap:wrap}
 .sua .bat-tat label{display:flex;align-items:center;gap:6px;margin:0;font-weight:600}
 .ql-tab{display:flex;gap:6px;padding:12px 16px 0}
@@ -191,13 +193,22 @@ table.bang tr.ngung td{color:var(--nhat)}
 <body>
 
 <div id="dangNhap" hidden>
-  <form id="fDn" autocomplete="on">
+  <form id="fMa" autocomplete="on">
     <h1>Catalog sản phẩm</h1>
-    <p class="phu">Đăng nhập bằng tài khoản app MKT / Sale</p>
-    <label for="dnU">Tên đăng nhập</label><input id="dnU" name="username" autocomplete="username" required>
+    <input name="username" value="catalog" autocomplete="username" hidden>
+    <label for="maVao">Mã vào</label><input id="maVao" type="password" autocomplete="current-password" required autofocus>
+    <button class="nut chinh" type="submit" id="maNut">Vào xem</button>
+    <div class="loi" id="maLoi"></div>
+    <button type="button" class="lien" id="moDn">Đăng nhập quản lý</button>
+  </form>
+  <form id="fDn" autocomplete="on" hidden>
+    <h1>Đăng nhập quản lý</h1>
+    <p class="phu"><span class="badge">Tài khoản riêng của Catalog</span></p>
+    <label for="dnU">Tên đăng nhập</label><input id="dnU" name="username" autocomplete="username" autocapitalize="none" required>
     <label for="dnP">Mật khẩu</label><input id="dnP" name="password" type="password" autocomplete="current-password" required>
     <button class="nut chinh" type="submit" id="dnNut">Đăng nhập</button>
-    <div id="dnLoi"></div>
+    <div class="loi" id="dnLoi"></div>
+    <button type="button" class="lien" id="veMa">← Quay lại</button>
   </form>
 </div>
 
@@ -214,6 +225,7 @@ table.bang tr.ngung td{color:var(--nhat)}
       <select class="chon" id="o-kho" title="Xem tồn theo kho"></select>
       <button class="nut" id="nutQl" hidden title="Quản lý catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Quản lý</span></button>
       <span class="nguoi" id="tenNguoi"></span>
+      <button class="nut nho" id="nutDn" hidden>Đăng nhập</button>
       <button class="nut nho" id="nutThoat">Thoát</button>
     </div>
   </header>
@@ -250,7 +262,7 @@ table.bang tr.ngung td{color:var(--nhat)}
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 2, APP_VERSION = '10/12 14:59';
+const APP_BAN = 3, APP_VERSION = '10/12 15:17';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -266,58 +278,57 @@ let _toastT; function toast(m, ms = 2600) { const t = $('toast'); t.textContent 
 const thumb = (u, w = 360) => u ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&h=${w}&fit=inside&we&output=webp&q=74` : '';
 window.anhLoi = (img) => { if (img.dataset.goc && !img.dataset.da) { img.dataset.da = 1; img.src = img.dataset.goc; } };
 
-// ── PHIÊN ĐĂNG NHẬP (giống app MKT: Edge Function dang-nhap -> thẻ phiên Supabase Auth, tự gia hạn). Lưu khoá riêng 'spPhien'
-//    để không đè phiên của app MKT chạy cùng tên miền hh-vibecode.github.io.
-const phien = () => { try { return JSON.parse(localStorage.getItem('spPhien') || 'null'); } catch (e) { return null; } };
-const taiKhoan = () => { try { return JSON.parse(localStorage.getItem('spTk') || 'null'); } catch (e) { return null; } };
-let _lamMoi = null;
-async function lamMoiPhien(ep) {
-  const s = phien(); if (!s || !s.refresh_token) return null;
-  if (!ep && s.expires_at * 1000 - Date.now() > 10 * 60e3) return s;
-  if (_lamMoi) return _lamMoi;
-  _lamMoi = (async () => {
-    try {
-      const r = await fetch(SB + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
-      if (r.ok) { const j = await r.json(); const m = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600) };
-        localStorage.setItem('spPhien', JSON.stringify(m)); return m; }
-      const s2 = phien(); if (s2 && s2.refresh_token !== s.refresh_token && s2.expires_at * 1000 > Date.now()) return s2;
-      if (r.status === 400 || r.status === 401) localStorage.removeItem('spPhien');
-      return null;
-    } catch (e) { return s; } finally { setTimeout(() => { _lamMoi = null; }, 0); }
-  })();
-  return _lamMoi;
-}
-setInterval(() => lamMoiPhien(), 4 * 60e3);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) lamMoiPhien(); });
+// ── VÀO APP (anh Hải chốt 10/12/2026): nhân sự chỉ cần MÃ VÀO chung (header x-sp-mk); sửa / quản lý = TÀI KHOẢN RIÊNG của Catalog
+//    (rpc sp_dang_nhap -> thẻ phiên 30 ngày, header x-sp-the). Không dùng tài khoản app MKT nữa. CSDL tự kiểm (supabase-schema-sp-xem.sql).
+const maVao = () => localStorage.getItem('spMk') || '';
+const taiKhoan = () => { try { return JSON.parse(localStorage.getItem('spThe') || 'null'); } catch (e) { return null; } };
+const hdVao = () => { const h = {}, t = taiKhoan(); if (maVao()) h['x-sp-mk'] = maVao(); if (t && t.the) h['x-sp-the'] = t.the; return h; };
 async function api(duong, o = {}) {
-  let s = await lamMoiPhien();
-  const goi = (s) => fetch(SB + duong, { method: o.method || 'GET', body: o.body ? JSON.stringify(o.body) : undefined,
-    headers: Object.assign({ apikey: ANON, Authorization: 'Bearer ' + (s ? s.access_token : ANON), 'Content-Type': 'application/json' }, o.headers || {}) });
-  let r = await goi(s);
-  if (r.status === 401) { s = await lamMoiPhien(true); if (s) r = await goi(s); if (r.status === 401 && !s) { dangXuat(); throw new Error('Hết phiên đăng nhập'); } }
-  if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t).message || JSON.parse(t).error || t; } catch (e) {} throw new Error(m.slice(0, 200)); }
+  const r = await fetch(SB + duong, { method: o.method || 'GET', body: o.body ? JSON.stringify(o.body) : undefined,
+    headers: Object.assign({ apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, hdVao(), o.headers || {}) });
+  if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t).message || JSON.parse(t).error || t; } catch (e) {} throw new Error(String(m).slice(0, 200)); }
   const t = await r.text(); const d = t ? JSON.parse(t) : null;
   if (o.dem) { const cr = r.headers.get('content-range') || ''; const m = cr.match(/\/(\d+)$/); return { d, tong: m ? +m[1] : null }; }
   return d;
 }
-function laQuanLy() { const t = taiKhoan() || {}; const q = t.permissions || []; return t.position === 'supreme' || q.includes('*') || q.includes('settings') || q.includes('sp-sua'); }
-function laQuanTri() { const t = taiKhoan() || {}; const q = t.permissions || []; return t.position === 'supreme' || q.includes('*') || q.includes('settings'); }
+async function goiEdge(body) {   // Edge sp-dong-bo (kiểm tồn ngay / đồng bộ) — xác thực bằng mã vào / thẻ phiên
+  const r = await fetch(SB + '/functions/v1/sp-dong-bo', { method: 'POST', body: JSON.stringify(body),
+    headers: Object.assign({ apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, hdVao()) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j;
+}
+function laQuanLy() { const t = taiKhoan(); return !!(t && (t.vai_tro === 'admin' || t.vai_tro === 'sua')); }
+function laQuanTri() { const t = taiKhoan(); return !!(t && t.vai_tro === 'admin'); }
+function hienCong(dn) {   // màn vào: dn = true -> form đăng nhập quản lý
+  $('app').hidden = true; $('dangNhap').hidden = false; $('fMa').hidden = !!dn; $('fDn').hidden = !dn;
+  setTimeout(() => (dn ? $('dnU') : $('maVao')).focus(), 0);
+}
+$('moDn').onclick = () => hienCong(true);
+$('veMa').onclick = () => { if (maVao() || taiKhoan()) batDau(); else hienCong(false); };
+$('fMa').addEventListener('submit', async (e) => {
+  e.preventDefault(); const nut = $('maNut'), ma = $('maVao').value.trim(); nut.disabled = true; $('maLoi').textContent = '';
+  try {   // sai mã -> CSDL trả 0 dòng (chi nhánh luôn có)
+    const r = await fetch(SB + '/rest/v1/sp_chi_nhanh?select=id&limit=1', { headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'x-sp-mk': ma } });
+    const d = r.ok ? await r.json() : [];
+    if (!d.length) { $('maLoi').textContent = 'Mã vào không đúng'; return; }
+    localStorage.setItem('spMk', ma); $('maVao').value = ''; batDau();
+  } catch (err) { $('maLoi').textContent = 'Lỗi mạng: ' + err.message; } finally { nut.disabled = false; }
+});
 $('fDn').addEventListener('submit', async (e) => {
   e.preventDefault(); const nut = $('dnNut'); nut.disabled = true; $('dnLoi').textContent = '';
   try {
-    const r = await fetch(SB + '/functions/v1/dang-nhap', { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: $('dnU').value.trim(), password: $('dnP').value }) });
-    if (r.status === 401) { $('dnLoi').textContent = 'Sai tên đăng nhập hoặc mật khẩu'; return; }
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.session) { $('dnLoi').textContent = j.error || 'Chưa đăng nhập được, thử lại sau ít phút'; return; }
-    const a = j.account || {};
-    localStorage.setItem('spPhien', JSON.stringify(j.session));
-    localStorage.setItem('spTk', JSON.stringify({ name: a.name, username: a.username, position: a.position_title || a.role, permissions: a.permissions || [] }));
-    batDau();
-  } catch (err) { $('dnLoi').textContent = 'Lỗi mạng: ' + err.message; } finally { nut.disabled = false; }
+    const j = await api('/rest/v1/rpc/sp_dang_nhap', { method: 'POST', body: { p_ten_dn: $('dnU').value.trim(), p_mat_khau: $('dnP').value } });
+    localStorage.setItem('spThe', JSON.stringify(j)); $('dnP').value = ''; batDau();
+  } catch (err) { $('dnLoi').textContent = /sai/i.test(err.message) ? 'Sai tên đăng nhập hoặc mật khẩu' : 'Lỗi: ' + err.message; } finally { nut.disabled = false; }
 });
-function dangXuat() { localStorage.removeItem('spPhien'); localStorage.removeItem('spTk'); location.hash = ''; location.reload(); }
-$('nutThoat').onclick = () => { if (confirm('Thoát khỏi Catalog?')) dangXuat(); };
+async function dangXuat() {   // thoát tài khoản quản lý; còn mã vào thì vẫn xem tiếp
+  try { await api('/rest/v1/rpc/sp_dang_xuat', { method: 'POST', body: {} }); } catch (e) {}
+  localStorage.removeItem('spThe'); location.hash = ''; location.reload();
+}
+$('nutDn').onclick = () => hienCong(true);
+$('nutThoat').onclick = () => {
+  if (taiKhoan()) { if (confirm('Thoát tài khoản quản lý?')) dangXuat(); }
+  else if (confirm('Thoát khỏi Catalog? (lần sau phải nhập lại mã vào)')) { localStorage.removeItem('spMk'); location.hash = ''; location.reload(); }
+};
 
 // ── DỮ LIỆU NỀN ──
 let NHOM = {}, CN = [], DEM = {}, KHO = localStorage.getItem('spKho') || '';
@@ -655,10 +666,8 @@ function chepThongTin() {
 async function kiemTonNgay() {
   const nut = $('nutKiemTon'); nut.disabled = true; nut.innerHTML = '<span class="xoay"></span> Đang hỏi Kiot…';
   try {
-    const s = await lamMoiPhien();
     const ids = (CT.vt ? [CT.vt.id] : []).concat(CT.bt.filter((b) => b.dang_ban).map((b) => b.id)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 40);
-    const r = await fetch(SB + '/functions/v1/sp-dong-bo', { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + (s && s.access_token), 'Content-Type': 'application/json' }, body: JSON.stringify({ kieu: 'ids', ids }) });
-    const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status);
+    const j = await goiEdge({ kieu: 'ids', ids });
     const moi = {}; (j.hang || []).forEach((h) => { moi[h.id] = h; });
     CT.bt.forEach((b) => { const h = moi[b.id]; if (h) Object.assign(b, { ton: h.ton, ton_tong: h.ton_tong, dat_tong: h.dat_tong, gia: h.gia, dang_ban: h.dang_ban, cap_nhat: j.luc }); });
     const mm = MAU[CT.mau.mau_id]; if (mm) { mm.ton_tong = CT.bt.reduce((s, b) => s + Number(b.ton_tong || 0), 0); }
@@ -705,7 +714,7 @@ $('lopQl').addEventListener('click', (e) => { if (e.target === $('lopQl')) dongQ
 async function veQl() {
   const h = $('hopQl');
   h.innerHTML = `<div class="hop-dau"><div class="tieu">Quản lý catalog</div><button class="dong" onclick="dongQl()">✕</button></div>
-    <div class="ql-tab"><button class="chip${QL_TAB === 'dong_bo' ? ' bat' : ''}" onclick="QL_TAB='dong_bo';veQl()">Đồng bộ Kiot</button><button class="chip${QL_TAB === 'nhom' ? ' bat' : ''}" onclick="QL_TAB='nhom';veQl()">Nhóm hàng</button></div>
+    <div class="ql-tab"><button class="chip${QL_TAB === 'dong_bo' ? ' bat' : ''}" onclick="QL_TAB='dong_bo';veQl()">Đồng bộ Kiot</button><button class="chip${QL_TAB === 'nhom' ? ' bat' : ''}" onclick="QL_TAB='nhom';veQl()">Nhóm hàng</button><button class="chip${QL_TAB === 'tk' ? ' bat' : ''}" onclick="QL_TAB='tk';veQl()">Tài khoản</button></div>
     <div class="ql-than" id="qlThan"><span class="xoay"></span></div>`;
   try {
     if (QL_TAB === 'dong_bo') {
@@ -726,12 +735,24 @@ async function veQl() {
           <td>${l.trang_thai === 'loi' ? `<span class="badge do" title="${esc(l.loi)}">Lỗi</span> <span style="font-size:12px;color:var(--do)">${esc((l.loi || '').slice(0, 80))}</span>` : l.trang_thai === 'dang_chay' ? `<span class="badge cam">Đang chạy</span> ${esc(l.loi || '')}` : '<span class="badge xanh">Xong</span>'}</td></tr>`).join('')}
         </tbody></table></div>`;
       const goi = async (kieu, nut) => { nut.disabled = true; nut.innerHTML = '<span class="xoay"></span> Đang chạy…';
-        try { const s = await lamMoiPhien(); const r = await fetch(SB + '/functions/v1/sp-dong-bo', { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + (s && s.access_token), 'Content-Type': 'application/json' }, body: JSON.stringify({ kieu }) });
-          const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status);
+        try { const j = await goiEdge({ kieu });
           toast(j.bo_qua ? 'Vừa đồng bộ, đợi 1 phút' : kieu === 'full' ? 'Đã bắt đầu quét toàn bộ (~1 phút)' : `Xong: ${j.so_sp} mã sửa, ${j.so_ton} mã đổi tồn`); veQl(); taiGioDongBo(); if (kieu === 'moi') taiLai(); }
         catch (e) { toast('Lỗi: ' + e.message); nut.disabled = false; } };
       $('qlMoi').onclick = (e) => goi('moi', e.currentTarget);
       if ($('qlFull')) $('qlFull').onclick = (e) => goi('full', e.currentTarget);
+    } else if (QL_TAB === 'tk') {
+      const tk = taiKhoan() || {};
+      $('qlThan').innerHTML = `<div class="sua" style="max-width:360px">
+        <div style="margin-bottom:6px"><b>${esc(tk.ten || '')}</b> <span class="badge">${esc(tk.ten_dn || '')}</span> <span class="badge ${tk.vai_tro === 'admin' ? 'den' : ''}">${tk.vai_tro === 'admin' ? 'Admin' : 'Sửa catalog'}</span></div>
+        <label for="mkCu">Mật khẩu hiện tại</label><input id="mkCu" type="password" autocomplete="current-password" class="o-nhap">
+        <label for="mkMoi">Mật khẩu mới (ít nhất 6 ký tự)</label><input id="mkMoi" type="password" autocomplete="new-password" class="o-nhap">
+        <div class="hang-nut"><button class="nut chinh" id="mkLuu">✓ Đổi mật khẩu</button></div></div>`;
+      $('mkLuu').onclick = async () => {
+        const nut = $('mkLuu'); nut.disabled = true;
+        try { await api('/rest/v1/rpc/sp_doi_mat_khau', { method: 'POST', body: { p_cu: $('mkCu').value, p_moi: $('mkMoi').value } });
+          $('mkCu').value = $('mkMoi').value = ''; toast('Đã đổi mật khẩu (các máy khác đang đăng nhập sẽ bị thoát)'); }
+        catch (e) { toast('Lỗi: ' + e.message); } finally { nut.disabled = false; }
+      };
     } else {
       const ds = Object.values(NHOM).sort((a, b) => a.duong_ten.localeCompare(b.duong_ten, 'vi'));
       $('qlThan').innerHTML = `<div style="color:var(--phu);font-size:12.5px;margin-bottom:8px"><span class="badge">Ẩn nhóm = ẩn cả nhóm con khỏi catalog của Sale</span></div>
@@ -749,12 +770,18 @@ async function veQl() {
 
 // ── KHỞI ĐỘNG ──
 async function batDau() {
-  const s = phien(), tk = taiKhoan();
-  if (!s || !tk) { $('dangNhap').hidden = false; $('app').hidden = true; return; }
+  if (taiKhoan()) {   // thẻ phiên còn hiệu lực? (hết hạn 30 ngày / bị khoá / đăng xuất nơi khác -> bỏ)
+    try { const t = await api('/rest/v1/rpc/sp_toi', { method: 'POST', body: {} }); if (!t) localStorage.removeItem('spThe'); }
+    catch (e) { if (!/fetch|network/i.test(e.message)) localStorage.removeItem('spThe'); }
+  }
+  const tk = taiKhoan();
+  if (!tk && !maVao()) { hienCong(false); return; }
   $('dangNhap').hidden = true; $('app').hidden = false;
-  $('tenNguoi').textContent = tk.name || tk.username || '';
+  $('tenNguoi').textContent = tk ? tk.ten : '';
+  $('nutDn').hidden = !!tk; $('nutThoat').textContent = tk ? 'Đăng xuất' : 'Thoát';
   $('nutQl').hidden = !laQuanLy(); $('o-ql').hidden = !laQuanLy();
   try { await taiNen(); } catch (e) { $('dem').innerHTML = `<span style="color:var(--do)">Lỗi: ${esc(e.message)}</span>`; return; }
+  if (!tk && !CN.length) { localStorage.removeItem('spMk'); hienCong(false); $('maLoi').textContent = 'Mã vào đã đổi — hỏi quản lý mã mới'; return; }
   await taiLai();
   // mở thẳng link #sp=…: chèn trang danh sách phía trước để nút ✕ / Esc / Back quay về danh sách, không thoát khỏi app
   const m = location.hash.match(/^#sp=(\d+)/);

@@ -43,6 +43,7 @@ Nguồn dữ liệu = **hàng hoá KiotViet** (chỉ ĐỌC Kiot). Bỏ hết ph
 Máy anh không có node / gh: `ELECTRON_RUN_AS_NODE=1 "D:/Microsoft VS Code/Code.exe" scripts/<file>.js`.
 Khoá cục bộ: `sp-keys.local.txt` (SUPABASE_ACCESS_TOKEN, GITHUB_TOKEN, KIOT_CLIENT_ID / SECRET / RETAILER, SP_CRON_KEY) — `scripts/khoa.js` đọc, không in.
 - SQL: `scripts/sql.js <file.sql>` hoặc `scripts/sql.js -e "select 1"`
+- Mã vào chung / tài khoản Catalog: `scripts/tai-khoan.js ma-vao | tao <ten_dn> "<Tên>" <admin|sua>` (KHÔNG dùng tài khoản app MKT — anh chốt 10/12)
 - Triển khai secrets SP_* + Edge `sp-dong-bo` + lịch: `scripts/trien-khai.js` (chỉ Edge: `scripts/trien-khai.js edge`)
 - Gọi tay đồng bộ: `scripts/goi.js moi | full | ids 123,456`
 - Tạo repo + đẩy main + bật Pages: `scripts/tao-repo.js`. **Đẩy mã sau đó: `git push` thường** — KHÔNG đẩy bằng URL chứa token

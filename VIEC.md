@@ -45,14 +45,23 @@ KHÔNG có bản thu nhỏ (~270 KB / ảnh).
 - `sp_nhom` (cây nhóm Kiot, duong = id từ gốc, cột `an` = ẩn cả nhóm) — ghi `an` qua `sp_luu_nhom(id, an)`.
 - `sp_dong_bo` nhật ký lượt chạy; `sp_moc` mốc (`kiot_sua_tu`, `nhom_luc`) chỉ service_role.
 - View `sp_mau_v` (security_invoker) = sp_mau + tuỳ chỉnh + cờ nhom_an. RPC `sp_dem_nhom(p_ca_ngung)` đếm theo nhóm.
-- Quyền: authenticated ĐỌC mọi sp_* (trừ giá vốn, sp_moc). Sửa = `sp_sua_duoc()` = `la_quan_tri()` hoặc mã quyền `sp-sua` trong permissions.
+- Quyền (từ 10/12 chiều, `supabase-schema-sp-xem.sql`): role anon ĐỌC sp_* khi `sp_duoc_xem()` = đúng MÃ VÀO (header `x-sp-mk`, so băm
+  sp_moc 'mk_xem') hoặc thẻ phiên Catalog hợp lệ (header `x-sp-the`). Sai mã -> 0 dòng. Giá vốn = `sp_quan_tri()` (admin Catalog).
+  Sửa = `sp_sua_duoc()` = tài khoản Catalog vai trò admin / sua (hoặc `la_quan_tri()` cũ). sp_moc, sp_tai_khoan, sp_phien chỉ service_role.
+  (Chính sách đọc cũ cho authenticated vẫn còn, vô hại — app không dùng thẻ Supabase Auth nữa.)
 
-**Edge `sp-dong-bo`** (verify_jwt tắt, tự kiểm): header `x-sp-cron` = SP_CRON_KEY, hoặc thẻ phiên người đăng nhập.
+**Edge `sp-dong-bo`** (verify_jwt tắt, tự kiểm): `x-sp-cron` = SP_CRON_KEY (lịch) · `x-sp-the` tài khoản Catalog ('moi', 'ids'; admin thêm 'full')
+· `x-sp-mk` mã vào (chỉ 'ids' = Kiểm tồn ngay).
 `{kieu:'moi'}` phần sửa từ mốc (lùi 20 phút) + tồn đổi + mã xoá; người bấm tay giãn 60 giây. `{kieu:'full'}` chỉ quản trị: 30 trang / lượt rồi tự gọi
 lượt sau (EdgeRuntime.waitUntil), lượt cuối `sp_danh_dau_xoa` (chỉ khi chạm ≥ 95% mã). `{kieu:'ids', ids}` "Kiểm tồn ngay" ≤ 40 mã, trả tồn mới.
 
-**Đăng nhập:** Edge Function `dang-nhap` dùng chung (tài khoản app MKT). Trang lưu phiên ở localStorage khoá RIÊNG `spPhien` / `spTk`
-(cùng tên miền hh-vibecode.github.io với app MKT — KHÔNG dùng khoá `sbPhien` của MKT để khỏi đè phiên nhau).
+**Vào app (anh chốt 10/12):** nhân sự nhập MÃ VÀO chung 1 lần (lưu localStorage `spMk`). Sửa / quản lý: nút "Đăng nhập quản lý" →
+tài khoản RIÊNG của Catalog (`sp_tai_khoan`, bcrypt; `sp_dang_nhap()` cấp thẻ ngẫu nhiên 30 ngày, CSDL chỉ lưu băm ở `sp_phien`; localStorage `spThe`).
+KHÔNG dùng tài khoản app MKT / Edge `dang-nhap` nữa. Không tạo user Supabase Auth (project dùng chung: user Auth đọc được bảng app khác).
+Mã vào + mật khẩu KHÔNG ghi ở repo (public): nằm ở `sp-keys.local.txt` máy anh (`SP_MA_VAO`, `SP_MK_<TÊN ĐN>`).
+- Đổi mã vào: sửa `SP_MA_VAO` trong sp-keys rồi `scripts/tai-khoan.js ma-vao` (máy đang dùng mã cũ tự bị đẩy ra màn nhập mã).
+- Tạo / đặt lại tài khoản: `scripts/tai-khoan.js tao <ten_dn> "<Tên>" <admin|sua>` (sinh mật khẩu ngẫu nhiên vào sp-keys). Tự đổi mật khẩu: Quản lý → Tài khoản.
+- Tài khoản đang có: `hoanghai` (Hoàng Hải, admin).
 
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
 cây nhóm bên trái (điện thoại: ngăn kéo), lọc Còn hàng / Gồm ngừng KD / lọc quản lý, sắp xếp, cuộn tải thêm 48 / lần.
@@ -63,20 +72,23 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
 Ảnh nhỏ trên lưới qua **wsrv.nl** (proxy ảnh công khai) vì CDN Kiot không có ảnh thu nhỏ — lỗi thì tự quay về ảnh gốc.
 
 ## 4. ĐANG NỢ (phiên sau làm)
-1. **Thử bằng tài khoản thật** (Claude không có mật khẩu nên chưa thử được): đăng nhập, Sao chép ảnh (Chrome máy tính → dán Zalo),
-   Chia sẻ ảnh trên điện thoại thật (Android + iPhone), Kiểm tồn ngay, ✏ Sửa / ảnh bìa / ẩn ảnh. Anh báo lỗi gì thì ghi vào đây.
+1. **Anh / Sale thử trên máy thật** (trình duyệt tự động không làm được): Sao chép ảnh (Chrome máy tính → dán Zalo), Chia sẻ ảnh trên
+   điện thoại thật (Android + iPhone), ✏ Sửa / ảnh bìa / ẩn ảnh bằng tài khoản admin. Anh báo lỗi gì thì ghi vào đây.
 2. Theo dõi nhật ký `sp_dong_bo` vài ngày (lượt lỗi, thời gian), lượt quét đêm 2h10 VN (lượt đầu: đêm 10 → 11/12).
 
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **2 bản thư mục**: `D:\catalog-sp` (anh dặn để ngoài Desktop) và `C:\Users\HP\Desktop\catalog-sp` (giống hệt lúc 14:53; anh đang mở bản này).
   Phiên 10/12 chiều sửa + đẩy từ bản Desktop; bản D: đang CŨ hơn và chưa nối remote. Giữ bản nào? Bản còn lại xoá để khỏi sửa nhầm.
-- **Giá đại lý**: đang cho MỌI tài khoản đăng nhập xem (ẩn sau nút "Xem", không bao giờ vào "Chép thông tin gửi khách"). Có cần chỉ Sale Sỉ / quản lý xem?
-- **Giá vốn**: chỉ quản trị (supreme / '*' / 'settings').
-- **Ai sửa catalog**: quản trị + tài khoản có mã quyền `sp-sua` (thêm ở Phân quyền app MKT).
+- **Giá đại lý**: từ khi dùng mã vào chung, AI CÓ MÃ cũng xem được (ẩn sau nút "Xem", không vào "Chép thông tin gửi khách").
+  Mã ngắn + dễ lộ (nhân viên nghỉ việc vẫn nhớ). Có cần chỉ tài khoản quản lý mới thấy giá đại lý không?
 - **Ảnh thu nhỏ qua wsrv.nl** (dịch vụ ngoài, miễn phí): chỉ gửi URL ảnh công khai của Kiot. Phương án B nếu anh không muốn phụ thuộc:
   job GitHub Actions tự làm ảnh nhỏ (sharp ghim phiên bản) lưu bucket Storage `sp-anh`.
 - **Có cần trang công khai gửi link sản phẩm cho khách** (không tồn, không giá ĐL) không? Hiện chỉ nội bộ.
 - **Tải ảnh thêm** (ngoài ảnh Kiot) — chưa làm; ảnh vẫn quản lý trên Kiot.
+
+## 5b. ĐÃ CHỐT
+- 10/12/2026: nhân sự chỉ cần MÃ VÀO chung để xem (không tài khoản); sửa / quản lý dùng TÀI KHOẢN RIÊNG của Catalog, không dùng chung
+  tài khoản app MKT; tạo cho anh 1 tài khoản admin. Giá vốn + quét toàn bộ: chỉ admin.
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -90,3 +102,10 @@ Quản lý: ✏ Sửa (ẩn / nổi bật / ghi chú / mô tả), đặt ảnh b
   (9) Edge: 'sp-sua' không còn được quét toàn bộ (chỉ quản trị, khớp sổ) — đã deploy lại.
   Kiểm: Kiot hiểu lastModifiedFrom là GIỜ VN (Edge gửi đúng, không sót — xong nợ cũ số 3); quyền CSDL giả 3 loại thẻ (Sale / sp-sua / supreme) đúng;
   Edge 'ids' 4,1 giây, không đăng nhập → 401; ảnh CDN Kiot tải + đổi PNG được. Tạo repo hh-vibecode/catalog-sp + bật Pages.
+- 10/12/2026 ~15:20 (phiên Catalog, Monsieur Claude): anh chốt bỏ tài khoản app MKT (anh đăng nhập nick MKT bị báo sai mật khẩu — KHÔNG điều tra
+  nguyên nhân vì bỏ luôn cách này). Làm: `supabase-schema-sp-xem.sql` (mã vào chung qua header, tài khoản riêng sp_tai_khoan / sp_phien,
+  sp_dang_nhap / sp_dang_xuat / sp_toi / sp_doi_mat_khau), `scripts/tai-khoan.js`, đặt mã vào, tạo admin `hoanghai`; Edge sp-dong-bo nhận
+  x-sp-mk / x-sp-the (bỏ thẻ Supabase Auth), deploy lại; trang: màn nhập mã + "Đăng nhập quản lý", tab Quản lý → Tài khoản (đổi mật khẩu).
+  Kiểm thật qua khoá anon: không / sai mã → 0 dòng; đúng mã → 3.811 sp, không giá vốn, không sửa, không đọc sp_moc; admin → giá vốn, sửa;
+  đăng xuất → thẻ chết; Edge: không gì 401, mã vào + 'moi' 403, mã vào + 'ids' OK. Chạy thử giao diện thật (Chrome không giao diện): sai / đúng mã,
+  sai / đúng mật khẩu admin, kiểm tồn, Quản lý, tab Tài khoản — đúng hết.

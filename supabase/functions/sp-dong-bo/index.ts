@@ -6,8 +6,8 @@
 //   {kieu:'full', tu?, phien?} — quét lại toàn bộ. Mỗi lượt xử lý tối đa TRANG_MOI_LUOT trang rồi tự gọi lượt sau (tránh quá giờ / CPU);
 //                             lượt cuối đánh dấu mã không còn trên Kiot (sp_danh_dau_xoa). pg_cron 2h10 VN hằng đêm.
 //   {kieu:'ids', ids:[..]}   — "Kiểm tồn ngay": lấy trực tiếp từ Kiot ≤ 40 mã (các biến thể của 1 sản phẩm), trả dòng mới về trang.
-// Ai được gọi: pg_cron (header x-sp-cron = secret SP_CRON_KEY), hoặc người đăng nhập app (thẻ phiên dang-nhap):
-//   'moi' / 'ids' ai cũng được; 'full' chỉ quản trị.
+// Ai được gọi: pg_cron (header x-sp-cron = secret SP_CRON_KEY); người có MÃ VÀO (x-sp-mk): chỉ 'ids';
+//   tài khoản Catalog (x-sp-the, bảng sp_tai_khoan / sp_phien): 'moi' + 'ids', admin thêm 'full'. (10/12: bỏ tài khoản app MKT)
 // Secrets: SP_KIOT_CLIENT_ID, SP_KIOT_CLIENT_SECRET, SP_KIOT_RETAILER, SP_CRON_KEY (+ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY có sẵn).
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -22,7 +22,7 @@ const PAGE = 100, TRANG_MOI_LUOT = 30, SONG_SONG = 3;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-sp-mk, x-sp-the',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -32,6 +32,8 @@ const sb = createClient(SB_URL, SRV, { auth: { persistSession: false, autoRefres
 // giờ VN dạng Kiot "YYYY-MM-DDTHH:mm:ss" (Kiot ghi giờ địa phương, không múi)
 const gioVN = (ms: number) => new Date(ms + 7 * 3600e3).toISOString().slice(0, 19);
 const boDau = (s: string) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
+
+const bam = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 let _tk = '';
 async function kiotToken() {
@@ -227,20 +229,22 @@ Deno.serve(async (req) => {
   if (!SB_URL || !SRV || !KID || !KSEC || !CRON) return json({ error: 'Thiếu cấu hình máy chủ' }, 500);
   const body = await req.json().catch(() => ({}));
   const kieu = String(body.kieu || 'moi');
-  // ai gọi?
-  let ai = '', quanTri = false;
-  if (req.headers.get('x-sp-cron') === CRON) { ai = body.ai || 'lịch'; quanTri = true; }
+  // ai gọi? lịch (x-sp-cron) · tài khoản Catalog (x-sp-the: 'sua' đồng bộ phần mới, 'admin' thêm quét toàn bộ) · người có mã vào (x-sp-mk: chỉ 'ids')
+  let ai = '', quanTri = false, suaDuoc = false, coMa = false;
+  if (req.headers.get('x-sp-cron') === CRON) { ai = body.ai || 'lịch'; quanTri = suaDuoc = true; }
   else {
-    const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-    const { data } = jwt ? await sb.auth.getUser(jwt) : { data: null } as any;
-    const u = data?.user;
-    if (!u) return json({ error: 'Cần đăng nhập' }, 401);
-    const m = u.app_metadata || {}, q: string[] = Array.isArray(m.permissions) ? m.permissions : [];
-    ai = m.name || m.username || 'không rõ';
-    quanTri = m.position === 'supreme' || q.includes('*') || q.includes('settings');   // = la_quan_tri(); 'sp-sua' KHÔNG được quét toàn bộ
+    const the = req.headers.get('x-sp-the') || '', ma = req.headers.get('x-sp-mk') || '';
+    if (the) {
+      const { data } = await sb.from('sp_phien').select('het_han, sp_tai_khoan(ten, vai_tro, hoat_dong)').eq('the_bam', await bam(the)).maybeSingle();
+      const k: any = data?.sp_tai_khoan;
+      if (data && k && k.hoat_dong && Date.parse(data.het_han) > Date.now()) { ai = k.ten; suaDuoc = true; quanTri = k.vai_tro === 'admin'; }
+    }
+    if (!suaDuoc && ma) { const { data } = await sb.from('sp_moc').select('gia_tri').eq('khoa', 'mk_xem').maybeSingle(); coMa = !!data && data.gia_tri === await bam(ma); }
+    if (!suaDuoc && !coMa) return json({ error: 'Cần mã vào hoặc đăng nhập' }, 401);
   }
   try {
     if (kieu === 'ids') return json(await chayIds(Array.isArray(body.ids) ? body.ids : []));
+    if (!suaDuoc) return json({ error: 'Cần đăng nhập tài khoản quản lý' }, 403);
     if (kieu === 'full') {
       if (!quanTri) return json({ error: 'Chỉ quản trị được quét toàn bộ' }, 403);
       return json(await chayFull(ai, Number(body.tu) || 0, body.phien || null, Number(body.log_id) || null));

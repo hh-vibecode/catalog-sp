@@ -8,7 +8,7 @@
 //   {kieu:'ids', ids:[..]}   — "Kiểm tồn ngay": lấy trực tiếp từ Kiot ≤ 40 mã (các biến thể của 1 sản phẩm), trả dòng mới về trang.
 //   {kieu:'ncc', tu?, phien?} — quét lại toàn bộ PHIẾU NHẬP + NCC (suy ra NCC từng sản phẩm, supabase-schema-sp-ncc.sql). Lượt 'full'
 //                             cuối tự gọi (hằng đêm); lượt 'moi' chỉ lấy phiếu nhập / NCC sửa từ mốc. (chị yêu cầu lọc theo NCC 11/12)
-//   Lượt 'moi' cũng kiểm tối đa 150 thư mục Drive (trong mô tả Kiot) có mở công khai không -> bảng sp_drive.
+//   Lượt 'moi' cũng quét danh sách file các thư mục Drive (trong mô tả Kiot) quá 20 tiếng chưa quét -> sp_drive_tep. {kieu:'drive', gio?} quét tay (admin).
 // Ai được gọi: pg_cron (header x-sp-cron = secret SP_CRON_KEY); người có MÃ VÀO (x-sp-mk): chỉ 'ids';
 //   tài khoản Catalog (x-sp-the, bảng sp_tai_khoan / sp_phien): 'moi' + 'ids', admin thêm 'full'. (10/12: bỏ tài khoản app MKT)
 // Secrets: SP_KIOT_CLIENT_ID, SP_KIOT_CLIENT_SECRET, SP_KIOT_RETAILER, SP_CRON_KEY (+ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY có sẵn).
@@ -200,22 +200,60 @@ async function chayNcc(ai: string, tu: number, phien: string | null, logIdVao: n
     throw e;
   }
 }
-// thư mục Drive trong mô tả Kiot: mở "Bất kỳ ai có đường liên kết" thì Drive trả 200, riêng tư thì 302 sang trang đăng nhập Google
-async function kiemDrive() {
-  const { data, error } = await sb.rpc('sp_drive_can_kiem', { p_so: 150 }); if (error || !data?.length) return 0;
-  const ids: string[] = data.map((x: any) => (typeof x === 'string' ? x : Object.values(x)[0]) as string);
-  const kq: any[] = [];
-  for (let i = 0; i < ids.length; i += 10) {
-    await Promise.all(ids.slice(i, i + 10).map(async (id) => {
-      try {
-        const r = await fetch(`https://drive.google.com/drive/folders/${id}`, { redirect: 'manual' });
-        await r.body?.cancel();
-        if (r.status === 200 || (r.status >= 300 && r.status < 400)) kq.push({ id, cong_khai: r.status === 200, kiem_luc: new Date().toISOString() });
-      } catch (_) { /* lỗi mạng: để lượt sau */ }
-    }));
+// Thư mục Drive trong mô tả Kiot (đã mở "Bất kỳ ai có đường liên kết"): đọc danh sách file qua embeddedfolderview (không cần khoá),
+// chỉ lưu MÃ FILE (ảnh / video) vào sp_drive_tep — trang trỏ thẳng ảnh lh3 / trình phát Drive, KHÔNG chép file (anh Hải chốt 11/12).
+// Riêng tư -> 401 / 302; mất thư mục -> 404. Lấy cả cây ≤ 2 tầng con, bỏ thư mục "up nhầm / cần xóa", gộp file trùng tên (thư mục "Đã nén" = bản trùng).
+const giaiHtml = (s: string) => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+async function docThuMuc(id: string): Promise<{ ma: number; ds?: { id: string; ten: string; mime: string }[] }> {
+  const r = await fetch(`https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(id)}`, { redirect: 'manual' });
+  if (r.status !== 200) { await r.body?.cancel(); return { ma: r.status }; }
+  const h = await r.text(), ds: { id: string; ten: string; mime: string }[] = [];
+  h.split('<div class="flip-entry"').slice(1).forEach((k) => {
+    const fid = (k.match(/id="entry-([A-Za-z0-9_-]+)"/) || [])[1];
+    const mime = /drive\.google\.com\/drive\/folders\//.test(k) ? 'folder' : ((k.match(/\/type\/([^"?]+)/) || [])[1] || '');
+    if (fid) ds.push({ id: fid, mime, ten: giaiHtml((k.match(/flip-entry-title">([^<]*)/) || [])[1] || '').trim() });
+  });
+  return { ma: 200, ds };
+}
+async function quetMotThuMuc(goc: string) {
+  const d0 = await docThuMuc(goc);
+  if (d0.ma !== 200) return { cong_khai: d0.ma === 404 || d0.ma === 401 || d0.ma === 403 || (d0.ma >= 300 && d0.ma < 400) ? false : null, loi: 'HTTP ' + d0.ma };
+  const chuan = (t: string) => t.replace(/^(bản sao của\s+)+/i, '').replace(/\.[^.]+$/, '').trim().toLowerCase();
+  const tep: { id: string; ten: string; loai: string }[] = [], daCo = new Set<string>();
+  const hang: { ds: any[]; tang: number }[] = [{ ds: d0.ds!, tang: 0 }];
+  while (hang.length) {
+    const { ds, tang } = hang.shift()!;
+    for (const f of ds) {   // file của thư mục này trước, thư mục con xếp hàng sau -> bản ở thư mục chính được giữ
+      const loai = f.mime.startsWith('image/') ? 'anh' : f.mime.startsWith('video/') ? 'video' : '';
+      if (!loai) continue;
+      const k = loai + ':' + (chuan(f.ten) || f.id); if (daCo.has(k)) continue; daCo.add(k);   // gộp trùng tên CÙNG LOẠI (IMG_1.heic ≠ IMG_1.mp4)
+      tep.push({ id: f.id, ten: f.ten, loai });
+    }
+    if (tang >= 2) continue;
+    for (const f of ds.filter((x) => x.mime === 'folder' && !/nh[aầ]m|x[oó]a/i.test(x.ten))) {
+      const c = await docThuMuc(f.id); if (c.ma === 200) hang.push({ ds: c.ds!, tang: tang + 1 });
+    }
   }
-  if (kq.length) await ghi('sp_drive', kq);
-  return kq.length;
+  return { cong_khai: true, tep, loi: null };
+}
+async function quetDrive(soToiDa = 120, gio = 20, hanMs = 70e3) {
+  const t0 = Date.now();
+  const { data, error } = await sb.rpc('sp_drive_can_quet', { p_so: soToiDa, p_gio: gio }); if (error) throw new Error(error.message);
+  const ids: string[] = (data || []).map((x: any) => (typeof x === 'string' ? x : Object.values(x)[0]) as string);
+  let xong = 0, anh = 0, loi = 0;
+  async function tho() {
+    while (ids.length && Date.now() - t0 < hanMs) {
+      const id = ids.shift()!;
+      try {
+        const k: any = await quetMotThuMuc(id);
+        const { error: e } = await sb.rpc('sp_drive_ghi', { p_id: id, p_cong_khai: k.cong_khai, p_tep: k.tep || [], p_loi: k.loi });
+        if (e) throw new Error(e.message);
+        xong++; anh += (k.tep || []).length; if (k.cong_khai !== true) loi++;
+      } catch (_) { loi++; }
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, tho));
+  return { kieu: 'drive', thu_muc: xong, tep: anh, khong_doc_duoc: loi, con_lai: ids.length, ms: Date.now() - t0 };
 }
 
 // ── các kiểu chạy ──
@@ -267,7 +305,7 @@ async function chayMoi(ai: string) {
     const phu: string[] = [];
     try { const soPhieu = await nccMoi(tuLui, luc); if (soPhieu || soSp || soXoa) { const { error } = await sb.rpc('sp_lam_moi_ncc'); if (error) throw error; } }
     catch (e) { phu.push('NCC: ' + String((e as any).message || e).slice(0, 120)); }
-    try { await kiemDrive(); } catch (e) { phu.push('Drive: ' + String((e as any).message || e).slice(0, 80)); }
+    try { await quetDrive(120, 20, 40e3); } catch (e) { phu.push('Drive: ' + String((e as any).message || e).slice(0, 80)); }
     await moc('kiot_sua_tu', gioVN(batDau));
     await ghiLog(logId, { ket_thuc: new Date().toISOString(), so_sp: soSp, so_ton: soTon, so_xoa: soXoa, trang_thai: 'xong', loi: phu.length ? phu.join(' · ') : null });
     return { kieu: 'moi', tu: tuLui, so_sp: soSp, so_ton: soTon, so_xoa: soXoa, phu, ms: Date.now() - batDau };
@@ -362,6 +400,10 @@ Deno.serve(async (req) => {
     if (kieu === 'full') {
       if (!quanTri) return json({ error: 'Chỉ quản trị được quét toàn bộ' }, 403);
       return json(await chayFull(ai, Number(body.tu) || 0, body.phien || null, Number(body.log_id) || null));
+    }
+    if (kieu === 'drive') {   // quét lại danh sách file Drive (gio = 0: quét hết)
+      if (!quanTri) return json({ error: 'Chỉ quản trị' }, 403);
+      return json(await quetDrive(Number(body.so) || 400, body.gio != null ? Number(body.gio) : 20, 120e3));
     }
     if (kieu === 'ncc') {
       if (!quanTri) return json({ error: 'Chỉ quản trị được quét lại phiếu nhập' }, 403);

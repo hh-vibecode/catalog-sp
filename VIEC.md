@@ -33,6 +33,7 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | `index.html` v8 | **ĐÃ LÊN WEB** 11/12 | 9 yêu cầu của chị (mục 5b 11/12) |
 | Lưu lượng + nhật ký `supabase-schema-sp-thong-ke.sql`, `supabase-schema-sp-nhat-ky.sql` | **ĐÃ CHẠY** 11/12 | đăng nhập sai giờ TRẢ `{loi}` (không báo lỗi HTTP) — trang cũ v8 cần F5 lên v9 |
 | `index.html` v9 | **ĐÃ LÊN WEB** 11/12 | trang Quản lý mới (tab ngang, khung), Lưu lượng, Nhật ký & cảnh báo |
+| Ảnh / video Drive trỏ link `supabase-schema-sp-drive.sql` + Edge `quetDrive` + index.html v10 | **ĐÃ CHẠY / LÊN WEB** 11/12 ~16:15 | 381 thư mục → 5.412 ảnh + 5 video (380 công khai, 1 thư mục đã xoá 404) |
 | Trang "Phương án catalog khách và đại lý" | đăng 11/12, riêng tư | https://claude.ai/artifact/TiPMSutw8LhtXKeQzcFcGQ — anh chia sẻ cho chị nếu muốn |
 
 ## 3. THIẾT KẾ ĐANG CÓ
@@ -87,8 +88,13 @@ nhóm (bảng giá, %) chỉ admin (`sp_kh_loai_luu`). Khách tự đổi mật 
 4 huỷ = bỏ, 1 tạm = tính). `sp_ncc`, `sp_nhap` (phiếu × mã, có giá nhập, chỉ service_role), `sp_mau_ncc` (dựng bằng `sp_lam_moi_ncc()`),
 view sp_mau_v thêm `ncc_ids` (RLS: chỉ quản lý thấy, nhân viên ra rỗng) + `co_the_ban`. Edge: `{kieu:'ncc'}` quét toàn bộ phiếu (30 trang / lượt,
 tự nối; tự chạy sau lượt 'full' đêm); lượt 'moi' lấy phiếu / NCC sửa từ mốc (lỗi phần này chỉ ghi vào cột loi, không hỏng lượt hàng).
-**Drive (11/12):** `sp_drive` — lượt 'moi' kiểm ≤ 150 thư mục Drive (trong mô tả Kiot) quá 3 ngày chưa kiểm: 200 = công khai, 302 = riêng tư.
-Trang chỉ nhúng `embeddedfolderview` khi công khai (đã thử với 1 thư mục công khai ngoài: nhúng được, không bị chặn khung). 11/12: 378 thư mục đều riêng tư.
+**Drive (11/12 chiều, `supabase-schema-sp-drive.sql`) — TRỎ LINK như ảnh Kiot, KHÔNG chép file (anh chốt):** anh đã mở các thư mục "Bất kỳ ai có đường liên kết".
+Edge `quetDrive` đọc `embeddedfolderview?id=` (không khoá) → `sp_drive_tep` (thu_muc gốc, mã file, tên, loai anh / video, thu_tu) qua `sp_drive_ghi`; lượt 'moi' quét ≤ 120
+thư mục quá 20 tiếng (40 giây), `goi.js drive 0` quét hết (~70 giây). Lấy cả cây ≤ 2 tầng con, BỎ thư mục tên có "nhầm" / "xóa", gộp file trùng tên CÙNG LOẠI
+(bỏ "Bản sao của" + đuôi; 238 thư mục "Đã nén" = bản trùng; ~780 ảnh up 2 lần cùng tên). Trang: ảnh Drive nối sau ảnh Kiot của mẫu trong dải ảnh
+(`https://lh3.googleusercontent.com/d/<id>=w1280`, ảnh nhỏ =w280; CORS * nên Sao chép / Tải / Chia sẻ chạy; HEIF Google tự đổi JPEG), thư mục gắn ở mẫu
+đang chọn ưu tiên; khối Video: ảnh bìa lh3, bấm mới nhúng `drive.google.com/file/d/<id>/preview`. Mô tả: ẩn mọi link Drive + nhãn "Link ảnh:" (Kiot giữ nguyên).
+Thư mục không mở được (riêng tư / 404): chỉ nhân viên thấy badge + nút mở.
 **Lưu lượng (11/12, `supabase-schema-sp-thong-ke.sql`):** `sp_luot` 1 dòng / việc (vao, xem, tim, chep_anh, tai_anh, chia_se, chep_tt, chep_link,
 loi = lỗi trang) · ai_loai kh / nv / ql / an (khách chưa đăng nhập: CHỈ đếm vao + xem, không lưu từ khoá) · may = mã máy ngẫu nhiên localStorage `spMay`.
 Trang gom lô 5 giây gửi `sp_ghi_luot`. `sp_thong_ke(ngày)` (chỉ admin): theo loại người xem (khách thường / từng nhóm khách / nhân sự / quản lý),
@@ -116,10 +122,6 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 2. Theo dõi nhật ký `sp_dong_bo` vài ngày (lượt lỗi, thời gian), lượt quét đêm 2h10 VN (lượt đầu: đêm 10 → 11/12).
    Từ đêm 11 → 12/12 lượt 'full' sẽ tự gọi thêm lượt 'ncc' — xem có chạy xong không (dòng kiểu "Phiếu nhập / NCC").
 3. CHƯA thử trên máy thật: đăng nhập khách trên điện thoại, nhúng thư viện Drive với thư mục THẬT của shop (chờ mở quyền).
-5. **Ảnh / video Drive hiện thẳng trong catalog (anh giao 11/12 ~15:20, chốt ~15:35):** KHÔNG chép file (anh: "không muốn chép sang") — TRỎ LINK
-   như ảnh Kiot: anh mở quyền xem bằng link → Claude quét danh sách file từng thư mục (chỉ lưu mã file + tên + loại, bảng sp_drive_tep), ảnh hiện từ máy chủ ảnh
-   Google (lh3 …=w1600) trong dải ảnh chi tiết, video bấm mới tải trình phát Drive nhúng; ẨN mọi link thư mục Drive trên catalog (KHÔNG sửa Kiot).
-   11/12 15:25 kiểm 12 thư mục: vẫn riêng tư (401) → chờ anh mở. Không dùng phiên đăng nhập Google ở hồ sơ edge-mkt (khách vẫn cần quyền xem bằng link).
 4. Phương án bậc 1 (nếu anh / chị đồng ý — xem trang phương án): bản chụp tĩnh JSON cho trang khách + link có mã Sale + đo lượt xem.
 
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
@@ -169,6 +171,9 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 11/12/2026: đo lưu lượng + nhật ký CHỈ tài khoản admin thấy (trong Quản lý). Xem theo tài khoản + theo loại (khách thường / khách đại lý … / nhân sự);
   khách chưa đăng nhập chỉ đếm gộp, không theo dõi chi tiết. Chủ động lưu vết thao tác rủi ro (xoá, sửa thông tin…) và báo lại. Trang Quản lý chia
   khung ngang, thoáng, không trùng lặp, bỏ chú thích dài.
+
+- 11/12/2026: ảnh / video Drive hiện thẳng trong catalog bằng cách TRỎ LINK (như Kiot), KHÔNG chép file sang kho khác ("không muốn chép sang").
+  Anh mở quyền xem bằng link; link Drive trong mô tả ẩn đi trên catalog.
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -227,3 +232,10 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   lẫn Thao tác → chỉ để ở Cảnh báo; (c) hàm đăng nhập đổi sang trả {loi} TRƯỚC khi đẩy trang (~1 tiếng): trong lúc đó trang v8 gõ sai mật khẩu sẽ lưu
   phiên hỏng → F5 / đăng nhập lại là hết. Dữ liệu thử đã xoá (sp_luot 0, sp_nhat_ky 0, tài khoản khách thử, phiên), SP003449 về an=false (sua_luc đổi).
   CHƯA kiểm: điện thoại thật; luật "≥ 4 máy" / "≥ 150 sp" / "lỗi lặp" chưa có dữ liệu thật để nổ (mới thử bằng mắt câu SQL).
+- 11/12/2026 ~16:15 (phiên Catalog, Monsieur Claude): ảnh / video Drive trỏ link (mục 3, 5b). Đo: 381 thư mục, 271 thư mục con, 7.379 ảnh thô → sau gộp
+  5.412 ảnh + 5 video; 480 sản phẩm có Drive (4 sp có 2 thư mục, 4 sp không có ảnh Kiot). Kiểm Chrome không giao diện: khách trơn sp 1025981312 = 1 ảnh Kiot + 9 Drive,
+  ảnh lớn 1280px, layBlob 467 KB (chép / chia sẻ được); nhân viên sp 7673445 = 6 ảnh + 5 video, bấm video ra trình phát nhúng; mô tả không còn link Drive /
+  chữ "Link ảnh"; không lỗi JS. Sai / sửa trong phiên: (a) lần quét đầu nhận thư mục con là file lạ (mime rỗng) → sửa nhận theo link folders;
+  (b) gộp trùng tên làm mất 4 video (IMG_3356.mp4 trùng IMG_3356.heic) → chỉ gộp cùng loại; (c) dọn dữ liệu thử xoá sp_luot "10 phút gần nhất" — v9
+  đang chạy thật nên CÓ THỂ đã xoá cả lượt thật 16:00–16:10 (còn lại 2 lượt quản lý 15:55); lần sau chỉ xoá theo mã máy thử.
+  CHƯA kiểm: điện thoại thật (trình phát Drive trên iPhone), giới hạn lượt xem của Google khi đông khách.

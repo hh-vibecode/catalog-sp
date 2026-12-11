@@ -239,7 +239,12 @@ table.bang tr.ngung td{color:var(--nhat)}
 .cong-tac input:focus-visible+span{box-shadow:0 0 0 3px var(--cam-nen)}
 .cong-tac.khoa{opacity:.4;cursor:not-allowed}
 /* thư viện ảnh / video từ thư mục Drive gắn trong mô tả Kiot (chỉ thư mục mở "Bất kỳ ai có đường liên kết") */
-.drive{width:100%;height:440px;border:1px solid var(--vien);border-radius:var(--bo);background:#fff;display:block}
+.vid-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.vid{position:relative;aspect-ratio:16/9;background:#111;border-radius:6px;overflow:hidden;cursor:pointer}
+.vid img{width:100%;height:100%;object-fit:cover;opacity:.85}
+.vid .choi{position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;padding-left:3px}
+.vid.mo{grid-column:1/-1;width:100%;margin:0 auto;cursor:default}
+.vid.mo iframe{width:100%;height:100%;border:0;display:block}
 .drive-nut{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .anh-cua{font-size:12px;color:var(--phu);margin:-2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gia-kh{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:baseline;margin-top:6px;font-size:13.5px}
@@ -341,7 +346,6 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
   .lop{padding:0}
   .hop{border-radius:0;min-height:100%}
   .hop-dau{border-radius:0}
-  .drive{height:380px}
 }
 @media (max-width:600px){
   :root{--cao-top:52px}
@@ -474,7 +478,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 9, APP_VERSION = '11/12 14:59';
+const APP_BAN = 10, APP_VERSION = '11/12 16:10';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -487,7 +491,10 @@ const gioVN = (iso) => { if (!iso) return ''; const d = new Date(Date.parse(iso)
   return `${p(d.getUTCHours())}:${p(d.getUTCMinutes())} ${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}`; };
 let _toastT; function toast(m, ms = 2600) { const t = $('toast'); t.textContent = m; t.classList.add('hien'); clearTimeout(_toastT); _toastT = setTimeout(() => t.classList.remove('hien'), ms); }
 // ảnh nhỏ qua wsrv.nl (proxy ảnh công khai, có bộ đệm) — CDN Kiot không có bản thu nhỏ (~270 KB / ảnh). Lỗi thì quay về ảnh gốc.
-const thumb = (u, w = 360) => u ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&h=${w}&fit=inside&we&output=webp&q=74` : '';
+// ảnh Drive (máy chủ ảnh Google lh3): đổi đuôi =wNNN là ra bản thu nhỏ, không qua wsrv
+const DRIVE_ANH = (id, w = 1280) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
+const laAnhDrive = (u) => /^https:\/\/lh3\.googleusercontent\.com\/d\//.test(u || '');
+const thumb = (u, w = 360) => laAnhDrive(u) ? u.replace(/=w\d+$/, '=w' + w * 2) : u ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&h=${w}&fit=inside&we&output=webp&q=74` : '';
 window.anhLoi = (img) => { if (img.dataset.goc && !img.dataset.da) { img.dataset.da = 1; img.src = img.dataset.goc; } };
 
 // ── VÀO APP (anh Hải chốt 10/12/2026): nhân sự chỉ cần MÃ VÀO chung (header x-sp-mk); sửa / quản lý = TÀI KHOẢN RIÊNG của Catalog
@@ -834,6 +841,11 @@ function sachHtml(h) {   // mô tả Kiot là HTML: chỉ giữ thẻ trình bà
       const t = document.createElement('template'); t.innerHTML = linkTho(c.nodeValue); c.replaceWith(...t.content.childNodes);
     } else c.remove();
   }); })(d.body, false);
+  d.body.querySelectorAll('a').forEach((a) => { if (/drive\.google\.com/i.test(a.getAttribute('href') || '')) a.remove(); });
+  const NHAN = /^\s*(link|đường dẫn)[^:\n]{0,25}:?\s*$/i;   // "Link ảnh:", "Link video sản phẩm:" …
+  const tw = d.createTreeWalker(d.body, 4), tx = []; while (tw.nextNode()) tx.push(tw.currentNode);
+  tx.forEach((t) => { if (NHAN.test(t.nodeValue)) t.remove(); });
+  [...d.body.querySelectorAll('span,b,strong,i,em,u,p,div,li')].reverse().forEach((e) => { if (!e.textContent.trim() && !e.querySelector('img,br')) e.remove(); });
   return d.body.innerHTML;
 }
 async function moChiTiet(id, khongDayLichSu) {
@@ -872,8 +884,13 @@ async function moChiTiet(id, khongDayLichSu) {
     // phần phụ tải sau (không chặn trang): NCC (quản lý) + trạng thái thư mục Drive
     const ct = CT;
     if (ql) api('/rest/v1/rpc/sp_ncc_cua', { method: 'POST', body: { p_mau_id: id } }).then((d) => { if (CT === ct) { ct.ncc = d || []; veAnhChinh(); } }).catch(() => {});
-    if (ct.drive.length) api(`/rest/v1/sp_drive?id=in.(${ct.drive.map((x) => `"${x.id}"`).join(',')})&select=id,cong_khai`).then((d) => {
-      if (CT !== ct) return; (d || []).forEach((r) => { const x = ct.drive.find((y) => y.id === r.id); if (x) x.cong_khai = r.cong_khai; }); veAnhChinh(); }).catch(() => {});
+    if (ct.drive.length) {   // ảnh / video Drive: chỉ là mã file (sp_drive_tep), ảnh tải thẳng từ Google
+      const ids = ct.drive.map((x) => `"${x.id}"`).join(',');
+      Promise.all([api(`/rest/v1/sp_drive_tep?thu_muc=in.(${ids})&select=thu_muc,id,loai&order=thu_muc,thu_tu&limit=1000`),
+        api(`/rest/v1/sp_drive?id=in.(${ids})&select=id,cong_khai`)]).then(([tep, tt]) => {
+        if (CT !== ct) return; (tt || []).forEach((r) => { const x = ct.drive.find((y) => y.id === r.id); if (x) x.cong_khai = r.cong_khai; });
+        ct.dtep = tep || []; dungAnh(); veAnhChinh(); }).catch(() => {});
+    }
   } catch (e) { $('hopCt').querySelector('.trong').innerHTML = `<span style="color:var(--do)">Lỗi: ${esc(e.message)}</span>`; }
 }
 function dongCt() { $('lopCt').hidden = true; document.body.style.overflow = ''; CT = null; }
@@ -890,14 +907,20 @@ function dungAnh() {
     || kho.find((b) => bia && (b.anh || [])[0] === bia && anhCua(b).length)
     || kho.find((b) => b.dang_ban && anhCua(b).length) || kho.find((b) => anhCua(b).length) || CT.bt.find((b) => anhCua(b).length) || null;
   CT.anhMau = rep; CT.anh = anhCua(rep);
+  const dr = CT.drive || [], gan = (b) => (b ? dr.filter((x) => x.bt.includes(b.id)).map((x) => x.id) : []);
+  let tms = gan(CT.vt); if (!tms.length) tms = gan(rep); if (!tms.length) tms = dr.map((x) => x.id);
+  const tep = (CT.dtep || []).filter((t) => tms.includes(t.thu_muc));
+  tep.filter((t) => t.loai === 'anh').forEach((t) => { const u = DRIVE_ANH(t.id); if (!CT.anh.includes(u)) CT.anh.push(u); });
+  CT.video = tep.filter((t) => t.loai === 'video');
   CT.chonAnh = new Set([...CT.chonAnh].filter((u) => CT.anh.includes(u)));
   if (CT.i >= CT.anh.length) CT.i = 0;
 }
 // thư mục Google Drive gắn trong mô tả Kiot (chị số 4: thư viện ảnh / video riêng từng sản phẩm, tự cập nhật theo thư mục)
 function thuMucDrive(bt) {
   const ds = [];
-  bt.forEach((b) => String(b.mo_ta || '').replace(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/g, (_, id) => { if (!ds.some((x) => x.id === id)) ds.push({ id, cong_khai: null }); }));
-  return ds.slice(0, 3);
+  bt.forEach((b) => String(b.mo_ta || '').replace(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/g, (_, id) => {
+    let x = ds.find((y) => y.id === id); if (!x) ds.push((x = { id, cong_khai: null, bt: [] })); if (!x.bt.includes(b.id)) x.bt.push(b.id); }));
+  return ds.slice(0, 5);
 }
 // thuộc tính: nhóm theo tên (KÍCH THƯỚC, CHẤT LIỆU…); chọn từng giá trị -> lọc biến thể
 const tts = (b) => (b.thuoc_tinh || []).concat(CT && CT.coDv ? [{ k: 'ĐƠN VỊ', v: b.don_vi || '—' }] : []);
@@ -953,6 +976,8 @@ function veCt() {
       ${CT.anh.length > 1 ? `<div class="gal-nho">${CT.anh.map((x, i) => `<div class="o${i === CT.i ? ' bat' : ''}${an.has(x) ? ' da-an' : ''}" onclick="denAnh(${i})">
           <img loading="lazy" src="${esc(thumb(x, 140))}" data-goc="${esc(x)}" onerror="anhLoi(this)" alt="">
           <span class="tick${CT.chonAnh.has(x) ? ' co' : ''}" onclick="event.stopPropagation();chonAnh(${i})">${CT.chonAnh.has(x) ? '✓' : ''}</span></div>`).join('')}</div>` : ''}
+      ${(CT.video || []).length ? `<div class="khoi-tieu" style="margin-top:16px">Video <span class="badge">${CT.video.length}</span></div>
+        <div class="vid-luoi">${CT.video.map((v) => `<div class="vid" data-vid="${esc(v.id)}" onclick="moVideo(this)"><img loading="lazy" src="${esc(DRIVE_ANH(v.id, 480))}" alt=""><span class="choi">▶</span></div>`).join('')}</div>` : ''}
     </div>
     <div>
       <h2>${esc(m.ten)}</h2>
@@ -1014,19 +1039,18 @@ function giaKhHtml(ds) {
   return `<div class="gia-kh"><span class="k">Giá ${esc((k.loai_ten || 'của bạn').toLowerCase())}</span><span class="v do">${g.length ? kh(Math.min(...g), Math.max(...g)) : '<span class="chua" style="font-size:16px">Liên hệ</span>'}</span>
     <span class="k">Giá lẻ khuyến nghị</span><span class="v">${lt.length && ld.length ? tien(Math.min(...lt)) + ' – ' + tien(Math.max(...ld)) : '—'}</span></div>`;
 }
-// thư viện ảnh / video: thư mục Drive gắn ở mô tả Kiot. Chỉ nhúng khi thư mục mở "Bất kỳ ai có đường liên kết" (Edge kiểm, bảng sp_drive);
-// thư mục riêng tư: khách không thấy gì, nhân viên thấy cảnh báo + link (khách bấm link sẽ bị bắt đăng nhập Google)
+// ảnh / video Drive đã vào dải ảnh + khối Video; ở đây chỉ báo NHÂN VIÊN khi thư mục gắn ở mô tả không mở được (riêng tư / đã xoá)
 function driveHtml() {
-  const ds = (CT && CT.drive) || []; if (!ds.length) return '';
-  const mo = ds.filter((x) => x.cong_khai === true), kin = ds.filter((x) => x.cong_khai === false);
-  if (!mo.length && (CT.kh || !kin.length)) return '';
-  const link = (x) => `https://drive.google.com/drive/folders/${encodeURIComponent(x.id)}`;
-  return `<div class="ct-mo-ta"><h3>Thư viện ảnh &amp; video</h3>
-    ${mo.map((x) => `<iframe class="drive" loading="lazy" src="https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(x.id)}#grid" title="Thư viện ảnh và video"></iframe>
-      <div class="drive-nut"><a class="nut nho" href="${link(x)}" target="_blank" rel="noopener noreferrer">Mở thư mục trên Google Drive</a></div>`).join('')}
-    ${!CT.kh && kin.length ? `<div class="drive-nut"><span class="badge do">Drive riêng tư</span>${kin.map((x) => `<a class="nut nho" href="${link(x)}" target="_blank" rel="noopener noreferrer">Mở thư mục</a>`).join('')}</div>` : ''}
-  </div>`;
+  const kin = ((CT && CT.drive) || []).filter((x) => x.cong_khai === false); if (CT.kh || !kin.length) return '';
+  return `<div class="ct-mo-ta"><div class="drive-nut"><span class="badge do">Thư mục Drive không mở được</span>${kin.map((x) => `<a class="nut nho" href="https://drive.google.com/drive/folders/${encodeURIComponent(x.id)}" target="_blank" rel="noopener noreferrer">Mở thư mục</a>`).join('')}</div></div>`;
 }
+// bấm ảnh bìa video -> nhúng trình phát Drive đúng tỉ lệ khung (lấy từ ảnh bìa), không mở Drive
+window.moVideo = (el) => {
+  if (el.classList.contains('mo')) return;
+  const im = el.querySelector('img'), r = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 16 / 9;
+  el.classList.add('mo'); el.style.aspectRatio = String(r); el.style.maxWidth = `calc(72vh * ${r})`;
+  el.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(el.dataset.vid)}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>`;
+};
 const tenKhoNgan = (t) => /hiền thủy/i.test(t) ? 'Hiền Thủy' : /chánh tâm/i.test(t) ? 'Chánh Tâm' : /shidai/i.test(t) ? 'Shidai' : t;
 function doiAnh(d) { if (!CT || CT.anh.length < 2) return; CT.i = (CT.i + d + CT.anh.length) % CT.anh.length; veAnhChinh(); }
 function denAnh(i) { CT.i = i; veAnhChinh(); }

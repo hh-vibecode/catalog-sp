@@ -477,7 +477,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 12, APP_VERSION = '11/12 17:14';
+const APP_BAN = 13, APP_VERSION = '11/12 17:16';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -875,7 +875,7 @@ async function moChiTiet(id, khongDayLichSu) {
     bt.forEach((b) => { b.thuoc_tinh = (b.thuoc_tinh || []).map((a) => ({ k: a.k, v: chuan[a.k][String(a.v ?? '').trim().toLowerCase()] })); });
     CT = { mau: m, bt, tc: ((tcKh || tc) && (tcKh || tc)[0]) || { mau_id: id, anh_an: [] }, von, chon: {}, vt: null, i: 0, chonAnh: new Set(), moGiaDl: false, ql, kh, coDv,
       ncc: null, drive: thuMucDrive(bt) };
-    if (bt.length === 1) CT.vt = bt[0];
+    if (bt.length === 1) { CT.vt = bt[0]; tts(bt[0]).forEach((a) => { CT.chon[a.k] = a.v; }); }
     dungAnh(); veCt();
     ghiLuot('xem', { mau_id: id });
     // phần phụ tải sau (không chặn trang): NCC (quản lý) + trạng thái thư mục Drive
@@ -979,14 +979,14 @@ function veCt() {
     <div>
       <h2>${esc(m.ten)}</h2>
       <div class="duong">${esc(vt ? vt.ma : m.ma)}${nhom ? ' · ' + esc(nhom.duong_ten) : ''}</div>
-      <div class="hang-tag">${bt.length > 1 ? `<span class="badge">${bt.filter((b) => b.dang_ban).length} mẫu</span>` : ''}${tc.noi_bat ? '<span class="badge den">Nổi bật</span>' : ''}${tc.cho_duyet ? '<span class="badge cam">Hàng mới — chờ duyệt (đang ẩn)</span>' : tc.an ? '<span class="badge do">Đang ẩn khỏi catalog</span>' : ''}${m.dang_ban === false ? '<span class="badge">Ngừng kinh doanh</span>' : ''}</div>
-      ${ks.length && bt.length > 1 ? `<div class="khoi">${ks.map((k) => `<div class="tt-nhom"><div class="k">${esc(k)}</div><div class="vs">${vs[k].map((v) => {
+      <div class="hang-tag"><span class="badge">${bt.length} mẫu</span>${tc.noi_bat ? '<span class="badge den">Nổi bật</span>' : ''}${tc.cho_duyet ? '<span class="badge cam">Hàng mới — chờ duyệt (đang ẩn)</span>' : tc.an ? '<span class="badge do">Đang ẩn khỏi catalog</span>' : ''}${m.dang_ban === false ? '<span class="badge">Ngừng kinh doanh</span>' : ''}</div>
+      ${ks.length ? `<div class="khoi">${ks.map((k) => `<div class="tt-nhom"><div class="k">${esc(k)}</div><div class="vs">${vs[k].map((v) => {
           const coThe = bt.some((b) => ttCua(b, k) === v && khop(b, Object.fromEntries(Object.entries(CT.chon).filter(([x]) => x !== k))));
-          return `<button class="chip${CT.chon[k] === v ? ' bat' : ''}${coThe ? '' : ' mo'}" onclick="chonGiaTri(${esc(JSON.stringify(k))},${esc(JSON.stringify(v))})">${esc(v)}</button>`; }).join('')}</div></div>`).join('')}</div>`
+          return `<button class="chip${CT.chon[k] === v || vs[k].length === 1 ? ' bat' : ''}${coThe ? '' : ' mo'}" onclick="chonGiaTri(${esc(JSON.stringify(k))},${esc(JSON.stringify(v))})">${esc(v)}</button>`; }).join('')}</div></div>`).join('')}</div>`
         : (!ks.length && bt.length > 1 ? `<div class="khoi"><div class="tt-nhom"><div class="k">Mẫu</div><div class="vs">${bt.map((b) => `<button class="chip${vt && vt.id === b.id ? ' bat' : ''}" onclick="chonBienThe(${b.id})">${esc(nhanBt(b))}</button>`).join('')}</div></div></div>` : '')}
       <div class="khoi">
         ${vt ? `
-          <div class="khoi-tieu">${bt.length > 1 ? esc(nhanBt(vt)) : 'Giá & tồn kho'}<span class="gian"></span>${vt.dang_ban ? '' : '<span class="badge">Ngừng KD</span>'}</div>
+          <div class="khoi-tieu">Giá & tồn kho<span class="gian"></span>${vt.dang_ban ? '' : '<span class="badge">Ngừng KD</span>'}</div>
           ${CT.kh ? giaKhHtml([vt]) : `<div class="gia-to">${vt.gia > 0 ? tien(vt.gia) : '<span class="chua">Chưa có giá</span>'}</div>`}
           <div class="luoi-tt">
             <span class="k">Mã hàng</span><span class="v">${esc(vt.ma)}${vt.don_vi ? ' · ' + esc(vt.don_vi) : ''}</span>
@@ -999,7 +999,7 @@ function veCt() {
           : `<table class="bang" style="margin-top:10px"><thead><tr><th>Kho</th><th class="so">Tồn</th><th class="so">Có thể bán</th></tr></thead><tbody>
             ${tonVt(vt).map((x) => `<tr><td>${esc(x.c.ten)}</td><td class="so">${so(x.t)}</td><td class="so">${x.t - x.d > 0 ? `<span class="chu-con">${so(x.t - x.d)}</span>` : '<span class="chu-het">Hết</span>'}</td></tr>`).join('')}
           </tbody></table>`}`
-        : `<div class="khoi-tieu">${hop.length} mẫu${Object.keys(CT.chon).length ? ' khớp' : ''} · chọn ${esc(ks.filter((k) => !CT.chon[k] && vs[k].length > 1).join(', ').toLowerCase() || 'mẫu')} để xem chi tiết</div>
+        : `<div class="khoi-tieu">Giá & tồn kho<span class="gian"></span><span class="badge cam">Chọn ${esc(ks.filter((k) => !CT.chon[k] && vs[k].length > 1).join(', ').toLowerCase() || 'mẫu')} để xem</span></div>
           ${CT.kh ? giaKhHtml(hop) : `<div class="gia-to">${hop.some((b) => b.gia > 0) ? (giaMin === giaMax ? tien(giaMin) : tien(giaMin) + ' – ' + tien(giaMax)) : '<span class="chua">Chưa có giá</span>'}</div>`}`}
         <div class="hang-nut"${CT.kh ? ' hidden' : ''}>
           <button class="nut nho" id="nutKiemTon" onclick="kiemTonNgay()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Kiểm tồn ngay trên Kiot</button>

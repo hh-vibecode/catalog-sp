@@ -37,6 +37,7 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | Trang "Phương án catalog khách và đại lý" | đăng 11/12, riêng tư | https://claude.ai/artifact/TiPMSutw8LhtXKeQzcFcGQ — anh chia sẻ cho chị nếu muốn |
 | Bỏ hàng ngừng KD khỏi catalog `supabase-schema-sp-ngung.sql` + index.html v11 | **ĐÃ CHẠY / LÊN WEB** 11/12 ~16:40 | còn 2.809 sp; 1.002 sp ngừng KD hẳn + mẫu ngừng KD của 180 sp không còn hiện |
 | NCC chỉ admin `supabase-schema-sp-ncc-admin.sql` + index.html v12 (bỏ "Khách đặt") | **ĐÃ CHẠY / LÊN WEB** 11/12 ~17:15 | |
+| index.html v13: trang chi tiết 1 kiểu cho mọi sản phẩm | **ĐÃ LÊN WEB** 11/12 ~17:20 | |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -183,6 +184,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 11/12/2026 (chị, anh chuyển ảnh): NCC CHỈ tài khoản admin (của chị, dùng chung với anh) thấy — tài khoản "sua", nhân viên, khách đều không;
   tồn TỪNG CƠ SỞ chỉ nhân sự nội bộ (mã vào / quản lý), khách không (khách chỉ Còn / Hết + tồn tổng); BỎ hiển thị số lượng khách đặt (cột "Khách đặt",
   chữ "(đặt N)"). "Có thể bán" vẫn = tồn − khách đặt.
+- 11/12/2026: trang chi tiết MỌI sản phẩm cùng 1 giao diện, theo kiểu sản phẩm nhiều mẫu: badge "N mẫu" → khung thuộc tính dạng ô chọn (sản phẩm 1 mẫu /
+  thuộc tính 1 giá trị hiện sẵn là ĐÃ CHỌN) → khung "Giá & tồn kho" (chưa chọn đủ thì badge cam "Chọn … để xem").
   Anh mở quyền xem bằng link; link Drive trong mô tả ẩn đi trên catalog.
 
 ## 6. NHẬT KÝ
@@ -258,3 +261,6 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   đổi sp_sua_duoc → sp_quan_tri; trang: ô lọc NCC + khối NCC theo laQuanTri). Bỏ cột "Khách đặt" + "(đặt N)"; bảng Tất cả mẫu không bao giờ dựng cột kho ở chế độ khách.
   Kiểm qua REST: nhân viên + khách gọi sp_ds_ncc / sp_ncc_cua → "Chỉ admin xem NCC", sp_ncc / sp_mau_ncc / ncc_ids rỗng; khách đọc sp_hang (ton) → rỗng. Cú pháp JS OK.
   CHƯA kiểm: đăng nhập admin thật xem khối NCC còn hiện (không đăng nhập thử để khỏi ghi nhật ký giả; hàm sp_quan_tri là hàm đang dùng cho giá vốn), giao diện trong trình duyệt.
+- 11/12/2026 ~17:20 (phiên Catalog, Monsieur Claude): v13 — anh thấy sản phẩm 1 mẫu và nhiều mẫu khác giao diện → quy về 1 kiểu (mục 5b). Kiểm Chrome không giao diện
+  (chế độ khách, 1100px): SP007915 (1 mẫu) và SP006629 (3 mẫu) cùng bố cục. Tự sửa thêm trong lúc kiểm: thuộc tính 1 giá trị ở sp nhiều mẫu chưa hiện đã chọn; tiêu đề khung giá
+  "3 MẪU · CHỌN…" → "Giá & tồn kho" + badge. Ảnh chụp + hồ sơ tạm đã xoá. CHƯA kiểm: chế độ nhân viên / quản lý, điện thoại.

@@ -128,6 +128,10 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - **Bảng giá CTV**: Kiot chỉ có 2 bảng giá (ĐL chung, ĐL chiến lược) → nhóm CTV đang "Liên hệ". Tạo bảng giá CTV trên Kiot hay cho CTV dùng bảng ĐL chung?
 - **Khoảng giá lẻ khuyến nghị**: Claude tự đặt −10% … +10% giá lẻ Kiot cho cả 3 nhóm (chị nói "khoảng giá" nhưng chưa nói rộng bao nhiêu).
 - **Mở quyền 378 thư mục Drive** ("Bất kỳ ai có đường liên kết") để thư viện ảnh / video hiện cho khách? Ai giữ Drive?
+  11/12 anh hỏi cách hiện ảnh / video Drive NGAY TRONG catalog, nhanh, không nặng. Claude đề xuất (chờ anh chọn): (1) KHUYÊN — mở quyền xem bằng link (đặt 1 lần ở
+  thư mục cha), job đêm chỉ lưu danh sách file (id, tên, loại; chỉ lấy ảnh + video), trang hiện ảnh bằng bản thu nhỏ Google (lh3, không lưu file), video bấm mới
+  tải trình phát Drive; (2) giữ riêng tư, chép ảnh nhỏ webp về kho riêng (Supabase Storage dùng chung tốn dung lượng + băng thông → R2 hợp hơn), video vẫn phải
+  để ngoài; (3) proxy qua Edge — loại (chậm, ăn hạn mức). Chưa thử được bản thu nhỏ trên ảnh thật vì chưa có thư mục shop nào công khai.
 - **Giữ dữ liệu**: Claude tự đặt lượt xem giữ 365 ngày, nhật ký giữ 730 ngày.
 - **Tạm khoá theo TÊN đăng nhập**: ai biết tên `hoanghai` gõ sai 5 lần là khoá admin 15 phút (chống dò mật khẩu nhưng có thể bị phá). Giữ hay đổi sang khoá theo máy?
 - **Phương án bậc 1** (trang phương án): làm trước khi gửi link rộng cho khách / đại lý?

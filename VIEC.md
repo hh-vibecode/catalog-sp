@@ -38,6 +38,7 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | Bỏ hàng ngừng KD khỏi catalog `supabase-schema-sp-ngung.sql` + index.html v11 | **ĐÃ CHẠY / LÊN WEB** 11/12 ~16:40 | còn 2.809 sp; 1.002 sp ngừng KD hẳn + mẫu ngừng KD của 180 sp không còn hiện |
 | NCC chỉ admin `supabase-schema-sp-ncc-admin.sql` + index.html v12 (bỏ "Khách đặt") | **ĐÃ CHẠY / LÊN WEB** 11/12 ~17:15 | |
 | index.html v13: trang chi tiết 1 kiểu cho mọi sản phẩm | **ĐÃ LÊN WEB** 11/12 ~17:20 | |
+| index.html v14: lọc Tình trạng (dropdown) + ô NCC gõ để tìm | **ĐÃ LÊN WEB** 11/12 ~17:45 | |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -113,7 +114,7 @@ lọc `dang_ban=is.true`; đã bỏ nút "Gồm ngừng KD". sp_hang vẫn đồ
 không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừng KD" đếm mã trong sp_hang (không lên catalog).
 
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
-cây nhóm bên trái (điện thoại: ngăn kéo), lọc Còn hàng / Gồm ngừng KD / lọc quản lý, sắp xếp, cuộn tải thêm 48 / lần.
+cây nhóm bên trái (điện thoại: ngăn kéo), lọc Tình trạng (dropdown tất cả / còn / hết — theo có thể bán, chọn 1 kho thì theo tồn kho đó) / lọc quản lý / ô NCC gõ để tìm (admin), sắp xếp, cuộn tải thêm 48 / lần.
 Chi tiết: ảnh lớn + vuốt + dải ảnh nhỏ, Sao chép ảnh (clipboard PNG) / Tải về / Chia sẻ (Web Share, gửi Zalo trên điện thoại) / chọn nhiều ảnh;
 chọn mẫu theo từng thuộc tính (sản phẩm có nhiều đơn vị tính thì thêm thuộc tính "ĐƠN VỊ"; giá trị trùng hoa/thường gộp lại); giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (tồn / có thể bán — bỏ cột khách đặt 11/12), bảng tất cả mẫu;
 "Kiểm tồn ngay trên Kiot"; "Chép thông tin gửi khách" (không kèm tồn / giá ĐL); mô tả (HTML Kiot đã lọc thẻ, link bấm được).
@@ -186,6 +187,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   chữ "(đặt N)"). "Có thể bán" vẫn = tồn − khách đặt.
 - 11/12/2026: trang chi tiết MỌI sản phẩm cùng 1 giao diện, theo kiểu sản phẩm nhiều mẫu: badge "N mẫu" → khung thuộc tính dạng ô chọn (sản phẩm 1 mẫu /
   thuộc tính 1 giá trị hiện sẵn là ĐÃ CHỌN) → khung "Giá & tồn kho" (chưa chọn đủ thì badge cam "Chọn … để xem").
+- 11/12/2026: lọc tình trạng hàng là DROPDOWN "Tình trạng: tất cả / Còn hàng / Hết hàng" (thay nút "Chỉ hàng còn"; khách cũng có); ô Nhà cung cấp GÕ ĐỂ TÌM.
   Anh mở quyền xem bằng link; link Drive trong mô tả ẩn đi trên catalog.
 
 ## 6. NHẬT KÝ
@@ -264,3 +266,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 11/12/2026 ~17:20 (phiên Catalog, Monsieur Claude): v13 — anh thấy sản phẩm 1 mẫu và nhiều mẫu khác giao diện → quy về 1 kiểu (mục 5b). Kiểm Chrome không giao diện
   (chế độ khách, 1100px): SP007915 (1 mẫu) và SP006629 (3 mẫu) cùng bố cục. Tự sửa thêm trong lúc kiểm: thuộc tính 1 giá trị ở sp nhiều mẫu chưa hiện đã chọn; tiêu đề khung giá
   "3 MẪU · CHỌN…" → "Giá & tồn kho" + badge. Ảnh chụp + hồ sơ tạm đã xoá. CHƯA kiểm: chế độ nhân viên / quản lý, điện thoại.
+- 11/12/2026 ~17:45 (phiên Catalog, Monsieur Claude): v14 — dropdown Tình trạng (còn = có thể bán > 0, hết = ≤ 0; chọn kho: tồn kho đó > 0 / ≤ 0 hoặc trống) + ô NCC gõ để tìm
+  (không dấu, nhiều từ, tìm cả mã NCC, ↑ ↓ Enter, ✕ bỏ lọc; danh sách nổi position:fixed để không bị cắt trong hàng lọc cuộn ngang trên điện thoại).
+  Kiểm REST: đang hiện 998 = còn 246 + hết 752; kho Hiền Thủy 310 + 688; khách khớp. Chụp Chrome không giao diện ô NCC với 5 NCC GIẢ (cần admin mới tải NCC thật).
+  Sai / sửa trong phiên: dòng gợi ý đặt lớp "dong" trùng lớp nút ‹ quay lại → vỡ giao diện, đổi "muc"; ô gõ chưa cùng kiểu ô chọn → thêm CSS. File thử đã xoá.
+  CHƯA kiểm: ô NCC với dữ liệu thật bằng tài khoản admin, bấm chọn 1 NCC → lọc lưới, điện thoại thật (bàn phím bật lên).

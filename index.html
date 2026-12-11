@@ -32,6 +32,19 @@ button{cursor:pointer}
 .chip:hover{border-color:var(--cam);color:var(--cam)}
 .chip.bat{background:var(--cam);color:#fff;border-color:var(--cam)}
 .chip.mo{opacity:.35}
+.ncc-hop{position:relative;display:inline-flex;flex:none}
+.ncc-hop input{width:230px;height:34px;border:1px solid var(--vien);border-radius:6px;background:#fff;padding:0 28px 0 10px;font:inherit;font-size:13px;font-weight:500;color:var(--chu);outline:none}
+.ncc-hop input:focus{border-color:var(--cam)}
+.ncc-hop input.co{border-color:var(--cam);background:var(--cam-nen);color:var(--cam-dam)}
+.ncc-hop .x{position:absolute;right:4px;top:5px;width:24px;height:24px;border:0;background:none;color:var(--nhat);font-size:13px;cursor:pointer}
+.ncc-ds{position:fixed;z-index:80;background:#fff;border:1px solid var(--vien);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.12);max-height:320px;overflow-y:auto;padding:4px 0}
+.ncc-ds .muc{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;cursor:pointer;font-size:13px}
+.ncc-ds .muc span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ncc-ds .muc span.so{flex:none;color:var(--nhat);font-variant-numeric:tabular-nums}
+.ncc-ds .muc.bat,.ncc-ds .muc:hover{background:var(--cam-nen)}
+.ncc-ds .muc.chon span:first-child{color:var(--cam-dam);font-weight:600}
+.ncc-ds .trong-ds{height:36px;line-height:36px;padding:0 12px;color:var(--nhat);font-size:13px}
+select.chon.bat{border-color:var(--cam);background:var(--cam-nen);color:var(--cam-dam)}
 select.chon{height:34px;border:1px solid var(--vien);border-radius:6px;background:#fff;padding:0 8px;font-weight:500;color:var(--chu)}
 .badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;font-size:11.5px;font-weight:700;background:#f3f4f6;color:var(--phu);white-space:nowrap}
 .badge.cam{background:var(--cam-nen);color:var(--cam)}
@@ -451,13 +464,13 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
       <div class="tieu-muc"><h1 id="tenMuc">Tất cả sản phẩm</h1><span class="dem" id="dem">…</span></div>
       <div class="nhom-con" id="nhomCon"></div>
       <div class="thanh">
-        <button class="chip" id="c-con" title="Chỉ hiện sản phẩm còn hàng có thể bán">Chỉ hàng còn</button>
+        <select class="chon" id="o-con" title="Lọc theo tình trạng hàng (có thể bán = tồn − khách đặt)"><option value="">Tình trạng: tất cả</option><option value="con">Còn hàng</option><option value="het">Hết hàng</option></select>
         <select class="chon" id="o-kho" title="Xem tồn theo kho"></select>
         <select class="chon" id="o-ql" hidden title="Lọc quản lý">
           <option value="">Đang hiện</option><option value="tat_ca">Tất cả (gồm hàng ẩn)</option><option value="an">Đang ẩn</option><option value="noi_bat">Nổi bật</option>
           <option value="cho_duyet">Hàng mới chờ duyệt</option><option value="khong_anh">Chưa có ảnh</option>
         </select>
-        <select class="chon" id="o-ncc" hidden title="Lọc theo nhà cung cấp (theo phiếu nhập Kiot)" style="max-width:220px"><option value="">Nhà cung cấp: tất cả</option></select>
+        <div class="ncc-hop" id="o-ncc" hidden><input class="chon" id="nccTim" placeholder="Nhà cung cấp: tất cả" autocomplete="off" title="Gõ tên / mã nhà cung cấp để tìm (theo phiếu nhập Kiot)"><button class="x" id="nccXoa" hidden title="Bỏ lọc NCC">✕</button></div>
         <button class="chip" id="nutChon" hidden onclick="batChonNhieu(!S.chonNhieu)">Chọn nhiều</button>
         <div class="gian"></div>
         <select class="chon" id="o-sx" title="Sắp xếp">
@@ -477,7 +490,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 13, APP_VERSION = '11/12 17:16';
+const APP_BAN = 14, APP_VERSION = '11/12 17:39';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -597,7 +610,7 @@ $('nutThoat').onclick = () => {
 
 // ── DỮ LIỆU NỀN ──
 let NHOM = {}, CN = [], DEM = {}, KHO = localStorage.getItem('spKho') || '';
-const S = { q: '', nhom: null, con: false, ql: '', ncc: '', sx: 'moi', trang: 0, het: false, dangTai: false, tong: null, ds: [], luot: 0, chonNhieu: false, daChon: new Set() };
+const S = { q: '', nhom: null, con: '', ql: '', ncc: '', sx: 'moi', trang: 0, het: false, dangTai: false, tong: null, ds: [], luot: 0, chonNhieu: false, daChon: new Set() };
 const MAU = {};   // mau_id -> dòng sp_mau_v đã tải (dùng lại khi mở chi tiết)
 
 async function taiNen() {
@@ -615,11 +628,10 @@ async function taiNen() {
 async function taiNcc() {   // chị số 9: lọc theo NCC — NCC suy ra từ phiếu nhập Kiot (hàng hoá Kiot không có trường NCC)
   try {
     const d = await api('/rest/v1/rpc/sp_ds_ncc', { method: 'POST', body: {} }) || [];
-    $('o-ncc').innerHTML = `<option value="">Nhà cung cấp: tất cả</option><option value="khong">Chưa có NCC (chưa từng nhập)</option>`
-      + d.map((n) => `<option value="${n.id}">${esc(n.ten)} (${n.so_hien === n.so_sp ? so(n.so_sp) : `${so(n.so_hien)} hiện / ${so(n.so_sp)}`})</option>`).join('');
-    if (S.ncc && ![...$('o-ncc').options].some((o) => o.value === S.ncc)) S.ncc = '';
-    $('o-ncc').value = S.ncc;
-  } catch (e) { $('o-ncc').innerHTML = '<option value="">NCC: lỗi tải</option>'; }
+    NCC = d.map((n) => ({ id: String(n.id), ten: n.ten, so: n.so_hien === n.so_sp ? so(n.so_sp) : `${so(n.so_hien)} / ${so(n.so_sp)}`, tim: boDau(n.ten + ' ' + (n.ma || '')) }));
+    if (S.ncc && S.ncc !== 'khong' && !NCC.some((n) => n.id === S.ncc)) S.ncc = '';
+    nccHienChon();
+  } catch (e) { NCC = []; $('nccTim').placeholder = 'NCC: lỗi tải'; }
 }
 async function taiDem() {
   const d = laKhach() ? await api('/rest/v1/rpc/sp_kh_dem', { method: 'POST', body: {} })
@@ -676,7 +688,7 @@ function locQuery() {
   if (tu.length) p.push('and=(' + tu.map((w) => `tim.ilike.*${w}*`).join(',') + ')');
   if (S.nhom) p.push(`nhom_duong=cs.{${S.nhom}}`);
   if (laKhach()) {   // view sp_kh_mau đã tự lọc hàng ẩn / ngừng KD
-    if (S.con) p.push('con_hang=is.true');
+    if (S.con) p.push(S.con === 'het' ? 'con_hang=is.false' : 'con_hang=is.true');
     p.push('order=' + ({ moi: 'noi_bat.desc,con_hang.desc,sua_kiot.desc.nullslast', ten: 'ten.asc', gia_tang: 'gia_min.asc.nullslast', gia_giam: 'gia_max.desc.nullslast' }[S.sx] || 'noi_bat.desc') + ',mau_id.asc');
     return p.join('&');
   }
@@ -687,7 +699,9 @@ function locQuery() {
   else if (S.ql === 'noi_bat') p.push('noi_bat=is.true');
   else if (S.ql === 'khong_anh') p.push('anh=is.null');
   if (laQuanTri() && S.ncc) p.push(S.ncc === 'khong' ? 'ncc_ids=eq.{}' : `ncc_ids=cs.{${S.ncc}}`);
-  if (S.con) p.push(KHO ? `ton_cn->c${KHO}=gt.0` : 'co_the_ban=gt.0');   // còn hàng = có thể bán (tồn − khách đặt) > 0
+  // còn hàng = có thể bán (tồn − khách đặt) > 0; chọn 1 kho thì theo tồn kho đó
+  if (S.con === 'con') p.push(KHO ? `ton_cn->c${KHO}=gt.0` : 'co_the_ban=gt.0');
+  else if (S.con === 'het') p.push(KHO ? `or=(ton_cn->c${KHO}.lte.0,ton_cn->c${KHO}.is.null)` : 'co_the_ban=lte.0');
   const sx = { moi: 'noi_bat.desc,sua_kiot.desc.nullslast', ten: 'ten.asc', gia_tang: 'gia_min.asc.nullslast', gia_giam: 'gia_max.desc.nullslast', ton: 'ton_tong.desc' }[S.sx];
   p.push('order=' + sx + ',mau_id.asc');
   return p.join('&');
@@ -798,8 +812,41 @@ $('logo').onclick = () => { $('o-tim').value = ''; $('xoaTim').hidden = true; S.
 $('o-kho').onchange = (e) => { KHO = e.target.value; localStorage.setItem('spKho', KHO); if (S.con) taiLai(); else { $('luoi').innerHTML = S.ds.map(theHtml).join(''); } };
 $('o-sx').onchange = (e) => { S.sx = e.target.value; taiLai(); };
 $('o-ql').onchange = (e) => { S.ql = e.target.value; taiLai(); };
-$('o-ncc').onchange = (e) => { S.ncc = e.target.value; taiLai(); };
-$('c-con').onclick = () => { S.con = !S.con; $('c-con').classList.toggle('bat', S.con); $('c-con').textContent = S.con ? '✓ Chỉ hàng còn' : 'Chỉ hàng còn'; taiLai(); };
+// ô NCC gõ để tìm (anh 11/12): gõ không dấu được, ↑ ↓ Enter chọn, Esc đóng
+let NCC = [], NCCI = 0, NCCD = [];
+const nccTen = (id) => id === 'khong' ? 'Chưa có NCC' : ((NCC.find((n) => n.id === id) || {}).ten || '');
+function nccHienChon() { const i = $('nccTim'); i.value = S.ncc ? nccTen(S.ncc) : ''; i.classList.toggle('co', !!S.ncc); $('nccXoa').hidden = !S.ncc; }
+function nccChon(id) { $('nccDs').hidden = true; if (id !== S.ncc) { S.ncc = id; taiLai(); } nccHienChon(); $('nccTim').blur(); }
+function nccVe() {
+  const i = $('nccTim'), q = boDau(i.value.trim()), tu = q.split(/\s+/).filter(Boolean);
+  NCCD = (q ? [] : [{ id: '', ten: 'Tất cả nhà cung cấp', so: '' }, { id: 'khong', ten: 'Chưa có NCC (chưa từng nhập)', so: '' }])
+    .concat(NCC.filter((n) => tu.every((w) => n.tim.includes(w)))).slice(0, 80);
+  if (NCCI >= NCCD.length) NCCI = 0;
+  const ds = $('nccDs');
+  ds.innerHTML = NCCD.length ? NCCD.map((n, k) => `<div class="muc${k === NCCI ? ' bat' : ''}${n.id === S.ncc ? ' chon' : ''}" data-k="${k}" title="${esc(n.ten)}"><span>${esc(n.ten)}</span><span class="so">${n.so}</span></div>`).join('')
+    : '<div class="trong-ds">Không có NCC khớp</div>';
+  const r = i.getBoundingClientRect(), w = Math.min(Math.max(r.width, 320), innerWidth - 16);
+  ds.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; ds.style.top = (r.bottom + 4) + 'px'; ds.style.width = w + 'px';
+  ds.hidden = false;
+  const b = ds.querySelector('.bat'); if (b) b.scrollIntoView({ block: 'nearest' });
+}
+(() => {
+  const ds = document.createElement('div'); ds.className = 'ncc-ds'; ds.id = 'nccDs'; ds.hidden = true; document.body.appendChild(ds);
+  ds.addEventListener('mousedown', (e) => { e.preventDefault(); const d = e.target.closest('.muc'); if (d) nccChon(NCCD[+d.dataset.k].id); });
+  const i = $('nccTim');
+  i.addEventListener('focus', () => { i.value = ''; NCCI = 0; nccVe(); });
+  i.addEventListener('input', () => { NCCI = 0; nccVe(); });
+  i.addEventListener('blur', () => { $('nccDs').hidden = true; nccHienChon(); });
+  i.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (NCCD.length) { NCCI = (NCCI + (e.key === 'ArrowDown' ? 1 : -1) + NCCD.length) % NCCD.length; nccVe(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); if (NCCD[NCCI]) nccChon(NCCD[NCCI].id); }
+    else if (e.key === 'Escape') { e.stopPropagation(); i.blur(); }
+  });
+  $('nccXoa').onclick = () => nccChon('');
+  const dat = () => { if (!$('nccDs').hidden) nccVe(); };
+  addEventListener('resize', dat); addEventListener('scroll', dat, true);
+})();
+$('o-con').onchange = (e) => { S.con = e.target.value; e.target.classList.toggle('bat', !!S.con); taiLai(); };
 $('nutNhom').onclick = () => { $('ben').classList.add('mo'); $('manBen').hidden = false; };
 $('manBen').onclick = dongBen;
 function dongBen() { $('ben').classList.remove('mo'); $('manBen').hidden = true; }
@@ -1449,7 +1496,7 @@ async function batDau() {
     catch (e) { if (!/fetch|network/i.test(e.message)) localStorage.removeItem('spKh'); }
   }
   const tk = taiKhoan(), kh = laKhach(), ktk = laKhachTk() ? khachTk() : null;
-  Object.keys(MAU).forEach((k) => delete MAU[k]); if (!laQuanTri()) S.ncc = ''; if (!laQuanLy()) { S.ql = ''; $('o-ql').value = ''; S.chonNhieu = false; S.daChon.clear(); $('thanhChon').hidden = true; }
+  Object.keys(MAU).forEach((k) => delete MAU[k]); if (!laQuanTri()) { S.ncc = ''; nccHienChon(); } if (!laQuanLy()) { S.ql = ''; $('o-ql').value = ''; S.chonNhieu = false; S.daChon.clear(); $('thanhChon').hidden = true; }
   $('dangNhap').hidden = true; $('app').hidden = false;
   $('tenNguoi').textContent = tk ? tk.ten : ktk ? `${ktk.ten} · ${ktk.loai_ten}` : '';
   $('nutDn').hidden = !!tk || !!ktk; $('nutDn').textContent = 'Đăng nhập';

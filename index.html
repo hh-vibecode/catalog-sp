@@ -477,7 +477,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 11, APP_VERSION = '11/12 16:36';
+const APP_BAN = 12, APP_VERSION = '11/12 17:14';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -610,7 +610,7 @@ async function taiNen() {
   $('o-kho').value = KHO;
   await taiDem();
   taiGioDongBo();
-  if (laQuanLy()) taiNcc();
+  if (laQuanTri()) taiNcc();
 }
 async function taiNcc() {   // chị số 9: lọc theo NCC — NCC suy ra từ phiếu nhập Kiot (hàng hoá Kiot không có trường NCC)
   try {
@@ -686,7 +686,7 @@ function locQuery() {
   else if (S.ql === 'an') p.push('an=is.true');
   else if (S.ql === 'noi_bat') p.push('noi_bat=is.true');
   else if (S.ql === 'khong_anh') p.push('anh=is.null');
-  if (laQuanLy() && S.ncc) p.push(S.ncc === 'khong' ? 'ncc_ids=eq.{}' : `ncc_ids=cs.{${S.ncc}}`);
+  if (laQuanTri() && S.ncc) p.push(S.ncc === 'khong' ? 'ncc_ids=eq.{}' : `ncc_ids=cs.{${S.ncc}}`);
   if (S.con) p.push(KHO ? `ton_cn->c${KHO}=gt.0` : 'co_the_ban=gt.0');   // còn hàng = có thể bán (tồn − khách đặt) > 0
   const sx = { moi: 'noi_bat.desc,sua_kiot.desc.nullslast', ten: 'ten.asc', gia_tang: 'gia_min.asc.nullslast', gia_giam: 'gia_max.desc.nullslast', ton: 'ton_tong.desc' }[S.sx];
   p.push('order=' + sx + ',mau_id.asc');
@@ -880,7 +880,7 @@ async function moChiTiet(id, khongDayLichSu) {
     ghiLuot('xem', { mau_id: id });
     // phần phụ tải sau (không chặn trang): NCC (quản lý) + trạng thái thư mục Drive
     const ct = CT;
-    if (ql) api('/rest/v1/rpc/sp_ncc_cua', { method: 'POST', body: { p_mau_id: id } }).then((d) => { if (CT === ct) { ct.ncc = d || []; veAnhChinh(); } }).catch(() => {});
+    if (laQuanTri()) api('/rest/v1/rpc/sp_ncc_cua', { method: 'POST', body: { p_mau_id: id } }).then((d) => { if (CT === ct) { ct.ncc = d || []; veAnhChinh(); } }).catch(() => {});
     if (ct.drive.length) {   // ảnh / video Drive: chỉ là mã file (sp_drive_tep), ảnh tải thẳng từ Google
       const ids = ct.drive.map((x) => `"${x.id}"`).join(',');
       Promise.all([api(`/rest/v1/sp_drive_tep?thu_muc=in.(${ids})&select=thu_muc,id,loai&order=thu_muc,thu_tu&limit=1000`),
@@ -996,8 +996,8 @@ function veCt() {
             ${CT.von[vt.id] != null ? `<span class="k">Giá vốn</span><span class="v">${tien(Math.round(CT.von[vt.id]))}</span>` : ''}
           </div>
           ${CT.kh ? `<div style="margin-top:10px"><span class="badge ${vt.con_hang ? 'xanh' : 'het'}" style="height:28px;font-size:13px;padding:0 12px">${vt.con_hang ? (vt.ton_kb != null ? `Còn ${so(vt.ton_kb)} ${esc(vt.don_vi || '')} (tổng các kho)` : 'Còn hàng') : 'Hết hàng — liên hệ để đặt'}</span></div>`
-          : `<table class="bang" style="margin-top:10px"><thead><tr><th>Kho</th><th class="so">Tồn</th><th class="so">Khách đặt</th><th class="so">Có thể bán</th></tr></thead><tbody>
-            ${tonVt(vt).map((x) => `<tr><td>${esc(x.c.ten)}</td><td class="so">${so(x.t)}</td><td class="so">${so(x.d)}</td><td class="so">${x.t - x.d > 0 ? `<span class="chu-con">${so(x.t - x.d)}</span>` : '<span class="chu-het">Hết</span>'}</td></tr>`).join('')}
+          : `<table class="bang" style="margin-top:10px"><thead><tr><th>Kho</th><th class="so">Tồn</th><th class="so">Có thể bán</th></tr></thead><tbody>
+            ${tonVt(vt).map((x) => `<tr><td>${esc(x.c.ten)}</td><td class="so">${so(x.t)}</td><td class="so">${x.t - x.d > 0 ? `<span class="chu-con">${so(x.t - x.d)}</span>` : '<span class="chu-het">Hết</span>'}</td></tr>`).join('')}
           </tbody></table>`}`
         : `<div class="khoi-tieu">${hop.length} mẫu${Object.keys(CT.chon).length ? ' khớp' : ''} · chọn ${esc(ks.filter((k) => !CT.chon[k] && vs[k].length > 1).join(', ').toLowerCase() || 'mẫu')} để xem chi tiết</div>
           ${CT.kh ? giaKhHtml(hop) : `<div class="gia-to">${hop.some((b) => b.gia > 0) ? (giaMin === giaMax ? tien(giaMin) : tien(giaMin) + ' – ' + tien(giaMax)) : '<span class="chua">Chưa có giá</span>'}</div>`}`}
@@ -1007,11 +1007,11 @@ function veCt() {
         </div>
       </div>
       ${bt.length > 1 ? `<div class="khoi"><div class="khoi-tieu">Tất cả mẫu${Object.keys(CT.chon).length ? ` (${hop.length} khớp)` : ''}<span class="gian"></span>${Object.keys(CT.chon).length ? `<button class="nut nho" onclick="CT.chon={};CT.vt=null;dungAnh();veCt()">Bỏ chọn</button>` : ''}</div>
-        <div class="cuon"><table class="bang"><thead><tr><th>Mẫu</th><th>Mã</th>${CT.kh && !laKhachTk() ? '' : `<th class="so">${laKhachTk() ? 'Giá của bạn' : 'Giá'}</th>`}${CT.kh ? `<th class="so">Tình trạng</th>` : ''}${CN.map((c) => `<th class="so" title="${esc(c.ten)}">${esc(tenKhoNgan(c.ten))}</th>`).join('')}</tr></thead><tbody>
+        <div class="cuon"><table class="bang"><thead><tr><th>Mẫu</th><th>Mã</th>${CT.kh && !laKhachTk() ? '' : `<th class="so">${laKhachTk() ? 'Giá của bạn' : 'Giá'}</th>`}${CT.kh ? `<th class="so">Tình trạng</th>` : ''}${(CT.kh ? [] : CN).map((c) => `<th class="so" title="${esc(c.ten)}">${esc(tenKhoNgan(c.ten))}</th>`).join('')}</tr></thead><tbody>
         ${hop.map((b) => `<tr class="click${vt && vt.id === b.id ? ' bat' : ''}${b.dang_ban ? '' : ' ngung'}" onclick="chonBienThe(${b.id})"><td>${esc(nhanBt(b))}${b.dang_ban ? '' : ' <span class="badge">Ngừng KD</span>'}</td><td>${esc(b.ma)}</td>${CT.kh && !laKhachTk() ? '' : `<td class="so">${b.gia > 0 ? tien(b.gia) : (CT.kh ? 'Liên hệ' : '—')}</td>`}${CT.kh ? `<td class="so">${b.con_hang ? `<span class="chu-con">${b.ton_kb != null ? 'Còn ' + so(b.ton_kb) : 'Còn hàng'}</span>` : '<span class="chu-het">Hết hàng</span>'}</td>` : ''}
-          ${CN.map((c) => { const x = (b.ton || {})[c.id] || {}; return `<td class="so">${x.t ? `<b>${so(x.t)}</b>${x.d ? ` <span style="color:var(--nhan)">(đặt ${so(x.d)})</span>` : ''}` : '<span style="color:#d4d4d8">0</span>'}</td>`; }).join('')}</tr>`).join('')}
+          ${(CT.kh ? [] : CN).map((c) => { const x = (b.ton || {})[c.id] || {}; return `<td class="so">${x.t ? `<b>${so(x.t)}</b>` : '<span style="color:#d4d4d8">0</span>'}</td>`; }).join('')}</tr>`).join('')}
         </tbody></table></div></div>` : ''}
-      ${ql && CT.ncc ? `<div class="khoi"><div class="khoi-tieu">Nhà cung cấp (theo phiếu nhập Kiot)</div>
+      ${laQuanTri() && CT.ncc ? `<div class="khoi"><div class="khoi-tieu">Nhà cung cấp (theo phiếu nhập Kiot)</div>
         ${CT.ncc.length ? `<table class="bang"><thead><tr><th>NCC</th><th class="so">Số phiếu</th><th class="so">SL nhập</th><th class="so">Nhập cuối</th></tr></thead><tbody>
           ${CT.ncc.map((n) => `<tr><td style="white-space:normal">${esc(n.ten)}${n.ma ? ` <span style="color:var(--nhat)">${esc(n.ma)}</span>` : ''}</td><td class="so">${so(n.so_phieu)}</td><td class="so">${so(n.sl)}</td><td class="so">${n.nhap_cuoi ? gioVN(n.nhap_cuoi).slice(6) : ''}</td></tr>`).join('')}
         </tbody></table>` : '<span style="color:var(--phu);font-size:13px">Chưa có phiếu nhập nào cho sản phẩm này trên Kiot</span>'}</div>` : ''}
@@ -1449,12 +1449,12 @@ async function batDau() {
     catch (e) { if (!/fetch|network/i.test(e.message)) localStorage.removeItem('spKh'); }
   }
   const tk = taiKhoan(), kh = laKhach(), ktk = laKhachTk() ? khachTk() : null;
-  Object.keys(MAU).forEach((k) => delete MAU[k]); if (!laQuanLy()) { S.ql = ''; $('o-ql').value = ''; S.ncc = ''; S.chonNhieu = false; S.daChon.clear(); $('thanhChon').hidden = true; }
+  Object.keys(MAU).forEach((k) => delete MAU[k]); if (!laQuanTri()) S.ncc = ''; if (!laQuanLy()) { S.ql = ''; $('o-ql').value = ''; S.chonNhieu = false; S.daChon.clear(); $('thanhChon').hidden = true; }
   $('dangNhap').hidden = true; $('app').hidden = false;
   $('tenNguoi').textContent = tk ? tk.ten : ktk ? `${ktk.ten} · ${ktk.loai_ten}` : '';
   $('nutDn').hidden = !!tk || !!ktk; $('nutDn').textContent = 'Đăng nhập';
   $('nutThoat').hidden = kh && !ktk; $('nutThoat').textContent = tk || ktk ? 'Đăng xuất' : 'Thoát';
-  $('nutQl').hidden = !laQuanLy(); $('o-ql').hidden = !laQuanLy(); $('o-ncc').hidden = !laQuanLy(); $('nutChon').hidden = !laQuanLy();
+  $('nutQl').hidden = !laQuanLy(); $('o-ql').hidden = !laQuanLy(); $('o-ncc').hidden = !laQuanTri(); $('nutChon').hidden = !laQuanLy();
   $('o-kho').hidden = kh; $('sxTon').hidden = kh; if (kh && S.sx === 'ton') { S.sx = 'moi'; $('o-sx').value = 'moi'; }
   const coGia = !kh || !!ktk;   // khách chưa đăng nhập không có giá -> bỏ sắp xếp theo giá
   [...$('o-sx').options].forEach((o) => { if (/^gia/.test(o.value)) o.hidden = !coGia; });

@@ -36,6 +36,7 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | Ảnh / video Drive trỏ link `supabase-schema-sp-drive.sql` + Edge `quetDrive` + index.html v10 | **ĐÃ CHẠY / LÊN WEB** 11/12 ~16:15 | 381 thư mục → 5.412 ảnh + 5 video (380 công khai, 1 thư mục đã xoá 404) |
 | Trang "Phương án catalog khách và đại lý" | đăng 11/12, riêng tư | https://claude.ai/artifact/TiPMSutw8LhtXKeQzcFcGQ — anh chia sẻ cho chị nếu muốn |
 | Bỏ hàng ngừng KD khỏi catalog `supabase-schema-sp-ngung.sql` + index.html v11 | **ĐÃ CHẠY / LÊN WEB** 11/12 ~16:40 | còn 2.809 sp; 1.002 sp ngừng KD hẳn + mẫu ngừng KD của 180 sp không còn hiện |
+| NCC chỉ admin `supabase-schema-sp-ncc-admin.sql` + index.html v12 (bỏ "Khách đặt") | **ĐÃ CHẠY / LÊN WEB** 11/12 ~17:15 | |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -87,7 +88,7 @@ tự che cột theo thẻ (`sp_kh_ctx()`): chưa đăng nhập → gia_min / gia
 nhóm (bảng giá, %) chỉ admin (`sp_kh_loai_luu`). Khách tự đổi mật khẩu: bấm tên mình ở thanh trên.
 **NCC (11/12, `supabase-schema-sp-ncc.sql`):** hàng hoá Kiot KHÔNG có trường NCC → lấy từ phiếu nhập (`purchaseorders`, trạng thái 3 đã nhập,
 4 huỷ = bỏ, 1 tạm = tính). `sp_ncc`, `sp_nhap` (phiếu × mã, có giá nhập, chỉ service_role), `sp_mau_ncc` (dựng bằng `sp_lam_moi_ncc()`),
-view sp_mau_v thêm `ncc_ids` (RLS: chỉ quản lý thấy, nhân viên ra rỗng) + `co_the_ban`. Edge: `{kieu:'ncc'}` quét toàn bộ phiếu (30 trang / lượt,
+view sp_mau_v thêm `ncc_ids` (RLS: từ 11/12 chiều CHỈ ADMIN thấy — `supabase-schema-sp-ncc-admin.sql`, còn lại ra rỗng) + `co_the_ban`. Edge: `{kieu:'ncc'}` quét toàn bộ phiếu (30 trang / lượt,
 tự nối; tự chạy sau lượt 'full' đêm); lượt 'moi' lấy phiếu / NCC sửa từ mốc (lỗi phần này chỉ ghi vào cột loi, không hỏng lượt hàng).
 **Drive (11/12 chiều, `supabase-schema-sp-drive.sql`) — TRỎ LINK như ảnh Kiot, KHÔNG chép file (anh chốt):** anh đã mở các thư mục "Bất kỳ ai có đường liên kết".
 Edge `quetDrive` đọc `embeddedfolderview?id=` (không khoá) → `sp_drive_tep` (thu_muc gốc, mã file, tên, loai anh / video, thu_tu) qua `sp_drive_ghi`; lượt 'moi' quét ≤ 120
@@ -113,7 +114,7 @@ không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừn
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
 cây nhóm bên trái (điện thoại: ngăn kéo), lọc Còn hàng / Gồm ngừng KD / lọc quản lý, sắp xếp, cuộn tải thêm 48 / lần.
 Chi tiết: ảnh lớn + vuốt + dải ảnh nhỏ, Sao chép ảnh (clipboard PNG) / Tải về / Chia sẻ (Web Share, gửi Zalo trên điện thoại) / chọn nhiều ảnh;
-chọn mẫu theo từng thuộc tính (sản phẩm có nhiều đơn vị tính thì thêm thuộc tính "ĐƠN VỊ"; giá trị trùng hoa/thường gộp lại); giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (tồn / khách đặt / có thể bán), bảng tất cả mẫu;
+chọn mẫu theo từng thuộc tính (sản phẩm có nhiều đơn vị tính thì thêm thuộc tính "ĐƠN VỊ"; giá trị trùng hoa/thường gộp lại); giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (tồn / có thể bán — bỏ cột khách đặt 11/12), bảng tất cả mẫu;
 "Kiểm tồn ngay trên Kiot"; "Chép thông tin gửi khách" (không kèm tồn / giá ĐL); mô tả (HTML Kiot đã lọc thẻ, link bấm được).
 Quản lý (CHỈ HIỂN THỊ): nút Nổi bật / Ẩn khỏi catalog ở chi tiết, Chọn nhiều ẩn / hiện / nổi bật. Trang Quản lý (v9) = trang riêng toàn màn, tab ngang,
 mỗi phần 1 khung trắng, mỗi thông tin chỉ ở 1 tab: Đồng bộ Kiot · Nhóm hàng · Khách hàng · Lưu lượng (admin) · Nhật ký & cảnh báo (admin) · Tài khoản.
@@ -179,6 +180,9 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 11/12/2026: ảnh / video Drive hiện thẳng trong catalog bằng cách TRỎ LINK (như Kiot), KHÔNG chép file sang kho khác ("không muốn chép sang").
 
 - 11/12/2026: hàng NGỪNG KINH DOANH trên Kiot KHÔNG đưa sang catalog nữa (kể cả nhân viên / quản lý; bỏ nút "Gồm ngừng KD").
+- 11/12/2026 (chị, anh chuyển ảnh): NCC CHỈ tài khoản admin (của chị, dùng chung với anh) thấy — tài khoản "sua", nhân viên, khách đều không;
+  tồn TỪNG CƠ SỞ chỉ nhân sự nội bộ (mã vào / quản lý), khách không (khách chỉ Còn / Hết + tồn tổng); BỎ hiển thị số lượng khách đặt (cột "Khách đặt",
+  chữ "(đặt N)"). "Có thể bán" vẫn = tồn − khách đặt.
   Anh mở quyền xem bằng link; link Drive trong mô tả ẩn đi trên catalog.
 
 ## 6. NHẬT KÝ
@@ -250,3 +254,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   chi tiết lọc dang_ban, ô "Mã ngừng KD" (1.864 mã). Kiểm qua REST bằng mã vào nhân viên: sp_mau_v 2.809, ngừng KD 0; khách 1.024 (sau ẩn nhóm / ẩn sp). Cú pháp JS OK.
   Sai / sửa trong phiên: đóng dấu APP_VERSION lần đầu ra 09:36 (Git Bash không hiểu TZ=Asia/Ho_Chi_Minh → giờ UTC) — đã sửa 16:36; lần sau dùng `date` trơn (máy đã giờ VN).
   CHƯA kiểm: chạy giao diện trong trình duyệt (chỉ thử câu truy vấn).
+- 11/12/2026 ~17:15 (phiên Catalog, Monsieur Claude): v12 — NCC chỉ admin (`supabase-schema-sp-ncc-admin.sql` đã chạy: RLS sp_ncc / sp_mau_ncc + sp_ds_ncc / sp_ncc_cua
+  đổi sp_sua_duoc → sp_quan_tri; trang: ô lọc NCC + khối NCC theo laQuanTri). Bỏ cột "Khách đặt" + "(đặt N)"; bảng Tất cả mẫu không bao giờ dựng cột kho ở chế độ khách.
+  Kiểm qua REST: nhân viên + khách gọi sp_ds_ncc / sp_ncc_cua → "Chỉ admin xem NCC", sp_ncc / sp_mau_ncc / ncc_ids rỗng; khách đọc sp_hang (ton) → rỗng. Cú pháp JS OK.
+  CHƯA kiểm: đăng nhập admin thật xem khối NCC còn hiện (không đăng nhập thử để khỏi ghi nhật ký giả; hàm sp_quan_tri là hàm đang dùng cho giá vốn), giao diện trong trình duyệt.

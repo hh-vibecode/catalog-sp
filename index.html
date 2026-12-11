@@ -207,8 +207,6 @@ table.bang tr.ngung td{color:var(--nhat)}
 .hang-nut .nut.to{height:42px;padding:0 18px;font-size:14px}
 .sua label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}
 .sua .o-nhap{width:100%;height:38px;border:1px solid var(--vien);border-radius:6px;padding:0 10px}
-.ql-tab{display:flex;gap:6px;padding:12px 16px 0}
-.ql-than{padding:14px 16px 20px}
 /* quản lý: cây nhóm hàng (nhóm mẹ = thẻ, nhóm con = lưới 2 cột thẳng hàng) */
 .qn-dau{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
 .qn-dau .gian{flex:1}
@@ -249,19 +247,82 @@ table.bang tr.ngung td{color:var(--nhat)}
 .gia-kh .v{font-weight:700;color:var(--dam);font-variant-numeric:tabular-nums}
 .gia-kh .v.do{color:var(--do);font-size:24px}
 .moi-dn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;padding:12px 14px;border:1px dashed var(--cam);border-radius:var(--bo);background:var(--cam-nen);color:var(--cam);font-weight:600}
-.kh-luoi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.kh-luoi .o{border:1px solid var(--vien);border-radius:var(--bo);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.kh-luoi .o b{font-size:14px;color:var(--dam)}
-.kh-luoi select,.kh-luoi input,.kh-form select,.kh-form input{height:34px;border:1px solid var(--vien);border-radius:6px;padding:0 8px;background:#fff;min-width:0}
-.kh-luoi .pt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.kh-luoi label,.kh-form label{font-size:12px;color:var(--phu);font-weight:600;display:flex;flex-direction:column;gap:3px}
-.kh-form{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:12px}
-.mk-moi{margin:0 0 12px;padding:10px 12px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:var(--bo);font-size:13.5px}
+/* QUẢN LÝ: trang riêng toàn màn, tab ngang, khung trắng đặt cạnh nhau, thoáng */
+#lopQl{background:var(--nen);padding:0;display:block}
+#hopQl{max-width:none;background:transparent;box-shadow:none;border-radius:0;min-height:100%;padding-bottom:48px}
+.ql-dau{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;height:52px;padding:0 20px;background:var(--cam);color:#fff;font-size:16px}
+.ql-dau .dong{width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:1}
+nav.ql-tab{position:sticky;top:52px;z-index:2;display:flex;gap:4px;padding:0 20px;background:#fff;border-bottom:1px solid var(--vien);overflow-x:auto;scrollbar-width:none}
+nav.ql-tab::-webkit-scrollbar{display:none}
+nav.ql-tab button{flex:none;height:48px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:none;font-size:14px;font-weight:600;color:var(--phu);white-space:nowrap}
+nav.ql-tab button:hover{color:var(--cam)}
+nav.ql-tab button.bat{color:var(--cam);border-bottom-color:var(--cam)}
+.ql-than{max-width:1240px;margin:0 auto;padding:24px 20px}
+.ql-luoi{display:grid;gap:20px;margin-bottom:20px}
+.ql-luoi.hai{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ql-luoi.ba{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ql-luoi>.ql-khung{margin-bottom:0}
+.ql-khung{background:#fff;border:1px solid var(--vien);border-radius:10px;padding:20px 22px;margin-bottom:20px;min-width:0}
+.ql-khung-dau{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.ql-khung-dau h3{margin:0;flex:1;min-width:0;font-size:16px;font-weight:700;color:var(--dam);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ql-khung .hang-nut{margin-top:18px}
+.ql-ky{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.ql-dong{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;border-bottom:1px solid #f1f2f4}
+.ql-dong:last-of-type{border-bottom:0}
+.ql-dong>span:first-child{color:var(--phu)}
+.ql-dong b{color:var(--dam);text-align:right}
+.ql-o{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:var(--phu);margin-bottom:14px;min-width:0}
+.ql-o input,.ql-o select{height:38px;border:1px solid var(--vien);border-radius:6px;padding:0 10px;background:#fff;font-size:14px;color:var(--chu);min-width:0;width:100%}
+.ql-o input:focus,.ql-o select:focus{outline:none;border-color:var(--cam)}
+.ql-hai{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kh-form{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:12px;align-items:end}
+.kh-form .ql-o{margin-bottom:0}
+.kh-form .nut{height:38px;padding:0 22px}
+.mk-moi{margin:16px 0 0;padding:12px 14px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:8px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .mk-moi code{font-size:15px;font-weight:800;background:#fff;border:1px solid #bbf7d0;border-radius:4px;padding:1px 6px}
-.so-lon{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-.so-lon .o{border:1px solid var(--vien);border-radius:var(--bo);padding:10px 12px}
-.so-lon .o .k{font-size:12px;color:var(--phu);font-weight:600}
-.so-lon .o .v{font-size:20px;font-weight:800;color:var(--dam);font-variant-numeric:tabular-nums}
+.ql-trong{padding:28px 12px;text-align:center;color:var(--nhat)}
+.ql-cuon{max-height:480px}
+table.ql-bang{font-size:13.5px}
+table.ql-bang th{padding:10px 12px;position:sticky;top:0;z-index:1}
+table.ql-bang td{padding:11px 12px}
+table.ql-bang td.cat{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+table.ql-bang td.ket-qua{max-width:460px;overflow:hidden;text-overflow:ellipsis}
+.chu-phu{color:var(--nhat)}
+.chu-loi{color:var(--do)}
+.so-lon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:20px}
+.so-lon.nam{grid-template-columns:repeat(5,minmax(0,1fr))}
+.so-lon .o{background:#fff;border:1px solid var(--vien);border-radius:10px;padding:16px 18px}
+.so-lon .o .k{font-size:12.5px;color:var(--phu);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.so-lon .o .v{font-size:24px;font-weight:800;color:var(--dam);font-variant-numeric:tabular-nums;margin-top:4px}
+td.tke-mo{background:#fafafa;padding:16px 18px!important;white-space:normal}
+td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);text-transform:uppercase;letter-spacing:.04em}
+.tke-dong{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eceef0;font-size:13px}
+.tke-dong>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tke-dong>:last-child{flex:none}
+.tke-dong a{cursor:pointer;color:var(--dam)}
+.tke-dong a:hover{color:var(--cam)}
+.ql-khung .qn-dau{margin-bottom:16px}
+@media (max-width:1000px){
+  .ql-luoi.ba{grid-template-columns:minmax(0,1fr)}
+  .so-lon.nam{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:800px){
+  .ql-luoi.hai{grid-template-columns:minmax(0,1fr)}
+  .kh-form{grid-template-columns:1fr 1fr}
+  .kh-form .nut{grid-column:1/-1}
+}
+@media (max-width:600px){
+  .ql-dau{padding:0 12px}
+  nav.ql-tab{padding:0 8px}
+  nav.ql-tab button{padding:0 12px}
+  .ql-than{padding:16px 12px}
+  .ql-luoi,.so-lon{gap:12px;margin-bottom:12px}
+  .ql-khung{padding:16px 14px;margin-bottom:12px}
+  .so-lon.nam{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .so-lon.nam .o:last-child{grid-column:1/-1}
+  .so-lon .o{padding:12px 14px}
+  .so-lon .o .v{font-size:20px}
+}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--dam);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:all .2s;z-index:100;max-width:calc(100vw - 32px);text-align:center}
 #toast.hien{opacity:1;transform:translateX(-50%) translateY(0)}
 .xoay{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:xoay .7s linear infinite}
@@ -280,9 +341,6 @@ table.bang tr.ngung td{color:var(--nhat)}
   .lop{padding:0}
   .hop{border-radius:0;min-height:100%}
   .hop-dau{border-radius:0}
-  .so-lon{grid-template-columns:repeat(2,1fr)}
-  .kh-luoi{grid-template-columns:minmax(0,1fr)}
-  .kh-form{grid-template-columns:1fr 1fr}
   .drive{height:380px}
 }
 @media (max-width:600px){
@@ -412,11 +470,11 @@ table.bang tr.ngung td{color:var(--nhat)}
 
 <div id="thanhChon" hidden></div>
 <div class="lop" id="lopCt" hidden><div class="hop" id="hopCt"></div></div>
-<div class="lop" id="lopQl" hidden><div class="hop" id="hopQl" style="max-width:900px"></div></div>
+<div class="lop" id="lopQl" hidden><div class="hop" id="hopQl"></div></div>
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 8, APP_VERSION = '11/12 14:17';
+const APP_BAN = 9, APP_VERSION = '11/12 14:59';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -442,7 +500,9 @@ const hdVao = () => { const h = {}, t = taiKhoan(), k = khachTk(); if (maVao()) 
 async function api(duong, o = {}) {
   const r = await fetch(SB + duong, { method: o.method || 'GET', body: o.body ? JSON.stringify(o.body) : undefined,
     headers: Object.assign({ apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, hdVao(), o.headers || {}) });
-  if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t).message || JSON.parse(t).error || t; } catch (e) {} throw new Error(String(m).slice(0, 200)); }
+  if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t).message || JSON.parse(t).error || t; } catch (e) {}
+    if (!/dang_nhap|doi_mat_khau|_luu|dat_mk/.test(duong)) ghiLoi(`${duong.split('?')[0].replace('/rest/v1/', '')} ${r.status}: ${m}`);   // sai mật khẩu / lỗi nhập liệu không tính là lỗi trang
+    throw new Error(String(m).slice(0, 200)); }
   const t = await r.text(); const d = t ? JSON.parse(t) : null;
   if (o.dem) { const cr = r.headers.get('content-range') || ''; const m = cr.match(/\/(\d+)$/); return { d, tong: m ? +m[1] : null }; }
   return d;
@@ -452,6 +512,28 @@ async function goiEdge(body) {   // Edge sp-dong-bo (kiểm tồn ngay / đồng
     headers: Object.assign({ apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, hdVao()) });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j;
 }
+// ── THỐNG KÊ (anh Hải 11/12): chỉ ghi người CÓ đăng nhập (khách TK / quản lý / nhân viên mã chung) — CSDL tự biết ai qua header,
+//    người chưa đăng nhập không ghi. Gộp lô 5 giây / lần, gửi nốt khi rời trang. Xem ở Quản lý → Thống kê (chỉ admin).
+const MAY = (() => { try { let m = localStorage.getItem('spMay'); if (!m) { m = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem('spMay', m); } return m; } catch (e) { return ''; } })();
+const LUOT = []; let _luotT, _soLoi = 0;
+function ghiLuot(loai, o = {}) {
+  try {
+    if (laKhach() && !laKhachTk() && loai !== 'vao' && loai !== 'xem') return;   // khách thường chưa đăng nhập: chỉ đếm vào / xem
+    LUOT.push({ loai, mau_id: o.mau_id ?? null, q: o.q ?? null, so: o.so ?? null, may: MAY });
+    clearTimeout(_luotT); if (LUOT.length >= 20) guiLuot(); else _luotT = setTimeout(guiLuot, 5000);
+  } catch (e) {}
+}
+function guiLuot() {
+  clearTimeout(_luotT); if (!LUOT.length) return;
+  const ds = LUOT.splice(0, 30);
+  fetch(SB + '/rest/v1/rpc/sp_ghi_luot', { method: 'POST', keepalive: true, body: JSON.stringify({ p: ds }),
+    headers: Object.assign({ apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, hdVao()) }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guiLuot(); });
+window.addEventListener('pagehide', guiLuot);
+function ghiLoi(m) { if (_soLoi++ < 5) ghiLuot('loi', { q: String(m || 'lỗi').slice(0, 160) }); }
+window.addEventListener('error', (e) => ghiLoi('JS: ' + (e.message || '') + (e.lineno ? ' @' + e.lineno : '')));
+window.addEventListener('unhandledrejection', (e) => ghiLoi('JS: ' + ((e.reason && e.reason.message) || e.reason)));
 const laKhach = () => !taiKhoan() && !maVao();   // không mã, không tài khoản = trang KHÁCH (view sp_kh_*)
 const laKhachTk = () => laKhach() && !!khachTk();   // khách có tài khoản: thấy giá nhóm mình
 function laQuanLy() { const t = taiKhoan(); return !!(t && (t.vai_tro === 'admin' || t.vai_tro === 'sua')); }
@@ -471,6 +553,7 @@ $('fKh').addEventListener('submit', async (e) => {
   e.preventDefault(); const nut = $('khNut'); nut.disabled = true; $('khLoi').textContent = '';
   try {
     const j = await api('/rest/v1/rpc/sp_kh_dang_nhap', { method: 'POST', body: { p_ten_dn: $('khU').value.trim(), p_mat_khau: $('khP').value } });
+    if (!j || j.loi || !j.the) { $('khLoi').textContent = (j && j.loi) || 'Sai tên đăng nhập hoặc mật khẩu'; return; }   // sai: CSDL trả {loi} (để lưu vết lần sai)
     localStorage.setItem('spKh', JSON.stringify(j)); $('khP').value = ''; batDau();
   } catch (err) { $('khLoi').textContent = /sai/i.test(err.message) ? 'Sai tên đăng nhập hoặc mật khẩu' : 'Lỗi: ' + err.message; } finally { nut.disabled = false; }
 });
@@ -491,6 +574,7 @@ $('fDn').addEventListener('submit', async (e) => {
   e.preventDefault(); const nut = $('dnNut'); nut.disabled = true; $('dnLoi').textContent = '';
   try {
     const j = await api('/rest/v1/rpc/sp_dang_nhap', { method: 'POST', body: { p_ten_dn: $('dnU').value.trim(), p_mat_khau: $('dnP').value } });
+    if (!j || j.loi || !j.the) { $('dnLoi').textContent = (j && j.loi) || 'Sai tên đăng nhập hoặc mật khẩu'; return; }
     localStorage.setItem('spThe', JSON.stringify(j)); $('dnP').value = ''; batDau();
   } catch (err) { $('dnLoi').textContent = /sai/i.test(err.message) ? 'Sai tên đăng nhập hoặc mật khẩu' : 'Lỗi: ' + err.message; } finally { nut.disabled = false; }
 });
@@ -620,7 +704,9 @@ async function taiTiep() {
     const { d, tong } = await api(`/rest/v1/${bang}?select=${sel}&${locQuery()}&limit=${MOI_TRANG}&offset=${S.trang * MOI_TRANG}`,
       { headers: S.trang === 0 ? { Prefer: 'count=exact' } : {}, dem: true });
     if (luot !== S.luot) return;
-    if (S.trang === 0) S.tong = tong;
+    if (S.trang === 0) { S.tong = tong;   // thống kê tìm kiếm: chỉ ghi từ khoá cuối (gõ dừng 2,5 giây), kèm số kết quả
+      clearTimeout(window._timLuotT); const q = S.q.trim();
+      if (q) window._timLuotT = setTimeout(() => { if (luot === S.luot) ghiLuot('tim', { q, so: tong ?? (d || []).length }); }, 2500); }
     (d || []).forEach((m) => { MAU[m.mau_id] = m; });
     S.ds = S.ds.concat(d || []); S.trang++;
     if (!d || d.length < MOI_TRANG) S.het = true;
@@ -782,6 +868,7 @@ async function moChiTiet(id, khongDayLichSu) {
       ncc: null, drive: thuMucDrive(bt) };
     if (bt.length === 1) CT.vt = bt[0];
     dungAnh(); veCt();
+    ghiLuot('xem', { mau_id: id });
     // phần phụ tải sau (không chặn trang): NCC (quản lý) + trạng thái thư mục Drive
     const ct = CT;
     if (ql) api('/rest/v1/rpc/sp_ncc_cua', { method: 'POST', body: { p_mau_id: id } }).then((d) => { if (CT === ct) { ct.ncc = d || []; veAnhChinh(); } }).catch(() => {});
@@ -856,7 +943,7 @@ function veCt() {
         ${CT.anh.length > 1 ? `<button class="mui t" onclick="doiAnh(-1)">‹</button><button class="mui p" onclick="doiAnh(1)">›</button>` : ''}
         ${CT.anh.length ? `<span class="vt">${CT.i + 1} / ${CT.anh.length}</span>` : ''}
 </div>
-      ${bt.length > 1 && CT.anhMau ? `<div class="anh-cua" style="margin:8px 0 -2px">Ảnh của mẫu: <b>${esc(nhanBt(CT.anhMau))}</b>${vt && CT.anhMau !== vt ? ' (mẫu đang chọn chưa có ảnh riêng)' : ''}</div>` : ''}
+      ${bt.length > 1 && CT.anhMau ? `<div class="anh-cua" style="margin:8px 0 -2px">Ảnh của mẫu: <b>${esc(nhanBt(CT.anhMau))}</b></div>` : ''}
       ${u ? `<div class="gal-nut">
         <button class="nut nho" onclick="chepAnh(CT.anh[CT.i])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Sao chép ảnh</button>
         <button class="nut nho" onclick="taiAnh([CT.anh[CT.i]])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Tải về</button>
@@ -920,7 +1007,7 @@ function veCt() {
 }
 // giá với KHÁCH (chị số 7–8): chưa đăng nhập -> mời đăng nhập; có tài khoản -> giá nhóm mình + khoảng giá lẻ khuyến nghị (không phải giá lẻ chính xác)
 function giaKhHtml(ds) {
-  if (!laKhachTk()) return `<div class="moi-dn">Giá dành cho đại lý / cộng tác viên<span class="gian" style="flex:1"></span><button class="nut nho chinh" onclick="hienCong('kh')">Đăng nhập xem giá</button></div>`;
+  if (!laKhachTk()) return `<div class="moi-dn">Giá đại lý / CTV<span class="gian" style="flex:1"></span><button class="nut nho chinh" onclick="hienCong('kh')">Đăng nhập xem giá</button></div>`;
   const k = khachTk(), g = ds.map((b) => Number(b.gia)).filter((x) => x > 0);
   const lt = ds.map((b) => Number(b.le_tu)).filter((x) => x > 0), ld = ds.map((b) => Number(b.le_den)).filter((x) => x > 0);
   const kh = (a, b) => (a === b ? tien(a) : tien(a) + ' – ' + tien(b));
@@ -937,7 +1024,7 @@ function driveHtml() {
   return `<div class="ct-mo-ta"><h3>Thư viện ảnh &amp; video</h3>
     ${mo.map((x) => `<iframe class="drive" loading="lazy" src="https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(x.id)}#grid" title="Thư viện ảnh và video"></iframe>
       <div class="drive-nut"><a class="nut nho" href="${link(x)}" target="_blank" rel="noopener noreferrer">Mở thư mục trên Google Drive</a></div>`).join('')}
-    ${!CT.kh && kin.length ? `<div class="drive-nut"><span class="badge do">Thư mục Drive đang riêng tư — khách không xem được</span>${kin.map((x) => `<a class="nut nho" href="${link(x)}" target="_blank" rel="noopener noreferrer">Mở thư mục</a>`).join('')}</div>` : ''}
+    ${!CT.kh && kin.length ? `<div class="drive-nut"><span class="badge do">Drive riêng tư</span>${kin.map((x) => `<a class="nut nho" href="${link(x)}" target="_blank" rel="noopener noreferrer">Mở thư mục</a>`).join('')}</div>` : ''}
   </div>`;
 }
 const tenKhoNgan = (t) => /hiền thủy/i.test(t) ? 'Hiền Thủy' : /chánh tâm/i.test(t) ? 'Chánh Tâm' : /shidai/i.test(t) ? 'Shidai' : t;
@@ -960,11 +1047,13 @@ async function chepAnh(u) {
   try {
     if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) throw new Error('không hỗ trợ');
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': sangPng(layBlob(u)) })]);   // truyền Promise: Safari đòi tạo ClipboardItem ngay trong lượt bấm
+    ghiLuot('chep_anh', { mau_id: CT && CT.mau.mau_id });
     toast('Đã sao chép ảnh — dán vào Zalo / Messenger (Ctrl+V)');
   } catch (e) { toast(navigator.share ? 'Máy này không sao chép ảnh được — dùng nút Chia sẻ' : 'Trình duyệt không cho sao chép ảnh — dùng nút Tải về'); }
 }
 async function taiAnh(ds) {
   toast(ds.length > 1 ? `Đang tải ${ds.length} ảnh…` : 'Đang tải ảnh…');
+  ghiLuot('tai_anh', { mau_id: CT && CT.mau.mau_id, so: ds.length });
   for (let i = 0; i < ds.length; i++) {
     try { const b = await layBlob(ds[i]); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = tenTep(ds[i], CT.anh.indexOf(ds[i]));
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise((r) => setTimeout(r, 350)); }
@@ -976,6 +1065,7 @@ async function chiaSe(ds) {
     const files = await Promise.all(ds.map(async (u) => new File([await layBlob(u)], tenTep(u, CT.anh.indexOf(u)), { type: 'image/jpeg' })));
     if (navigator.canShare && !navigator.canShare({ files })) throw new Error('Máy không chia sẻ được tệp ảnh');
     await navigator.share({ files });
+    ghiLuot('chia_se', { mau_id: CT && CT.mau.mau_id, so: files.length });
   } catch (e) { if (e.name !== 'AbortError') toast(e.message || 'Không chia sẻ được'); }
 }
 function chepThongTin() {
@@ -990,11 +1080,12 @@ function chepThongTin() {
     const hop = ban.filter((b) => khop(b, CT.chon));
     (hop.length ? hop : ban).slice(0, 40).forEach((b) => { t += `- ${nhanBt(b)}: ${tien(b.gia)}\n`; });
   }
-  navigator.clipboard.writeText(t.trim()).then(() => toast('Đã chép thông tin (không kèm tồn / giá đại lý)'), () => toast('Không chép được'));
+  navigator.clipboard.writeText(t.trim()).then(() => { toast('Đã chép thông tin (không kèm tồn / giá đại lý)'); ghiLuot('chep_tt', { mau_id: m.mau_id }); }, () => toast('Không chép được'));
 }
 function chepLink() {   // link mở thẳng sản phẩm ở trang KHÁCH (máy khách không có mã -> chỉ thấy ảnh / thông số / giá bán / còn hàng)
   const u = location.origin + location.pathname + '#sp=' + CT.mau.mau_id;
   const an = CT.tc.an || CT.mau.nhom_an || CT.mau.dang_ban === false;
+  ghiLuot('chep_link', { mau_id: CT.mau.mau_id });
   navigator.clipboard.writeText(CT.mau.ten + '\n' + u).then(() => toast(an ? 'Đã chép link — NHƯNG sản phẩm đang ẩn / ngừng KD nên khách mở sẽ không thấy' : 'Đã chép link — gửi khách qua Zalo'), () => toast('Không chép được'));
 }
 async function kiemTonNgay() {
@@ -1024,18 +1115,27 @@ async function doiHien(p, nut) {
   } catch (e) { toast('Lỗi: ' + e.message); nut.disabled = false; }
 }
 
-// ── QUẢN LÝ: trang chung (đồng bộ, nhóm hàng) ──
+// ── QUẢN LÝ: trang riêng, tab ngang, khung đặt cạnh nhau (anh Hải 11/12: "chia khung ngang, thoáng, phân tách chuẩn, không trùng lặp, bỏ chú thích dài")
+//    Mỗi thông tin chỉ ở 1 tab: Đồng bộ Kiot (cả lỗi đồng bộ) · Nhóm hàng · Khách hàng · Lưu lượng (admin) · Nhật ký & cảnh báo (admin) · Tài khoản
 let QL_TAB = 'dong_bo';
-// tab Nhóm hàng: cây nhóm mẹ -> nhóm con, mỗi nhóm 1 công tắc hiện / ẩn (anh Hải 10/12: ẩn được từng nhóm con, không phải ẩn cả nhóm mẹ)
+const QL_TABS = () => [['dong_bo', 'Đồng bộ Kiot'], ['nhom', 'Nhóm hàng'], ['kh', 'Khách hàng']]
+  .concat(laQuanTri() ? [['luu_luong', 'Lưu lượng'], ['nhat_ky', 'Nhật ký & cảnh báo']] : []).concat([['tk', 'Tài khoản']]);
+const khung = (tieu, than, lop = '', phai = '') => `<section class="ql-khung ${lop}"><div class="ql-khung-dau"><h3>${tieu}</h3>${phai}</div>${than}</section>`;
+const trongK = (t) => `<div class="ql-trong">${t}</div>`;
+const KY = { ngay: 7 };   // kỳ xem chung cho Lưu lượng + Nhật ký
+const chonKy = () => `<div class="ql-ky">${[[1, 'Hôm nay'], [7, '7 ngày'], [30, '30 ngày'], [90, '90 ngày']].map(([n, t]) => `<button class="chip${KY.ngay === n ? ' bat' : ''}" data-ky="${n}">${t}</button>`).join('')}</div>`;
+const ganKy = () => $('qlThan').querySelectorAll('[data-ky]').forEach((b) => { b.onclick = () => { KY.ngay = +b.dataset.ky; TKE.mo = null; veQl(); }; });
+
+// tab Nhóm hàng: cây nhóm mẹ -> nhóm con, mỗi nhóm 1 công tắc hiện / ẩn (anh Hải 10/12: ẩn được từng nhóm con)
 const QN = { tim: '', dong: new Set() };   // dong = nhóm mẹ đang thu gọn
 function veNhomQl() {
   const el = $('qlNhom'); if (!el) return;
   const con = {}; Object.values(NHOM).forEach((n) => { const k = n.cha_id && NHOM[n.cha_id] ? n.cha_id : 0; (con[k] = con[k] || []).push(n); });
   const xep = (a, b) => (DEM[b.id] || 0) - (DEM[a.id] || 0) || a.ten.localeCompare(b.ten, 'vi');
   const q = boDau(QN.tim.trim()), khop = (n) => !q || boDau(n.ten).includes(q);
-  const sw = (n, khoa) => `<label class="cong-tac${khoa ? ' khoa' : ''}" title="${khoa ? 'Nhóm mẹ đang ẩn' : n.an ? 'Đang ẩn — bấm để hiện' : 'Đang hiện — bấm để ẩn'}"><input type="checkbox" data-hien="${n.id}" ${n.an ? '' : 'checked'} ${khoa ? 'disabled' : ''}><span></span></label>`;
+  const sw = (n, khoa) => `<label class="cong-tac${khoa ? ' khoa' : ''}" title="${khoa ? 'Nhóm mẹ đang ẩn' : n.an ? 'Đang ẩn' : 'Đang hiện'}"><input type="checkbox" data-hien="${n.id}" ${n.an ? '' : 'checked'} ${khoa ? 'disabled' : ''}><span></span></label>`;
   const goc = (con[0] || []).sort(xep), tatCa = Object.values(NHOM), soAn = tatCa.filter((n) => n.an).length;
-  $('qnDem').innerHTML = `<span class="badge">${so(goc.length)} nhóm mẹ · ${so(tatCa.length - goc.length)} nhóm con</span> <span class="badge ${soAn ? 'do' : ''}">${so(soAn)} nhóm đang ẩn</span>`;
+  $('qnDem').innerHTML = `<span class="badge">${so(goc.length)} nhóm mẹ · ${so(tatCa.length - goc.length)} nhóm con</span> <span class="badge ${soAn ? 'do' : ''}">${so(soAn)} đang ẩn</span>`;
   el.innerHTML = goc.map((g) => {
     const cs = (con[g.id] || []).sort(xep), hien = khop(g) ? cs : cs.filter(khop);
     if (!khop(g) && !hien.length) return '';
@@ -1049,130 +1149,145 @@ function veNhomQl() {
       ${mo && hien.length ? `<div class="qn-con">${hien.map((c) => `<div class="qn-dong${c.an || g.an ? ' da-an' : ''}">
           <span class="qn-ten-con" title="${esc(c.ten)}">${esc(c.ten)}</span><span class="qn-so">${so(DEM[c.id] || 0)}</span>${sw(c, g.an)}</div>`).join('')}</div>` : ''}
     </div>`;
-  }).join('') || '<div class="trong">Không có nhóm nào khớp</div>';
+  }).join('') || trongK('Không có nhóm nào khớp');
 }
 $('nutQl').onclick = () => { $('lopQl').hidden = false; document.body.style.overflow = 'hidden'; veQl(); };
 function dongQl() { $('lopQl').hidden = true; document.body.style.overflow = ''; KHQ.moi = null; }
-$('lopQl').addEventListener('click', (e) => { if (e.target === $('lopQl')) dongQl(); });
 async function veQl() {
-  const h = $('hopQl');
-  h.innerHTML = `<div class="hop-dau"><div class="tieu">Quản lý catalog</div><button class="dong" onclick="dongQl()">✕</button></div>
-    <div class="ql-tab"><button class="chip${QL_TAB === 'dong_bo' ? ' bat' : ''}" onclick="QL_TAB='dong_bo';veQl()">Đồng bộ Kiot</button><button class="chip${QL_TAB === 'nhom' ? ' bat' : ''}" onclick="QL_TAB='nhom';veQl()">Nhóm hàng</button><button class="chip${QL_TAB === 'kh' ? ' bat' : ''}" onclick="QL_TAB='kh';veQl()">Khách hàng</button><button class="chip${QL_TAB === 'tk' ? ' bat' : ''}" onclick="QL_TAB='tk';veQl()">Tài khoản</button></div>
-    <div class="ql-than" id="qlThan"><span class="xoay"></span></div>`;
+  if (!QL_TABS().some(([k]) => k === QL_TAB)) QL_TAB = 'dong_bo';
+  $('hopQl').innerHTML = `<div class="ql-dau"><button class="dong" onclick="dongQl()" title="Quay lại (Esc)">‹</button><b>Quản lý catalog</b></div>
+    <nav class="ql-tab">${QL_TABS().map(([k, t]) => `<button class="${QL_TAB === k ? 'bat' : ''}" data-tab="${k}">${t}</button>`).join('')}</nav>
+    <div class="ql-than" id="qlThan"><div class="ql-trong"><span class="xoay"></span></div></div>`;
+  $('hopQl').querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { QL_TAB = b.dataset.tab; veQl(); }; });
+  $('lopQl').scrollTop = 0;
   try {
-    if (QL_TAB === 'dong_bo') {
-      const [log, tk, cd] = await Promise.all([
-        api('/rest/v1/sp_dong_bo?select=*&order=id.desc&limit=20'),
-        Promise.all(['dang_ban=is.true', 'dang_ban=is.true&anh=not.is.null', 'dang_ban=is.true&ton_tong=gt.0', 'an=is.true', 'dang_ban=is.false'].map((f) =>
-          api(`/rest/v1/sp_mau_v?select=mau_id&${f}&limit=1`, { headers: { Prefer: 'count=exact' }, dem: true }).then((x) => x.tong))),
-        api('/rest/v1/rpc/sp_cai_dat', { method: 'POST', body: {} })]);
-      $('qlThan').innerHTML = `<div class="so-lon">
-          <div class="o"><div class="k">Sản phẩm đang KD</div><div class="v">${so(tk[0])}</div></div>
-          <div class="o"><div class="k">Có ảnh</div><div class="v">${so(tk[1])}</div></div>
-          <div class="o"><div class="k">Còn hàng</div><div class="v">${so(tk[2])}</div></div>
-          <div class="o"><div class="k">Đang ẩn</div><div class="v">${so(tk[3])}</div></div>
-          <div class="o"><div class="k">Ngừng KD</div><div class="v">${so(tk[4])}</div></div>
-          <div class="o"><div class="k">Lịch tự động</div><div class="v" style="font-size:13px;font-weight:700;padding-top:4px">2 tiếng / lần<br>quét toàn bộ 2h10</div></div></div>
-        <div class="khoi" style="margin:0 0 12px"><label style="display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="qlAnMoi" ${cd && cd.an_hang_moi ? 'checked' : ''}> Tự ẩn hàng mới từ Kiot (chờ duyệt mới hiện)</label>
-          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge ${cd && cd.cho_duyet ? 'cam' : ''}">${so(cd ? cd.cho_duyet : 0)} sản phẩm chờ duyệt</span>${cd && cd.cho_duyet ? '<button class="nut nho" id="qlXemCho">Xem để duyệt</button>' : ''}</div></div>
-        <div class="hang-nut" style="margin:0 0 12px"><button class="nut chinh" id="qlMoi">Đồng bộ phần mới</button>${laQuanTri() ? '<button class="nut" id="qlFull">Quét lại toàn bộ</button>' : ''}</div>
-        <div class="cuon" style="max-height:420px"><table class="bang"><thead><tr><th>Bắt đầu</th><th>Kiểu</th><th>Ai</th><th class="so">Mã hàng</th><th class="so">Tồn đổi</th><th class="so">Xoá</th><th>Kết quả</th></tr></thead><tbody>
-        ${(log || []).map((l) => `<tr><td>${gioVN(l.bat_dau)}</td><td>${{ full: 'Toàn bộ', ncc: 'Phiếu nhập / NCC' }[l.kieu] || 'Phần mới'}</td><td>${esc(l.ai || '')}</td><td class="so">${so(l.so_sp)}</td><td class="so">${so(l.so_ton)}</td><td class="so">${l.so_xoa > 0 ? so(l.so_xoa) : ''}</td>
-          <td>${l.trang_thai === 'loi' ? `<span class="badge do" title="${esc(l.loi)}">Lỗi</span> <span style="font-size:12px;color:var(--do)">${esc((l.loi || '').slice(0, 80))}</span>` : l.trang_thai === 'dang_chay' ? `<span class="badge cam">Đang chạy</span> ${esc(l.loi || '')}` : '<span class="badge xanh">Xong</span>'}</td></tr>`).join('')}
-        </tbody></table></div>`;
-      const goi = async (kieu, nut) => { nut.disabled = true; nut.innerHTML = '<span class="xoay"></span> Đang chạy…';
-        try { const j = await goiEdge({ kieu });
-          toast(j.bo_qua ? 'Vừa đồng bộ, đợi 1 phút' : kieu === 'full' ? 'Đã bắt đầu quét toàn bộ (~1 phút)' : `Xong: ${j.so_sp} mã sửa, ${j.so_ton} mã đổi tồn`); veQl(); taiGioDongBo(); if (kieu === 'moi') taiLai(); }
-        catch (e) { toast('Lỗi: ' + e.message); nut.disabled = false; } };
-      $('qlMoi').onclick = (e) => goi('moi', e.currentTarget);
-      $('qlAnMoi').onchange = async (e) => { const c = e.target; c.disabled = true;
-        try { await api('/rest/v1/rpc/sp_dat_an_hang_moi', { method: 'POST', body: { p_bat: c.checked } }); toast(c.checked ? 'Đã bật: hàng mới từ Kiot sẽ tự ẩn, chờ duyệt' : 'Đã tắt tự ẩn hàng mới'); }
-        catch (err) { toast('Lỗi: ' + err.message); c.checked = !c.checked; } finally { c.disabled = false; } };
-      if ($('qlXemCho')) $('qlXemCho').onclick = () => { dongQl(); S.ql = 'cho_duyet'; $('o-ql').value = 'cho_duyet'; taiLai(); };
-      if ($('qlFull')) $('qlFull').onclick = (e) => goi('full', e.currentTarget);
-    } else if (QL_TAB === 'kh') {
-      await veKhachQl();
-    } else if (QL_TAB === 'tk') {
-      const tk = taiKhoan() || {};
-      $('qlThan').innerHTML = `<div class="sua" style="max-width:360px">
-        <div style="margin-bottom:6px"><b>${esc(tk.ten || '')}</b> <span class="badge">${esc(tk.ten_dn || '')}</span> <span class="badge ${tk.vai_tro === 'admin' ? 'den' : ''}">${tk.vai_tro === 'admin' ? 'Admin' : 'Sửa catalog'}</span></div>
-        <label for="mkCu">Mật khẩu hiện tại</label><input id="mkCu" type="password" autocomplete="current-password" class="o-nhap">
-        <label for="mkMoi">Mật khẩu mới (ít nhất 6 ký tự)</label><input id="mkMoi" type="password" autocomplete="new-password" class="o-nhap">
-        <div class="hang-nut"><button class="nut chinh" id="mkLuu">✓ Đổi mật khẩu</button></div></div>`;
-      $('mkLuu').onclick = async () => {
-        const nut = $('mkLuu'); nut.disabled = true;
-        try { await api('/rest/v1/rpc/sp_doi_mat_khau', { method: 'POST', body: { p_cu: $('mkCu').value, p_moi: $('mkMoi').value } });
-          $('mkCu').value = $('mkMoi').value = ''; toast('Đã đổi mật khẩu (các máy khác đang đăng nhập sẽ bị thoát)'); }
-        catch (e) { toast('Lỗi: ' + e.message); } finally { nut.disabled = false; }
-      };
-    } else {
-      $('qlThan').innerHTML = `<div class="qn-dau">
-          <input id="qnTim" class="o-nhap" type="search" placeholder="Tìm nhóm…" autocomplete="off" value="${esc(QN.tim)}">
-          <span id="qnDem"></span><span class="gian"></span>
-          <button class="nut nho" id="qnMo">Mở hết</button><button class="nut nho" id="qnThu">Thu gọn</button></div>
-        <div class="qn-goi"><span class="badge">Công tắc cam = đang hiện · tắt = ẩn khỏi catalog (Sale + khách) · ẩn nhóm mẹ = ẩn cả nhóm con</span></div>
-        <div id="qlNhom"></div>`;
-      veNhomQl();
-      $('qnTim').oninput = (e) => { QN.tim = e.target.value; veNhomQl(); };
-      $('qnMo').onclick = () => { QN.dong.clear(); veNhomQl(); };
-      $('qnThu').onclick = () => { Object.values(NHOM).forEach((n) => { if (!n.cha_id || !NHOM[n.cha_id]) QN.dong.add(n.id); }); veNhomQl(); };
-      $('qlNhom').onclick = (e) => { const m = e.target.closest('[data-mo]'); if (!m) return; const id = +m.dataset.mo; QN.dong.has(id) ? QN.dong.delete(id) : QN.dong.add(id); veNhomQl(); };
-      $('qlNhom').onchange = async (e) => {
-        const c = e.target.closest('[data-hien]'); if (!c) return;
-        const id = +c.dataset.hien, an = !c.checked; c.disabled = true;
-        try { await api('/rest/v1/rpc/sp_luu_nhom', { method: 'POST', body: { p_id: id, p_an: an } }); NHOM[id].an = an;
-          toast(`${an ? 'Đã ẩn' : 'Đã hiện'} nhóm ${NHOM[id].ten}`); veNhomQl(); veNhom(); taiLai(); }
-        catch (err) { toast('Lỗi: ' + err.message); c.checked = !c.checked; c.disabled = false; }
-      };
-    }
-  } catch (e) { $('qlThan').innerHTML = `<span style="color:var(--do)">Lỗi: ${esc(e.message)}</span>`; }
+    if (QL_TAB === 'dong_bo') await veDongBoQl();
+    else if (QL_TAB === 'nhom') veNhomTab();
+    else if (QL_TAB === 'kh') await veKhachQl();
+    else if (QL_TAB === 'luu_luong') await veLuuLuong();
+    else if (QL_TAB === 'nhat_ky') await veNhatKy();
+    else veTaiKhoanQl();
+  } catch (e) { $('qlThan').innerHTML = `<div class="ql-trong" style="color:var(--do)">Lỗi: ${esc(e.message)}</div>`; }
 }
 
-// ── QUẢN LÝ → KHÁCH HÀNG (chị số 7–8): nhóm khách (bảng giá Kiot + % khoảng giá lẻ) + cấp tài khoản cho từng khách ──
+// ── tab Đồng bộ Kiot ──
+async function veDongBoQl() {
+  const [log, tk, cd] = await Promise.all([
+    api('/rest/v1/sp_dong_bo?select=*&order=id.desc&limit=30'),
+    Promise.all(['dang_ban=is.true', 'dang_ban=is.true&anh=not.is.null', 'dang_ban=is.true&co_the_ban=gt.0', 'an=is.true', 'dang_ban=is.false'].map((f) =>
+      api(`/rest/v1/sp_mau_v?select=mau_id&${f}&limit=1`, { headers: { Prefer: 'count=exact' }, dem: true }).then((x) => x.tong))),
+    api('/rest/v1/rpc/sp_cai_dat', { method: 'POST', body: {} })]);
+  const ketQua = (l) => l.trang_thai === 'loi' ? `<span class="badge do">Lỗi</span> <span class="chu-loi">${esc((l.loi || '').slice(0, 120))}</span>`
+    : l.trang_thai === 'dang_chay' ? `<span class="badge cam">Đang chạy</span> <span class="chu-phu">${esc(l.loi || '')}</span>`
+    : `<span class="badge xanh">Xong</span>${l.loi ? ` <span class="chu-loi">${esc(l.loi.slice(0, 120))}</span>` : ''}`;
+  $('qlThan').innerHTML = `
+    <div class="so-lon nam">
+      <div class="o"><div class="k">Đang kinh doanh</div><div class="v">${so(tk[0])}</div></div>
+      <div class="o"><div class="k">Có ảnh</div><div class="v">${so(tk[1])}</div></div>
+      <div class="o"><div class="k">Còn hàng</div><div class="v">${so(tk[2])}</div></div>
+      <div class="o"><div class="k">Đang ẩn</div><div class="v">${so(tk[3])}</div></div>
+      <div class="o"><div class="k">Ngừng KD</div><div class="v">${so(tk[4])}</div></div></div>
+    <div class="ql-luoi hai">
+      ${khung('Đồng bộ', `<div class="ql-dong"><span>Tự động</span><b>2 tiếng / lần · toàn bộ lúc 2h10</b></div>
+        <div class="hang-nut"><button class="nut chinh" id="qlMoi">Đồng bộ ngay</button>${laQuanTri() ? '<button class="nut" id="qlFull">Quét lại toàn bộ</button>' : ''}</div>`)}
+      ${khung('Hàng mới từ Kiot', `<label class="ql-dong" style="cursor:pointer"><span>Tự ẩn, chờ duyệt</span><span class="cong-tac"><input type="checkbox" id="qlAnMoi" ${cd && cd.an_hang_moi ? 'checked' : ''}><span></span></span></label>
+        <div class="ql-dong"><span>Đang chờ duyệt</span><b>${so(cd ? cd.cho_duyet : 0)}</b></div>
+        ${cd && cd.cho_duyet ? '<div class="hang-nut"><button class="nut" id="qlXemCho">Xem để duyệt</button></div>' : ''}`)}
+    </div>
+    ${khung('Nhật ký đồng bộ', `<div class="cuon ql-cuon"><table class="bang ql-bang"><thead><tr><th>Bắt đầu</th><th>Kiểu</th><th>Ai</th><th class="so">Mã hàng</th><th class="so">Tồn đổi</th><th class="so">Xoá</th><th>Kết quả</th></tr></thead><tbody>
+      ${(log || []).map((l) => `<tr><td>${gioVN(l.bat_dau)}</td><td>${{ full: 'Toàn bộ', ncc: 'Phiếu nhập / NCC' }[l.kieu] || 'Phần mới'}</td><td>${esc(l.ai || '')}</td><td class="so">${so(l.so_sp)}</td><td class="so">${l.kieu === 'ncc' ? '' : so(l.so_ton)}</td><td class="so">${l.so_xoa > 0 ? so(l.so_xoa) : ''}</td><td class="ket-qua">${ketQua(l)}</td></tr>`).join('')}
+      </tbody></table></div>`, 'rong')}`;
+  const goi = async (kieu, nut) => { nut.disabled = true; nut.innerHTML = '<span class="xoay"></span> Đang chạy…';
+    try { const j = await goiEdge({ kieu });
+      toast(j.bo_qua ? 'Vừa đồng bộ, đợi 1 phút' : kieu === 'full' ? 'Đã bắt đầu quét toàn bộ (~1 phút)' : `Xong: ${j.so_sp} mã sửa, ${j.so_ton} mã đổi tồn`); veQl(); taiGioDongBo(); if (kieu === 'moi') taiLai(); }
+    catch (e) { toast('Lỗi: ' + e.message); nut.disabled = false; } };
+  $('qlMoi').onclick = (e) => goi('moi', e.currentTarget);
+  if ($('qlFull')) $('qlFull').onclick = (e) => goi('full', e.currentTarget);
+  $('qlAnMoi').onchange = async (e) => { const c = e.target; c.disabled = true;
+    try { await api('/rest/v1/rpc/sp_dat_an_hang_moi', { method: 'POST', body: { p_bat: c.checked } }); toast(c.checked ? 'Đã bật tự ẩn hàng mới' : 'Đã tắt tự ẩn hàng mới'); }
+    catch (err) { toast('Lỗi: ' + err.message); c.checked = !c.checked; } finally { c.disabled = false; } };
+  if ($('qlXemCho')) $('qlXemCho').onclick = () => { dongQl(); S.ql = 'cho_duyet'; $('o-ql').value = 'cho_duyet'; taiLai(); };
+}
+
+// ── tab Nhóm hàng ──
+function veNhomTab() {
+  $('qlThan').innerHTML = khung('Nhóm hàng', `<div class="qn-dau">
+      <input id="qnTim" class="o-nhap" type="search" placeholder="Tìm nhóm…" autocomplete="off" value="${esc(QN.tim)}">
+      <span id="qnDem"></span><span class="gian"></span>
+      <button class="nut nho" id="qnMo">Mở hết</button><button class="nut nho" id="qnThu">Thu gọn</button></div>
+    <div id="qlNhom"></div>`, 'rong');
+  veNhomQl();
+  $('qnTim').oninput = (e) => { QN.tim = e.target.value; veNhomQl(); };
+  $('qnMo').onclick = () => { QN.dong.clear(); veNhomQl(); };
+  $('qnThu').onclick = () => { Object.values(NHOM).forEach((n) => { if (!n.cha_id || !NHOM[n.cha_id]) QN.dong.add(n.id); }); veNhomQl(); };
+  $('qlNhom').onclick = (e) => { const m = e.target.closest('[data-mo]'); if (!m) return; const id = +m.dataset.mo; QN.dong.has(id) ? QN.dong.delete(id) : QN.dong.add(id); veNhomQl(); };
+  $('qlNhom').onchange = async (e) => {
+    const c = e.target.closest('[data-hien]'); if (!c) return;
+    const id = +c.dataset.hien, an = !c.checked; c.disabled = true;
+    try { await api('/rest/v1/rpc/sp_luu_nhom', { method: 'POST', body: { p_id: id, p_an: an } }); NHOM[id].an = an;
+      toast(`${an ? 'Đã ẩn' : 'Đã hiện'} nhóm ${NHOM[id].ten}`); veNhomQl(); veNhom(); taiLai(); }
+    catch (err) { toast('Lỗi: ' + err.message); c.checked = !c.checked; c.disabled = false; }
+  };
+}
+
+// ── tab Tài khoản (mật khẩu của mình) ──
+function veTaiKhoanQl() {
+  const tk = taiKhoan() || {};
+  $('qlThan').innerHTML = `<div class="ql-luoi hai">${khung('Tài khoản của tôi', `<div class="ql-dong"><span>Tên</span><b>${esc(tk.ten || '')}</b></div>
+      <div class="ql-dong"><span>Tên đăng nhập</span><b>${esc(tk.ten_dn || '')}</b></div><div class="ql-dong"><span>Quyền</span><b>${tk.vai_tro === 'admin' ? 'Admin' : 'Quản lý'}</b></div>`)}
+    ${khung('Đổi mật khẩu', `<div class="sua"><label for="mkCu">Mật khẩu hiện tại</label><input id="mkCu" type="password" autocomplete="current-password" class="o-nhap">
+      <label for="mkMoi">Mật khẩu mới</label><input id="mkMoi" type="password" autocomplete="new-password" class="o-nhap" placeholder="ít nhất 6 ký tự">
+      <div class="hang-nut"><button class="nut chinh" id="mkLuu">Đổi mật khẩu</button></div></div>`)}</div>`;
+  $('mkLuu').onclick = async () => {
+    const nut = $('mkLuu'); nut.disabled = true;
+    try { await api('/rest/v1/rpc/sp_doi_mat_khau', { method: 'POST', body: { p_cu: $('mkCu').value, p_moi: $('mkMoi').value } });
+      $('mkCu').value = $('mkMoi').value = ''; toast('Đã đổi mật khẩu'); }
+    catch (e) { toast('Lỗi: ' + e.message); } finally { nut.disabled = false; }
+  };
+}
+
+// ── tab Khách hàng (chị số 7–8): nhóm khách (bảng giá Kiot + % khoảng giá lẻ) + cấp / quản lý tài khoản ──
 const KHQ = { tim: '', moi: null };
 async function veKhachQl(taiMoi = true) {
   if (taiMoi || !KHQ.cfg) [KHQ.cfg, KHQ.ds] = await Promise.all([api('/rest/v1/rpc/sp_kh_loai_ds', { method: 'POST', body: {} }), api('/rest/v1/rpc/sp_kh_tk_ds', { method: 'POST', body: {} })]);
-  const cfg = KHQ.cfg, ds = KHQ.ds;
+  const cfg = KHQ.cfg, ds = KHQ.ds || [];
   const loai = cfg.loai || [], bg = cfg.bang_gia || [], qt = laQuanTri();
   const tenLoai = (m) => (loai.find((l) => l.ma === m) || {}).ten || m;
   const q = boDau(KHQ.tim.trim());
-  const hien = (ds || []).filter((k) => !q || boDau([k.ten, k.ten_dn, k.sdt].join(' ')).includes(q));
+  const hien = ds.filter((k) => !q || boDau([k.ten, k.ten_dn, k.sdt].join(' ')).includes(q));
   const linkKh = location.origin + location.pathname;
   $('qlThan').innerHTML = `
-    <div class="khoi-tieu">Nhóm khách · giá hiện cho khách<span class="gian"></span>${qt ? '' : '<span class="badge">Chỉ admin sửa nhóm</span>'}</div>
-    <div class="kh-luoi">${loai.map((l) => `<div class="o"><b>${esc(l.ten)} <span class="badge">${so(l.so_tk)} tài khoản</span></b>
-        <label>Bảng giá Kiot<select data-bg="${esc(l.ma)}" ${qt ? '' : 'disabled'}><option value="">— chưa gắn (khách thấy "Liên hệ") —</option>${bg.map((b) => `<option ${b === l.bang_gia ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>
-        <div class="pt"><label>Giá lẻ KN: dưới (%)<input type="number" min="0" max="90" data-duoi="${esc(l.ma)}" value="${Number(l.le_duoi)}" ${qt ? '' : 'disabled'}></label>
-          <label>trên (%)<input type="number" min="0" max="300" data-tren="${esc(l.ma)}" value="${Number(l.le_tren)}" ${qt ? '' : 'disabled'}></label></div>
-        ${qt ? `<button class="nut nho" data-luu-loai="${esc(l.ma)}">✓ Lưu nhóm</button>` : ''}</div>`).join('')}</div>
-    <div class="khoi-tieu">Cấp tài khoản khách</div>
-    <div class="kh-form">
-      <label>Tên khách<input id="khTen" placeholder="VD: Đại lý Minh Anh – Bắc Ninh"></label>
-      <label>Số điện thoại<input id="khSdt" inputmode="tel"></label>
-      <label>Tên đăng nhập<input id="khDn" autocapitalize="none" placeholder="mặc định = SĐT"></label>
-      <label>Nhóm<select id="khLoai">${loai.map((l) => `<option value="${esc(l.ma)}">${esc(l.ten)}</option>`).join('')}</select></label>
-      <button class="nut chinh" id="khTao">Tạo tài khoản</button></div>
-    ${KHQ.moi ? `<div class="mk-moi">Đã ${KHQ.moi.dat_lai ? 'đặt lại mật khẩu' : 'tạo tài khoản'} <b>${esc(KHQ.moi.ten || '')}</b> — Tên đăng nhập <code>${esc(KHQ.moi.ten_dn)}</code> · Mật khẩu <code>${esc(KHQ.moi.mat_khau)}</code>
-      <button class="nut nho chinh" id="khChep">Chép gửi khách</button> <span style="color:var(--phu)">Mật khẩu chỉ hiện 1 lần</span></div>` : ''}
-    <div class="qn-dau"><input id="khTim" class="o-nhap" type="search" placeholder="Tìm khách…" value="${esc(KHQ.tim)}" autocomplete="off"><span class="badge">${so((ds || []).length)} tài khoản</span></div>
-    <div class="cuon" style="max-height:420px"><table class="bang"><thead><tr><th>Khách</th><th>Tên đăng nhập</th><th>SĐT</th><th>Nhóm</th><th class="so">Lần vào</th><th class="so">Vào gần nhất</th><th></th></tr></thead><tbody>
+    <div class="ql-luoi ba">${loai.map((l) => khung(esc(l.ten), `
+        <label class="ql-o">Bảng giá<select data-bg="${esc(l.ma)}" ${qt ? '' : 'disabled'}><option value="">Chưa gắn — hiện "Liên hệ"</option>${bg.map((b) => `<option ${b === l.bang_gia ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>
+        <div class="ql-hai"><label class="ql-o">Giá lẻ KN dưới %<input type="number" min="0" max="90" data-duoi="${esc(l.ma)}" value="${Number(l.le_duoi)}" ${qt ? '' : 'disabled'}></label>
+          <label class="ql-o">Trên %<input type="number" min="0" max="300" data-tren="${esc(l.ma)}" value="${Number(l.le_tren)}" ${qt ? '' : 'disabled'}></label></div>
+        ${qt ? `<div class="hang-nut"><button class="nut nho" data-luu-loai="${esc(l.ma)}">Lưu</button></div>` : ''}`, '', `<span class="badge">${so(l.so_tk)} tài khoản</span>`)).join('')}</div>
+    ${khung('Cấp tài khoản', `<div class="kh-form">
+      <label class="ql-o">Tên khách<input id="khTen"></label>
+      <label class="ql-o">Số điện thoại<input id="khSdt" inputmode="tel"></label>
+      <label class="ql-o">Tên đăng nhập<input id="khDn" autocapitalize="none" placeholder="= SĐT"></label>
+      <label class="ql-o">Nhóm<select id="khLoai">${loai.map((l) => `<option value="${esc(l.ma)}">${esc(l.ten)}</option>`).join('')}</select></label>
+      <button class="nut chinh" id="khTao">Tạo</button></div>
+      ${KHQ.moi ? `<div class="mk-moi">${esc(KHQ.moi.ten || '')} — <code>${esc(KHQ.moi.ten_dn)}</code> / <code>${esc(KHQ.moi.mat_khau)}</code> <button class="nut nho chinh" id="khChep">Chép gửi khách</button></div>` : ''}`, 'rong')}
+    ${khung('Tài khoản khách', `<div class="qn-dau"><input id="khTim" class="o-nhap" type="search" placeholder="Tìm khách…" value="${esc(KHQ.tim)}" autocomplete="off"></div>
+      <div class="cuon ql-cuon"><table class="bang ql-bang"><thead><tr><th>Khách</th><th>Tên đăng nhập</th><th>SĐT</th><th>Nhóm</th><th class="so">Lần vào</th><th class="so">Vào gần nhất</th><th></th></tr></thead><tbody>
       ${hien.map((k) => `<tr${k.hoat_dong ? '' : ' class="ngung"'}><td>${esc(k.ten)}${k.hoat_dong ? '' : ' <span class="badge do">Đã khoá</span>'}</td><td>${esc(k.ten_dn)}</td><td>${esc(k.sdt || '')}</td>
-        <td><select class="chon" style="height:30px" data-doi-loai="${k.id}">${loai.map((l) => `<option value="${esc(l.ma)}" ${l.ma === k.loai ? 'selected' : ''}>${esc(l.ten)}</option>`).join('')}</select></td>
+        <td><select class="chon" style="height:32px" data-doi-loai="${k.id}">${loai.map((l) => `<option value="${esc(l.ma)}" ${l.ma === k.loai ? 'selected' : ''}>${esc(l.ten)}</option>`).join('')}</select></td>
         <td class="so">${so(k.so_lan_dn)}</td><td class="so">${k.dang_nhap_luc ? gioVN(k.dang_nhap_luc) : '—'}</td>
-        <td><button class="nut nho" data-dat-mk="${k.id}" data-ten="${esc(k.ten)}">Đặt lại MK</button> <button class="nut nho" data-khoa="${k.id}" data-hd="${k.hoat_dong ? 1 : 0}">${k.hoat_dong ? 'Khoá' : 'Mở khoá'}</button></td></tr>`).join('')
-        || `<tr><td colspan="7" style="color:var(--phu);text-align:center;padding:20px">${(ds || []).length ? 'Không có khách nào khớp' : 'Chưa có tài khoản khách nào'}</td></tr>`}
-    </tbody></table></div>`;
+        <td class="so"><button class="nut nho" data-dat-mk="${k.id}" data-ten="${esc(k.ten)}">Đặt lại MK</button> <button class="nut nho" data-khoa="${k.id}" data-hd="${k.hoat_dong ? 1 : 0}">${k.hoat_dong ? 'Khoá' : 'Mở khoá'}</button></td></tr>`).join('')
+        || `<tr><td colspan="7">${trongK(ds.length ? 'Không có khách nào khớp' : 'Chưa có tài khoản khách')}</td></tr>`}
+      </tbody></table></div>`, 'rong', `<span class="badge">${so(ds.length)}</span>`)}`;
   const th = $('qlThan');
   $('khSdt').oninput = (e) => { if (!$('khDn').dataset.sua) $('khDn').value = e.target.value.replace(/\D/g, ''); };
   $('khDn').oninput = () => { $('khDn').dataset.sua = 1; };
   $('khTim').oninput = (e) => { KHQ.tim = e.target.value; const pos = e.target.selectionStart; veKhachQl(false).then(() => { const o = $('khTim'); o.focus(); o.setSelectionRange(pos, pos); }); };
-  if ($('khChep')) $('khChep').onclick = () => navigator.clipboard.writeText(`Catalog sản phẩm: ${linkKh}\nTên đăng nhập: ${KHQ.moi.ten_dn}\nMật khẩu: ${KHQ.moi.mat_khau}\n(Bấm "Đăng nhập" góc trên để xem giá dành cho bạn)`).then(() => toast('Đã chép — dán gửi khách qua Zalo'), () => toast('Không chép được'));
+  if ($('khChep')) $('khChep').onclick = () => navigator.clipboard.writeText(`Catalog sản phẩm: ${linkKh}\nTên đăng nhập: ${KHQ.moi.ten_dn}\nMật khẩu: ${KHQ.moi.mat_khau}`).then(() => toast('Đã chép — dán gửi khách qua Zalo'), () => toast('Không chép được'));
   $('khTao').onclick = async () => {   // khoá nút tới khi ghi xong (chống tạo trùng)
     const nut = $('khTao'); nut.disabled = true;
     try {
       const p = { ten: $('khTen').value.trim(), sdt: $('khSdt').value.trim(), ten_dn: $('khDn').value.trim() || $('khSdt').value.replace(/\D/g, ''), loai: $('khLoai').value };
       const r = await api('/rest/v1/rpc/sp_kh_tk_luu', { method: 'POST', body: { p } });
-      KHQ.moi = { ten: p.ten, ten_dn: r.ten_dn, mat_khau: r.mat_khau }; toast('Đã tạo tài khoản khách'); await veKhachQl();
+      KHQ.moi = { ten: p.ten, ten_dn: r.ten_dn, mat_khau: r.mat_khau }; toast('Đã tạo tài khoản'); await veKhachQl();
     } catch (e) { toast('Lỗi: ' + e.message); nut.disabled = false; }
   };
   th.querySelectorAll('[data-luu-loai]').forEach((b) => { b.onclick = async () => {
@@ -1186,16 +1301,99 @@ async function veKhachQl(taiMoi = true) {
     try { await api('/rest/v1/rpc/sp_kh_tk_luu', { method: 'POST', body: { p: { id: +s.dataset.doiLoai, loai: s.value } } }); toast('Đã đổi nhóm: ' + tenLoai(s.value)); }
     catch (e) { toast('Lỗi: ' + e.message); } finally { s.disabled = false; } }; });
   th.querySelectorAll('[data-dat-mk]').forEach((b) => { b.onclick = async () => {
-    if (!confirm(`Đặt lại mật khẩu cho ${b.dataset.ten}? Máy khách đang đăng nhập sẽ bị thoát.`)) return;
+    if (!confirm(`Đặt lại mật khẩu cho ${b.dataset.ten}?`)) return;
     b.disabled = true;
     try { const r = await api('/rest/v1/rpc/sp_kh_tk_dat_mk', { method: 'POST', body: { p_id: +b.dataset.datMk } });
-      KHQ.moi = { ten: b.dataset.ten, ten_dn: r.ten_dn, mat_khau: r.mat_khau, dat_lai: true }; await veKhachQl(); }
+      KHQ.moi = { ten: b.dataset.ten, ten_dn: r.ten_dn, mat_khau: r.mat_khau }; await veKhachQl(); }
     catch (e) { toast('Lỗi: ' + e.message); b.disabled = false; } }; });
   th.querySelectorAll('[data-khoa]').forEach((b) => { b.onclick = async () => {
-    const mo = b.dataset.hd !== '1'; if (!mo && !confirm('Khoá tài khoản này? Khách bị thoát ngay, không xem được giá nữa.')) return;
+    const mo = b.dataset.hd !== '1'; if (!mo && !confirm('Khoá tài khoản này?')) return;
     b.disabled = true;
     try { await api('/rest/v1/rpc/sp_kh_tk_luu', { method: 'POST', body: { p: { id: +b.dataset.khoa, hoat_dong: mo } } }); toast(mo ? 'Đã mở khoá' : 'Đã khoá'); await veKhachQl(); }
     catch (e) { toast('Lỗi: ' + e.message); b.disabled = false; } }; });
+}
+
+// ── tab Lưu lượng (admin): theo loại người xem · theo tài khoản · sản phẩm xem nhiều · tìm không ra ──
+const TKE = { mo: null };
+async function veLuuLuong() {
+  const d = await api('/rest/v1/rpc/sp_thong_ke', { method: 'POST', body: { p_ngay: KY.ngay } });
+  const khoa = (x) => `${x.ai_loai}:${x.ai_id ?? ''}`;
+  const tk = d.tk || [];
+  $('qlThan').innerHTML = chonKy() + `
+    ${khung('Theo loại người xem', `<div class="cuon"><table class="bang ql-bang"><thead><tr><th>Loại</th><th class="so">Lượt vào</th><th class="so">Xem sản phẩm</th><th class="so">Số máy</th><th class="so">Tài khoản</th><th class="so">Gửi khách</th></tr></thead><tbody>
+      ${(d.loai || []).map((x) => `<tr${x.so_vao || x.so_xem ? '' : ' class="ngung"'}><td>${esc(x.ten)}</td><td class="so">${so(x.so_vao)}</td><td class="so">${so(x.so_xem)}</td><td class="so">${so(x.so_may)}</td><td class="so">${x.ma === 'an' || x.ma === 'nv' ? '—' : so(x.so_tk)}</td><td class="so">${x.ma.startsWith('kh_') || x.ma === 'an' ? '—' : so(x.so_gui)}</td></tr>`).join('')}
+      </tbody></table></div>`, 'rong')}
+    ${khung('Theo tài khoản', `<div class="cuon ql-cuon"><table class="bang ql-bang"><thead><tr><th>Tài khoản</th><th>Nhóm</th><th class="so">Lượt vào</th><th class="so">Xem SP</th><th class="so">SP khác nhau</th><th class="so">Tìm</th><th class="so">Gửi khách</th><th class="so">Số máy</th><th class="so">Lần cuối</th></tr></thead><tbody>
+      ${tk.map((x) => `<tr class="click${TKE.mo === khoa(x) ? ' bat' : ''}" data-tk="${esc(khoa(x))}"><td>${esc(x.ten)}${x.ten_dn ? ` <span class="chu-phu">${esc(x.ten_dn)}</span>` : ''}</td><td>${esc(x.nhom)}</td>
+        <td class="so">${so(x.so_vao)}</td><td class="so">${so(x.so_xem)}</td><td class="so">${so(x.so_sp)}</td><td class="so">${so(x.so_tim)}</td><td class="so">${x.ai_loai === 'kh' ? '—' : so(x.so_gui)}</td><td class="so">${so(x.so_may)}</td>
+        <td class="so">${x.lan_cuoi ? gioVN(x.lan_cuoi) : '<span class="chu-phu">chưa vào</span>'}</td></tr>${TKE.mo === khoa(x) ? `<tr><td colspan="9" id="tkeMo" class="tke-mo"><span class="xoay"></span></td></tr>` : ''}`).join('')
+      || `<tr><td colspan="9">${trongK('Chưa có lượt nào')}</td></tr>`}</tbody></table></div>`, 'rong')}
+    <div class="ql-luoi hai">
+      ${khung('Sản phẩm xem nhiều', `<div class="cuon ql-cuon"><table class="bang ql-bang"><thead><tr><th>Sản phẩm</th><th class="so">Tổng</th><th class="so">Khách thường</th><th class="so">Khách TK</th><th class="so">Nội bộ</th></tr></thead><tbody>
+        ${(d.top_sp || []).map((x) => `<tr class="click" data-sp="${x.mau_id}"><td class="cat">${esc(x.ten || x.mau_id)} <span class="chu-phu">${esc(x.ma || '')}</span></td><td class="so">${so(x.so_xem)}</td><td class="so">${so(x.so_an)}</td><td class="so">${so(x.so_kh)}</td><td class="so">${so(x.so_nb)}</td></tr>`).join('') || `<tr><td colspan="5">${trongK('Chưa có lượt xem')}</td></tr>`}</tbody></table></div>`)}
+      ${khung('Tìm không ra kết quả', `<div class="cuon ql-cuon"><table class="bang ql-bang"><thead><tr><th>Từ khoá</th><th class="so">Số lần</th><th class="so">Khách</th><th class="so">Lần cuối</th></tr></thead><tbody>
+        ${(d.tim_rong || []).map((x) => `<tr><td class="cat">${esc(x.q)}</td><td class="so">${so(x.so)}</td><td class="so">${so(x.so_kh)}</td><td class="so">${gioVN(x.cuoi)}</td></tr>`).join('') || `<tr><td colspan="4">${trongK('Không có')}</td></tr>`}</tbody></table></div>`)}
+    </div>`;
+  ganKy();
+  const th = $('qlThan');
+  th.querySelectorAll('[data-sp]').forEach((r) => { r.onclick = () => { dongQl(); moChiTiet(+r.dataset.sp); }; });
+  th.querySelectorAll('[data-tk]').forEach((r) => { r.onclick = () => { TKE.mo = TKE.mo === r.dataset.tk ? null : r.dataset.tk; veLuuLuong().catch((e) => toast('Lỗi: ' + e.message)); }; });
+  if (TKE.mo && $('tkeMo')) {
+    const [loai, id] = TKE.mo.split(':');
+    try {
+      const c = await api('/rest/v1/rpc/sp_thong_ke_tk', { method: 'POST', body: { p_ai_loai: loai, p_ai_id: id ? +id : null, p_ngay: KY.ngay } });
+      $('tkeMo').innerHTML = `<div class="ql-luoi hai" style="margin:0">
+        <div><h4>Đã xem</h4>${(c.sp || []).map((x) => `<div class="tke-dong"><a data-sp2="${x.mau_id}">${esc(x.ten || x.mau_id)} <span class="chu-phu">${esc(x.ma || '')}</span></a><span class="chu-phu">${so(x.so)} lần · ${gioVN(x.cuoi)}</span></div>`).join('') || '<span class="chu-phu">—</span>'}</div>
+        <div><h4>Đã tìm</h4>${(c.tim || []).map((x) => `<div class="tke-dong"><span>${esc(x.q)}</span><span class="${x.so ? 'chu-phu' : 'chu-loi'}">${x.so ? so(x.so) + ' kết quả' : 'không ra'}</span></div>`).join('') || '<span class="chu-phu">—</span>'}</div></div>`;
+      $('tkeMo').querySelectorAll('[data-sp2]').forEach((a) => { a.onclick = (e) => { e.stopPropagation(); dongQl(); moChiTiet(+a.dataset.sp2); }; });
+    } catch (e) { $('tkeMo').innerHTML = `<span class="chu-loi">Lỗi: ${esc(e.message)}</span>`; }
+  }
+}
+
+// ── tab Nhật ký & cảnh báo (admin): cảnh báo rủi ro · thao tác trong app · thay đổi từ Kiot · lỗi trang ──
+const MUC = { nguy: '<span class="badge do">Nguy</span>', chu_y: '<span class="badge cam">Chú ý</span>', thuong: '' };
+function chiTietNk(c) {   // tóm tắt chi tiết 1 dòng nhật ký
+  if (!c) return '';
+  const p = [], ab = (x, f = (v) => v) => `${f(x[0]) ?? '—'} → ${f(x[1]) ?? '—'}`;
+  if (c.xoa) p.push('Đã xoá trên Kiot');
+  if (c.gia) p.push('Giá ' + ab(c.gia, tien));
+  if (c.gia_dl) p.push('Giá ĐL đổi');
+  if (c.ten) p.push('Tên: ' + ab(c.ten));
+  if (c.so_anh) p.push('Ảnh ' + ab(c.so_anh));
+  if (c.dang_ban) p.push(c.dang_ban[1] ? 'Mở bán lại' : 'Ngừng bán');
+  if (c.mo_ta) p.push('Mô tả đổi');
+  if (c.bang_gia) p.push('Bảng giá: ' + ab(c.bang_gia, (v) => v || 'chưa gắn'));
+  if (c.le_duoi && c.le_duoi[0] != c.le_duoi[1]) p.push(`Dưới ${ab(c.le_duoi)}%`);
+  if (c.le_tren && c.le_tren[0] != c.le_tren[1]) p.push(`Trên ${ab(c.le_tren)}%`);
+  if (c.loai && Array.isArray(c.loai)) p.push('Nhóm: ' + ab(c.loai));
+  if (c.so_may) p.push(`${c.so_may} máy`);
+  if (c.so_sp && c.ngay) p.push(`${c.so_sp} SP ngày ${c.ngay}`);
+  if (c.so_lan) p.push(`${c.so_lan} lần`);
+  if (c.goi_y) p.push(c.goi_y);
+  return esc(p.join(' · '));
+}
+async function veNhatKy() {
+  const d = await api('/rest/v1/rpc/sp_nhat_ky_xem', { method: 'POST', body: { p_ngay: KY.ngay } });
+  const cb = d.canh_bao || [], tt = (d.thao_tac || []).filter((x) => x.muc === 'thuong'),   // dòng chú ý / nguy chỉ nằm ở Cảnh báo (không trùng)
+    kt = (d.kiot || []).filter((x) => x.muc === 'thuong'), lt = d.loi_trang || [];
+  const soNguy = cb.filter((x) => x.muc === 'nguy').length;
+  $('qlThan').innerHTML = chonKy() + `
+    ${khung('Cảnh báo rủi ro', `<div class="cuon ql-cuon"><table class="bang ql-bang"><thead><tr><th>Lúc</th><th>Mức</th><th>Việc</th><th>Đối tượng</th><th>Chi tiết</th><th>Ai</th></tr></thead><tbody>
+      ${cb.map((x) => `<tr><td>${gioVN(x.luc)}</td><td>${MUC[x.muc]}</td><td>${esc(x.hanh_dong)}</td><td class="cat" title="${esc(x.doi_tuong || '')}">${esc(x.doi_tuong || '')}</td><td class="cat" title="${chiTietNk(x.chi_tiet)}">${chiTietNk(x.chi_tiet)}</td><td>${esc(x.ai_ten || '')}</td></tr>`).join('') || `<tr><td colspan="6">${trongK('Không có cảnh báo')}</td></tr>`}
+      </tbody></table></div>`, 'rong', `<span class="badge ${soNguy ? 'do' : cb.length ? 'cam' : ''}">${so(cb.length)}</span>`)}
+    ${khung('Thao tác trong app', `<div class="cuon ql-cuon"><table class="bang ql-bang"><thead><tr><th>Lúc</th><th>Ai</th><th>Việc</th><th>Đối tượng</th><th>Chi tiết</th></tr></thead><tbody>
+      ${tt.map((x) => `<tr><td>${gioVN(x.luc)}</td><td>${esc(x.ai_ten || '')}</td><td>${MUC[x.muc]} ${esc(x.hanh_dong)}</td><td class="cat" title="${esc(x.doi_tuong || '')}">${esc(x.doi_tuong || '')}</td><td class="cat" title="${chiTietNk(x.chi_tiet)}">${chiTietNk(x.chi_tiet)}</td></tr>`).join('') || `<tr><td colspan="5">${trongK('Không có thao tác')}</td></tr>`}
+      </tbody></table></div>`, 'rong', `<span class="badge">${so(tt.length)}</span>`)}
+    <div class="ql-luoi hai">
+      ${khung('Thay đổi từ Kiot', `<div class="cuon ql-cuon"><table class="bang ql-bang"><thead><tr><th>Lúc</th><th>Mã hàng</th><th>Thay đổi</th></tr></thead><tbody>
+        ${kt.map((x) => `<tr class="click" data-sp="${(x.chi_tiet || {}).mau_id || ''}"><td>${gioVN(x.luc)}</td><td class="cat">${MUC[x.muc]} ${esc(x.doi_tuong || '')}</td><td class="cat" title="${chiTietNk(x.chi_tiet)}">${chiTietNk(x.chi_tiet)}</td></tr>`).join('') || `<tr><td colspan="3">${trongK('Không có thay đổi')}</td></tr>`}
+        </tbody></table></div>`, '', `<span class="badge">${so((d.so_kiot || 0) - cb.filter((x) => x.nguon === 'kiot').length)}</span>`)}
+      ${khung('Lỗi trang', `<div class="cuon ql-cuon"><table class="bang ql-bang"><thead><tr><th>Lỗi</th><th class="so">Số lần</th><th class="so">Máy</th><th class="so">Lần cuối</th></tr></thead><tbody>
+        ${lt.map((x) => `<tr><td class="cat chu-loi">${esc(x.q || '')}</td><td class="so">${so(x.so)}</td><td class="so">${so(x.so_may)}</td><td class="so">${gioVN(x.cuoi)}</td></tr>`).join('') || `<tr><td colspan="4">${trongK('Không có lỗi')}</td></tr>`}
+        </tbody></table></div>`, '', `<span class="badge ${lt.length ? 'do' : ''}">${so(lt.length)}</span>`)}
+    </div>`;
+  ganKy();
+  $('qlThan').querySelectorAll('[data-sp]').forEach((r) => { if (r.dataset.sp) r.onclick = () => { dongQl(); moChiTiet(+r.dataset.sp); }; });
 }
 // khách tự đổi mật khẩu: bấm tên mình ở thanh trên
 $('tenNguoi').style.cursor = 'pointer';
@@ -1203,12 +1401,13 @@ $('tenNguoi').onclick = () => {
   if (!laKhachTk()) return;
   const k = khachTk();
   $('lopQl').hidden = false; document.body.style.overflow = 'hidden';
-  $('hopQl').innerHTML = `<div class="hop-dau"><div class="tieu">Tài khoản của bạn</div><button class="dong" onclick="dongQl()">✕</button></div>
-    <div class="ql-than"><div class="sua" style="max-width:360px">
-      <div style="margin-bottom:6px"><b>${esc(k.ten)}</b> <span class="badge">${esc(k.ten_dn || '')}</span> <span class="badge cam">${esc(k.loai_ten || '')}</span></div>
-      <label for="kmCu">Mật khẩu hiện tại</label><input id="kmCu" type="password" autocomplete="current-password" class="o-nhap">
-      <label for="kmMoi">Mật khẩu mới (ít nhất 6 ký tự)</label><input id="kmMoi" type="password" autocomplete="new-password" class="o-nhap">
-      <div class="hang-nut"><button class="nut chinh" id="kmLuu">✓ Đổi mật khẩu</button><button class="nut" onclick="khachThoat()">Đăng xuất</button></div></div></div>`;
+  $('hopQl').innerHTML = `<div class="ql-dau"><button class="dong" onclick="dongQl()" title="Quay lại">‹</button><b>Tài khoản của bạn</b></div>
+    <div class="ql-than"><div class="ql-luoi hai">${khung('Thông tin', `<div class="ql-dong"><span>Tên</span><b>${esc(k.ten)}</b></div>
+      <div class="ql-dong"><span>Tên đăng nhập</span><b>${esc(k.ten_dn || '')}</b></div><div class="ql-dong"><span>Nhóm</span><b>${esc(k.loai_ten || '')}</b></div>
+      <div class="hang-nut"><button class="nut" onclick="khachThoat()">Đăng xuất</button></div>`)}
+      ${khung('Đổi mật khẩu', `<div class="sua"><label for="kmCu">Mật khẩu hiện tại</label><input id="kmCu" type="password" autocomplete="current-password" class="o-nhap">
+      <label for="kmMoi">Mật khẩu mới</label><input id="kmMoi" type="password" autocomplete="new-password" class="o-nhap" placeholder="ít nhất 6 ký tự">
+      <div class="hang-nut"><button class="nut chinh" id="kmLuu">Đổi mật khẩu</button></div></div>`)}</div></div>`;
   $('kmLuu').onclick = async () => {
     const nut = $('kmLuu'); nut.disabled = true;
     try { await api('/rest/v1/rpc/sp_kh_doi_mat_khau', { method: 'POST', body: { p_cu: $('kmCu').value, p_moi: $('kmMoi').value } }); toast('Đã đổi mật khẩu'); dongQl(); }
@@ -1241,6 +1440,7 @@ async function batDau() {
   try { await taiNen(); } catch (e) { $('dem').innerHTML = `<span style="color:var(--do)">Lỗi: ${esc(e.message)}</span>`; return; }
   if (!tk && !kh && !CN.length) { localStorage.removeItem('spMk'); hienCong(false); $('maLoi').textContent = 'Mã vào đã đổi — hỏi quản lý mã mới'; return; }
   await taiLai();
+  ghiLuot('vao');
   // mở thẳng link #sp=…: chèn trang danh sách phía trước để nút ✕ / Esc / Back quay về danh sách, không thoát khỏi app
   const m = location.hash.match(/^#sp=(\d+)/);
   if (m && !(history.state && history.state.sp)) { history.replaceState(null, '', location.pathname + location.search); moChiTiet(+m[1]); }

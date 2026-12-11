@@ -31,6 +31,8 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | NCC từ phiếu nhập Kiot `supabase-schema-sp-ncc.sql` | **ĐÃ CHẠY** 11/12 | quét lần đầu 7.595 phiếu / 71 giây → 3.591 cặp sp×NCC; 2.144 / 2.809 sp đang KD có NCC |
 | Tài khoản khách + giá theo nhóm `supabase-schema-sp-khach-tk.sql` | **ĐÃ CHẠY** 11/12 | view sp_kh_* đã đổi: khách chưa đăng nhập KHÔNG còn thấy giá |
 | `index.html` v8 | **ĐÃ LÊN WEB** 11/12 | 9 yêu cầu của chị (mục 5b 11/12) |
+| Lưu lượng + nhật ký `supabase-schema-sp-thong-ke.sql`, `supabase-schema-sp-nhat-ky.sql` | **ĐÃ CHẠY** 11/12 | đăng nhập sai giờ TRẢ `{loi}` (không báo lỗi HTTP) — trang cũ v8 cần F5 lên v9 |
+| `index.html` v9 | **ĐÃ LÊN WEB** 11/12 | trang Quản lý mới (tab ngang, khung), Lưu lượng, Nhật ký & cảnh báo |
 | Trang "Phương án catalog khách và đại lý" | đăng 11/12, riêng tư | https://claude.ai/artifact/TiPMSutw8LhtXKeQzcFcGQ — anh chia sẻ cho chị nếu muốn |
 
 ## 3. THIẾT KẾ ĐANG CÓ
@@ -87,6 +89,15 @@ view sp_mau_v thêm `ncc_ids` (RLS: chỉ quản lý thấy, nhân viên ra rỗ
 tự nối; tự chạy sau lượt 'full' đêm); lượt 'moi' lấy phiếu / NCC sửa từ mốc (lỗi phần này chỉ ghi vào cột loi, không hỏng lượt hàng).
 **Drive (11/12):** `sp_drive` — lượt 'moi' kiểm ≤ 150 thư mục Drive (trong mô tả Kiot) quá 3 ngày chưa kiểm: 200 = công khai, 302 = riêng tư.
 Trang chỉ nhúng `embeddedfolderview` khi công khai (đã thử với 1 thư mục công khai ngoài: nhúng được, không bị chặn khung). 11/12: 378 thư mục đều riêng tư.
+**Lưu lượng (11/12, `supabase-schema-sp-thong-ke.sql`):** `sp_luot` 1 dòng / việc (vao, xem, tim, chep_anh, tai_anh, chia_se, chep_tt, chep_link,
+loi = lỗi trang) · ai_loai kh / nv / ql / an (khách chưa đăng nhập: CHỈ đếm vao + xem, không lưu từ khoá) · may = mã máy ngẫu nhiên localStorage `spMay`.
+Trang gom lô 5 giây gửi `sp_ghi_luot`. `sp_thong_ke(ngày)` (chỉ admin): theo loại người xem (khách thường / từng nhóm khách / nhân sự / quản lý),
+theo tài khoản (bấm dòng → SP đã xem, từ đã tìm), SP xem nhiều, tìm không ra. Giữ 365 ngày (lịch `sp-don-luot` 19:20 UTC = 2h20 VN).
+**Nhật ký & cảnh báo (11/12, `supabase-schema-sp-nhat-ky.sql`):** `sp_nhat_ky` (nguon nguoi / kiot / he_thong, muc thuong / chu_y / nguy), giữ 730 ngày.
+Ghi trong các hàm sửa (ẩn / hiện / nổi bật, hàng loạt — ≥ 50 sp = chú ý, nhóm — nhóm ≥ 100 sp = chú ý, tắt tự ẩn hàng mới = chú ý, nhóm khách / đổi bảng giá = NGUY,
+tài khoản khách, mật khẩu, đăng nhập quản lý). Đăng nhập sai (quản lý + khách) ghi lại, chậm 0,8 giây; 5 lần / 15 phút cùng tên → tạm khoá 15 phút + dòng NGUY.
+Trigger `sp_hang_theo_doi` trên sp_hang ghi thay đổi từ Kiot: giá (lệch ≥ 30% / về 0 = chú ý), giá ĐL (mất = chú ý), tên, bớt ảnh (về 0 = chú ý), ngừng bán, mô tả, xoá mã.
+`sp_nhat_ky_xem(ngày)` (chỉ admin) + luật tự phát hiện: 1 tài khoản khách ≥ 4 máy, khách xem ≥ 150 sp / ngày (nghi chép dữ liệu), lỗi trang lặp ≥ 3 lần.
 **Tồn:** mỗi lượt (2 tiếng / lần) quét LẠI TOÀN BỘ productOnHands (78 trang, ~9 giây) — vì bán / trả / chuyển kho KHÔNG đổi modifiedDate trên Kiot.
 
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
@@ -94,8 +105,9 @@ cây nhóm bên trái (điện thoại: ngăn kéo), lọc Còn hàng / Gồm ng
 Chi tiết: ảnh lớn + vuốt + dải ảnh nhỏ, Sao chép ảnh (clipboard PNG) / Tải về / Chia sẻ (Web Share, gửi Zalo trên điện thoại) / chọn nhiều ảnh;
 chọn mẫu theo từng thuộc tính (sản phẩm có nhiều đơn vị tính thì thêm thuộc tính "ĐƠN VỊ"; giá trị trùng hoa/thường gộp lại); giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (tồn / khách đặt / có thể bán), bảng tất cả mẫu;
 "Kiểm tồn ngay trên Kiot"; "Chép thông tin gửi khách" (không kèm tồn / giá ĐL); mô tả (HTML Kiot đã lọc thẻ, link bấm được).
-Quản lý (CHỈ HIỂN THỊ): nút Nổi bật / Ẩn khỏi catalog ở chi tiết, Chọn nhiều ẩn / hiện / nổi bật; trang Quản lý: số tổng, nhật ký đồng bộ,
-nút đồng bộ, tab Nhóm hàng (cây nhóm mẹ → nhóm con, công tắc hiện / ẩn từng nhóm), tab Tài khoản.
+Quản lý (CHỈ HIỂN THỊ): nút Nổi bật / Ẩn khỏi catalog ở chi tiết, Chọn nhiều ẩn / hiện / nổi bật. Trang Quản lý (v9) = trang riêng toàn màn, tab ngang,
+mỗi phần 1 khung trắng, mỗi thông tin chỉ ở 1 tab: Đồng bộ Kiot · Nhóm hàng · Khách hàng · Lưu lượng (admin) · Nhật ký & cảnh báo (admin) · Tài khoản.
+Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo (không lặp ở Thao tác / Kiot).
 Ảnh nhỏ trên lưới qua **wsrv.nl** (proxy ảnh công khai) vì CDN Kiot không có ảnh thu nhỏ — lỗi thì tự quay về ảnh gốc.
 
 ## 4. ĐANG NỢ (phiên sau làm)
@@ -116,7 +128,8 @@ nút đồng bộ, tab Nhóm hàng (cây nhóm mẹ → nhóm con, công tắc h
 - **Bảng giá CTV**: Kiot chỉ có 2 bảng giá (ĐL chung, ĐL chiến lược) → nhóm CTV đang "Liên hệ". Tạo bảng giá CTV trên Kiot hay cho CTV dùng bảng ĐL chung?
 - **Khoảng giá lẻ khuyến nghị**: Claude tự đặt −10% … +10% giá lẻ Kiot cho cả 3 nhóm (chị nói "khoảng giá" nhưng chưa nói rộng bao nhiêu).
 - **Mở quyền 378 thư mục Drive** ("Bất kỳ ai có đường liên kết") để thư viện ảnh / video hiện cho khách? Ai giữ Drive?
-- **Tài khoản riêng cho chị**: chị đang dùng chung tài khoản admin `hoanghai` → nên tạo tài khoản riêng cho chị + anh đổi mật khẩu (Quản lý → Tài khoản).
+- **Giữ dữ liệu**: Claude tự đặt lượt xem giữ 365 ngày, nhật ký giữ 730 ngày.
+- **Tạm khoá theo TÊN đăng nhập**: ai biết tên `hoanghai` gõ sai 5 lần là khoá admin 15 phút (chống dò mật khẩu nhưng có thể bị phá). Giữ hay đổi sang khoá theo máy?
 - **Phương án bậc 1** (trang phương án): làm trước khi gửi link rộng cho khách / đại lý?
 - (Đã xong: "Trang khách hiện giá lẻ?" → chị chốt chưa đăng nhập KHÔNG thấy giá; "Bật tự ẩn hàng mới?" → chị đã bật 11/12 13:05.)
 
@@ -143,6 +156,11 @@ nút đồng bộ, tab Nhóm hàng (cây nhóm mẹ → nhóm con, công tắc h
   nhóm giá riêng + giá lẻ khuyến nghị dạng KHOẢNG (không lộ giá lẻ chính xác); (9) quản trị lọc theo NCC lấy từ Kiot. Kèm: "link share cho đại lý
   và khách, lượng truy cập lớn → dùng cho việc khác → lên phương án" (đã viết trang phương án, chờ quyết).
   Claude hiểu (2) = hàng MỚI trên Kiot (không bắt duyệt lại khi Kiot chỉ sửa giá / mô tả hàng đã có).
+
+- 11/12/2026: tài khoản admin `hoanghai` dùng chung cho 2 người là được, KHÔNG cần tạo tài khoản riêng cho chị ("có 2 ng dùng thôi").
+- 11/12/2026: đo lưu lượng + nhật ký CHỈ tài khoản admin thấy (trong Quản lý). Xem theo tài khoản + theo loại (khách thường / khách đại lý … / nhân sự);
+  khách chưa đăng nhập chỉ đếm gộp, không theo dõi chi tiết. Chủ động lưu vết thao tác rủi ro (xoá, sửa thông tin…) và báo lại. Trang Quản lý chia
+  khung ngang, thoáng, không trùng lặp, bỏ chú thích dài.
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -193,3 +211,11 @@ nút đồng bộ, tab Nhóm hàng (cây nhóm mẹ → nhóm con, công tắc h
   Sai / sửa trong phiên: (a) đóng dấu giờ lần đầu ra giờ UTC (07:17) — đã đóng lại theo giờ máy; (b) số SP trong ô NCC tính cả hàng ẩn (Long Loan 122 sp
   đều thuộc nhóm chị vừa ẩn → lọc ra 0) — đổi thành "x hiện / y"; (c) 2 lượt thử dừng giữa chừng để lại 2 phiên admin (14:20) — đã xoá đúng 2 phiên đó.
   Tài khoản khách thử đã xoá (sp_kh_tk còn 0). Đã viết trang phương án (link ở mục 2).
+- 11/12/2026 ~15:00 (phiên Catalog, Monsieur Claude): v9 — Lưu lượng + Nhật ký & cảnh báo + trang Quản lý làm lại (mục 3, 5b). SQL 2 file đã chạy.
+  Kiểm thật: trigger Kiot chạy trong giao dịch rồi huỷ (giá −50% + mất ảnh → chú ý; đổi tên → thường; không lưu gì); Chrome không giao diện máy tính 1366
+  + điện thoại 390: khách trơn chỉ ghi vao / xem (tìm không ghi), khách ĐL ghi vao / xem / tim, nhân sự chep_link; đăng nhập sai 5 lần → lần 6 "Sai quá 5 lần",
+  dòng NGUY hiện ở Cảnh báo; ẩn / hiện 1 sp ghi vào Thao tác; bảng theo loại đủ 6 dòng; thẻ khách gọi sp_nhat_ky_xem → "Chỉ admin xem nhật ký"; không lỗi JS.
+  Sai / sửa trong phiên: (a) hàng bảng trên điện thoại cao thấp không đều (ô dài xuống dòng) → cắt "…" + rê chuột xem đủ; (b) dòng NGUY hiện cả Cảnh báo
+  lẫn Thao tác → chỉ để ở Cảnh báo; (c) hàm đăng nhập đổi sang trả {loi} TRƯỚC khi đẩy trang (~1 tiếng): trong lúc đó trang v8 gõ sai mật khẩu sẽ lưu
+  phiên hỏng → F5 / đăng nhập lại là hết. Dữ liệu thử đã xoá (sp_luot 0, sp_nhat_ky 0, tài khoản khách thử, phiên), SP003449 về an=false (sua_luc đổi).
+  CHƯA kiểm: điện thoại thật; luật "≥ 4 máy" / "≥ 150 sp" / "lỗi lặp" chưa có dữ liệu thật để nổ (mới thử bằng mắt câu SQL).

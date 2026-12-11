@@ -28,6 +28,10 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | Quét toàn bộ lần đầu | xong 10/12 ~14:45 VN | 35 giây: 7.718 mã hàng → 3.811 sản phẩm (gộp biến thể); 2.809 đang KD, 2.428 có ảnh, 1.844 còn hàng; 85 nhóm, 3 chi nhánh; sp_hang ~8 MB |
 | `index.html` (giao diện catalog + quản lý) | **ĐÃ LÊN WEB (v2)**, chạy thử bằng dữ liệu thật + phiên giả | CHƯA kiểm: đăng nhập tài khoản thật, Sao chép ảnh vào clipboard, Chia sẻ trên điện thoại thật (mục 4) |
 | Đăng ký tiền tố `sp_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app) | xong (phiên MKT commit) | |
+| NCC từ phiếu nhập Kiot `supabase-schema-sp-ncc.sql` | **ĐÃ CHẠY** 11/12 | quét lần đầu 7.595 phiếu / 71 giây → 3.591 cặp sp×NCC; 2.144 / 2.809 sp đang KD có NCC |
+| Tài khoản khách + giá theo nhóm `supabase-schema-sp-khach-tk.sql` | **ĐÃ CHẠY** 11/12 | view sp_kh_* đã đổi: khách chưa đăng nhập KHÔNG còn thấy giá |
+| `index.html` v8 | **ĐÃ LÊN WEB** 11/12 | 9 yêu cầu của chị (mục 5b 11/12) |
+| Trang "Phương án catalog khách và đại lý" | đăng 11/12, riêng tư | https://claude.ai/artifact/TiPMSutw8LhtXKeQzcFcGQ — anh chia sẻ cho chị nếu muốn |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -71,6 +75,18 @@ Mã vào + mật khẩu KHÔNG ghi ở repo (public): nằm ở `sp-keys.local.t
 · NHÂN VIÊN (mã vào: đủ tồn, giá ĐL, kiểm tồn, "Chép link cho khách xem") · QUẢN LÝ (tài khoản: sửa, Chọn nhiều → Ẩn / Hiện / Nổi bật
 hàng loạt qua `sp_luu_nhieu`, lọc "Hàng mới chờ duyệt", ô "Tự ẩn hàng mới" = sp_moc 'an_hang_moi' + `sp_tu_an_hang_moi()` Edge gọi sau
 mỗi lần dựng sp_mau; cột `sp_tuy_chinh.cho_duyet`).
+**Khách có tài khoản (11/12, `supabase-schema-sp-khach-tk.sql`):** bảng `sp_kh_loai` (nhóm: dai_ly / dai_ly_cl / ctv → `bang_gia` = tên bảng giá Kiot,
+`le_duoi` / `le_tren` % khoảng giá lẻ khuyến nghị), `sp_kh_tk` (bcrypt), `sp_kh_phien` (băm thẻ, 90 ngày), header **`x-sp-kh`**. View sp_kh_mau / sp_kh_hang
+tự che cột theo thẻ (`sp_kh_ctx()`): chưa đăng nhập → gia_min / gia_max / gia / le_* / ton_kb = null; có tài khoản → giá nhóm mình (sp_mau.gia_bang
+{bảng giá: [min,max]}), khoảng giá lẻ (`sp_tron`: < 20.000đ tròn trăm, còn lại tròn nghìn), tồn tổng có thể bán. Thẻ khách KHÔNG đọc được bảng gốc
+(đã thử). Quản lý (admin / sua) cấp / khoá / đặt lại mật khẩu (`sp_kh_tk_luu`, `sp_kh_tk_dat_mk`, mật khẩu ngẫu nhiên 8 ký tự hiện 1 lần);
+nhóm (bảng giá, %) chỉ admin (`sp_kh_loai_luu`). Khách tự đổi mật khẩu: bấm tên mình ở thanh trên.
+**NCC (11/12, `supabase-schema-sp-ncc.sql`):** hàng hoá Kiot KHÔNG có trường NCC → lấy từ phiếu nhập (`purchaseorders`, trạng thái 3 đã nhập,
+4 huỷ = bỏ, 1 tạm = tính). `sp_ncc`, `sp_nhap` (phiếu × mã, có giá nhập, chỉ service_role), `sp_mau_ncc` (dựng bằng `sp_lam_moi_ncc()`),
+view sp_mau_v thêm `ncc_ids` (RLS: chỉ quản lý thấy, nhân viên ra rỗng) + `co_the_ban`. Edge: `{kieu:'ncc'}` quét toàn bộ phiếu (30 trang / lượt,
+tự nối; tự chạy sau lượt 'full' đêm); lượt 'moi' lấy phiếu / NCC sửa từ mốc (lỗi phần này chỉ ghi vào cột loi, không hỏng lượt hàng).
+**Drive (11/12):** `sp_drive` — lượt 'moi' kiểm ≤ 150 thư mục Drive (trong mô tả Kiot) quá 3 ngày chưa kiểm: 200 = công khai, 302 = riêng tư.
+Trang chỉ nhúng `embeddedfolderview` khi công khai (đã thử với 1 thư mục công khai ngoài: nhúng được, không bị chặn khung). 11/12: 378 thư mục đều riêng tư.
 **Tồn:** mỗi lượt (2 tiếng / lần) quét LẠI TOÀN BỘ productOnHands (78 trang, ~9 giây) — vì bán / trả / chuyển kho KHÔNG đổi modifiedDate trên Kiot.
 
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
@@ -86,6 +102,9 @@ nút đồng bộ, tab Nhóm hàng (cây nhóm mẹ → nhóm con, công tắc h
 1. **Anh / Sale thử trên máy thật** (trình duyệt tự động không làm được): Sao chép ảnh (Chrome máy tính → dán Zalo), Chia sẻ ảnh trên
    điện thoại thật (Android + iPhone), nút Nổi bật / Ẩn + tab Nhóm hàng bằng tài khoản admin. Anh báo lỗi gì thì ghi vào đây.
 2. Theo dõi nhật ký `sp_dong_bo` vài ngày (lượt lỗi, thời gian), lượt quét đêm 2h10 VN (lượt đầu: đêm 10 → 11/12).
+   Từ đêm 11 → 12/12 lượt 'full' sẽ tự gọi thêm lượt 'ncc' — xem có chạy xong không (dòng kiểu "Phiếu nhập / NCC").
+3. CHƯA thử trên máy thật: đăng nhập khách trên điện thoại, nhúng thư viện Drive với thư mục THẬT của shop (chờ mở quyền).
+4. Phương án bậc 1 (nếu anh / chị đồng ý — xem trang phương án): bản chụp tĩnh JSON cho trang khách + link có mã Sale + đo lượt xem.
 
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **2 bản thư mục**: `D:\catalog-sp` (anh dặn để ngoài Desktop) và `C:\Users\HP\Desktop\catalog-sp` (giống hệt lúc 14:53; anh đang mở bản này).
@@ -94,9 +113,12 @@ nút đồng bộ, tab Nhóm hàng (cây nhóm mẹ → nhóm con, công tắc h
   Mã ngắn + dễ lộ (nhân viên nghỉ việc vẫn nhớ). Có cần chỉ tài khoản quản lý mới thấy giá đại lý không?
 - **Ảnh thu nhỏ qua wsrv.nl** (dịch vụ ngoài, miễn phí): chỉ gửi URL ảnh công khai của Kiot. Phương án B nếu anh không muốn phụ thuộc:
   job GitHub Actions tự làm ảnh nhỏ (sharp ghim phiên bản) lưu bucket Storage `sp-anh`.
-- **Trang khách hiện giá bán lẻ** (như web Kiot). Khách sỉ cũng thấy giá lẻ. Có muốn ẩn giá với khách / hiện "Liên hệ" không?
-- **Bật "Tự ẩn hàng mới từ Kiot"?** Đã làm xong nhưng ĐANG TẮT (Quản lý → Đồng bộ Kiot → ô tích). Bật lên: hàng đang có giữ nguyên,
-  hàng tạo mới trên Kiot sau đó tự ẩn + cờ "Chờ duyệt" tới khi quản lý bấm Hiện / duyệt.
+- **Bảng giá CTV**: Kiot chỉ có 2 bảng giá (ĐL chung, ĐL chiến lược) → nhóm CTV đang "Liên hệ". Tạo bảng giá CTV trên Kiot hay cho CTV dùng bảng ĐL chung?
+- **Khoảng giá lẻ khuyến nghị**: Claude tự đặt −10% … +10% giá lẻ Kiot cho cả 3 nhóm (chị nói "khoảng giá" nhưng chưa nói rộng bao nhiêu).
+- **Mở quyền 378 thư mục Drive** ("Bất kỳ ai có đường liên kết") để thư viện ảnh / video hiện cho khách? Ai giữ Drive?
+- **Tài khoản riêng cho chị**: chị đang dùng chung tài khoản admin `hoanghai` → nên tạo tài khoản riêng cho chị + anh đổi mật khẩu (Quản lý → Tài khoản).
+- **Phương án bậc 1** (trang phương án): làm trước khi gửi link rộng cho khách / đại lý?
+- (Đã xong: "Trang khách hiện giá lẻ?" → chị chốt chưa đăng nhập KHÔNG thấy giá; "Bật tự ẩn hàng mới?" → chị đã bật 11/12 13:05.)
 
 ## 5b. ĐÃ CHỐT
 - 10/12/2026: đồng bộ Kiot 2 TIẾNG / LẦN (bỏ 15 phút) — tồn trên app chậm tối đa 2 tiếng, cần chính xác bấm "Kiểm tồn ngay".
@@ -114,6 +136,13 @@ nút đồng bộ, tab Nhóm hàng (cây nhóm mẹ → nhóm con, công tắc h
 - 10/12/2026: CATALOG CHỈ LO GIAO DIỆN / HIỂN THỊ. Sửa dữ liệu (tên, giá, ảnh, mô tả, danh mục nổi bật…) làm trên KIOT. Ở đây chỉ:
   ẩn / hiện sản phẩm, nổi bật, ẩn / hiện nhóm (từng nhóm con), đồng bộ. Đã bỏ: ghi chú Sale, mô tả gửi khách, ảnh bìa, ẩn ảnh.
   Không làm "Danh mục nổi bật" kiểu Kiot ở đây (anh gửi ảnh màn Kiot rồi chốt: sửa gì lên Kiot).
+
+- 11/12/2026 (chị, anh Hải chuyển ảnh chat): 9 yêu cầu — (1) chọn nhiều ẩn xong biến mất khỏi màn; (2) Kiot thêm hàng phải duyệt mới hiện;
+  (3) ảnh chỉ của 1 phân loại; (4) thư viện ảnh / video từng sản phẩm tự lấy từ link Drive; (5) lọc còn hàng; (6) khách chỉ thấy tồn tổng, không
+  từng cơ sở; (7) tài khoản riêng từng khách, chưa có tài khoản chỉ xem danh mục (KHÔNG giá); (8) nhóm khách đại lý / CTV / đại lý chiến lược, mỗi
+  nhóm giá riêng + giá lẻ khuyến nghị dạng KHOẢNG (không lộ giá lẻ chính xác); (9) quản trị lọc theo NCC lấy từ Kiot. Kèm: "link share cho đại lý
+  và khách, lượng truy cập lớn → dùng cho việc khác → lên phương án" (đã viết trang phương án, chờ quyết).
+  Claude hiểu (2) = hàng MỚI trên Kiot (không bắt duyệt lại khi Kiot chỉ sửa giá / mô tả hàng đã có).
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -152,3 +181,15 @@ nút đồng bộ, tab Nhóm hàng (cây nhóm mẹ → nhóm con, công tắc h
   về Kiot → bỏ ghi chú Sale / mô tả gửi khách / ảnh bìa / ẩn ảnh (CSDL kiểm: 0 dòng có dữ liệu các mục này, không mất gì); nút ✏ Sửa thay bằng
   2 nút Nổi bật / Ẩn khỏi catalog. Kiểm thật bằng tài khoản admin: ẩn 1 nhóm con (TƯỢNG THẦN TÀI - THỔ ĐỊA) rồi hiện lại, bật rồi tắt nổi bật
   SP 9452825 → CSDL trả về như cũ (an=false, noi_bat=false); phiên thử đã đăng xuất. Chưa đụng CSDL (cột cũ để nguyên, view khách vẫn đọc).
+- 11/12/2026 ~14:40 (phiên Catalog, Monsieur Claude): 9 yêu cầu của chị (mục 5b). Dò Kiot: hàng hoá KHÔNG có NCC → lấy từ phiếu nhập; chỉ 2 bảng giá
+  (không có CTV); 714 mã có link thư mục Drive trong mô tả, 378 thư mục đều riêng tư. Làm: `supabase-schema-sp-ncc.sql` + `supabase-schema-sp-khach-tk.sql`
+  (đã chạy), Edge thêm 'ncc' + NCC / Drive trong lượt 'moi' (đã deploy, quét phiếu lần đầu xong), index.html v8: quản lý mặc định "Đang hiện" + ẩn xong
+  rút khỏi màn, ảnh chỉ 1 mẫu (+ nhãn "Ảnh của mẫu"), sp_mau.so_anh = số ảnh mẫu đại diện, thư viện Drive (chỉ thư mục công khai; nhân viên thấy cảnh báo
+  thư mục riêng tư), "Chỉ hàng còn" theo có thể bán, ô lọc NCC + khối NCC ở chi tiết (quản lý), đăng nhập khách + giá nhóm + khoảng giá lẻ + tồn tổng,
+  tab Quản lý → Khách hàng. Chị đã tự bật "Tự ẩn hàng mới" 13:05 (yêu cầu 2) + ẩn 16 nhóm, 5 sản phẩm.
+  Kiểm thật qua khoá anon: khách trơn giá = null; thẻ khách thấy giá ĐL 540–590k + giá lẻ KN 702k–1.078k + tồn tổng; thẻ khách đọc sp_hang / sp_mau_v / sp_ncc
+  → 0 dòng, sp_kh_tk → 401, tạo tài khoản → từ chối; đăng xuất → hết giá. Chrome không giao diện (máy tính 1366 + điện thoại 390): khách / đại lý / quản lý,
+  lọc NCC, ẩn 1 sp bằng Chọn nhiều → biến mất → hiện lại (CSDL về an=false, cho_duyet=false), tạo tài khoản khách qua tab — không lỗi JS.
+  Sai / sửa trong phiên: (a) đóng dấu giờ lần đầu ra giờ UTC (07:17) — đã đóng lại theo giờ máy; (b) số SP trong ô NCC tính cả hàng ẩn (Long Loan 122 sp
+  đều thuộc nhóm chị vừa ẩn → lọc ra 0) — đổi thành "x hiện / y"; (c) 2 lượt thử dừng giữa chừng để lại 2 phiên admin (14:20) — đã xoá đúng 2 phiên đó.
+  Tài khoản khách thử đã xoá (sp_kh_tk còn 0). Đã viết trang phương án (link ở mục 2).

@@ -1,4 +1,4 @@
-// Gọi tay Edge Function sp-dong-bo bằng khoá lịch (như pg_cron). Dùng: goi.js full | goi.js moi | goi.js ids 123,456
+// Gọi tay Edge Function sp-dong-bo bằng khoá lịch (như pg_cron). Dùng: goi.js full | goi.js moi | goi.js ncc | goi.js ids 123,456
 // Không in khoá. Monsieur Claude 10/12/2026
 const { docKhoa } = require('./khoa');
 const [kieu = 'moi', ids] = process.argv.slice(2);

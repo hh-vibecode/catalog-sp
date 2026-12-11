@@ -6,6 +6,9 @@
 //   {kieu:'full', tu?, phien?} — quét lại toàn bộ. Mỗi lượt xử lý tối đa TRANG_MOI_LUOT trang rồi tự gọi lượt sau (tránh quá giờ / CPU);
 //                             lượt cuối đánh dấu mã không còn trên Kiot (sp_danh_dau_xoa). pg_cron 2h10 VN hằng đêm.
 //   {kieu:'ids', ids:[..]}   — "Kiểm tồn ngay": lấy trực tiếp từ Kiot ≤ 40 mã (các biến thể của 1 sản phẩm), trả dòng mới về trang.
+//   {kieu:'ncc', tu?, phien?} — quét lại toàn bộ PHIẾU NHẬP + NCC (suy ra NCC từng sản phẩm, supabase-schema-sp-ncc.sql). Lượt 'full'
+//                             cuối tự gọi (hằng đêm); lượt 'moi' chỉ lấy phiếu nhập / NCC sửa từ mốc. (chị yêu cầu lọc theo NCC 11/12)
+//   Lượt 'moi' cũng kiểm tối đa 150 thư mục Drive (trong mô tả Kiot) có mở công khai không -> bảng sp_drive.
 // Ai được gọi: pg_cron (header x-sp-cron = secret SP_CRON_KEY); người có MÃ VÀO (x-sp-mk): chỉ 'ids';
 //   tài khoản Catalog (x-sp-the, bảng sp_tai_khoan / sp_phien): 'moi' + 'ids', admin thêm 'full'. (10/12: bỏ tài khoản app MKT)
 // Secrets: SP_KIOT_CLIENT_ID, SP_KIOT_CLIENT_SECRET, SP_KIOT_RETAILER, SP_CRON_KEY (+ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY có sẵn).
@@ -123,6 +126,98 @@ async function ghiLog(id: number | null, body: any) {
   const { data } = await sb.from('sp_dong_bo').insert(body).select('id').single(); return data?.id ?? null;
 }
 
+// ── NHÀ CUNG CẤP: Kiot không gắn NCC vào hàng hoá -> suy ra từ phiếu nhập (purchaseorders) ──
+async function dongBoNccDs(tuSua: string | null, luc: string) {   // danh sách NCC (356 NCC ~ 4 trang)
+  let off = 0, tong = 1, n = 0;
+  while (off < tong) {
+    const j = await kiot(`suppliers?pageSize=${PAGE}&currentItem=${off}${tuSua ? `&lastModifiedFrom=${tuSua}` : ''}`);
+    tong = j.total || 0; const d = j.data || [];
+    if (d.length) await ghi('sp_ncc', d.map((s: any) => ({ id: s.id, ma: s.code || null, ten: s.name || s.code || String(s.id), dang_hd: s.isActive !== false, cap_nhat: luc })));
+    n += d.length; if (!d.length) break; off += PAGE;
+  }
+  return n;
+}
+async function ghiPhieu(ds: any[], luc: string) {   // 1 dòng / (phiếu, mã hàng); phiếu sửa -> xoá dòng cũ của phiếu rồi ghi lại
+  const gop: Record<string, any> = {}, poIds: number[] = [];
+  for (const po of ds) {
+    if (!po || !po.id) continue; poIds.push(po.id);
+    for (const ct of po.purchaseOrderDetails || []) {
+      if (!ct.productId) continue;
+      const k = po.id + '_' + ct.productId;
+      const r = gop[k] || (gop[k] = { po_id: po.id, hang_id: ct.productId, ncc_id: po.supplierId || null,
+        ngay: po.purchaseDate ? po.purchaseDate.slice(0, 23) + '+07:00' : null, trang_thai: po.status ?? null, sl: 0, gia: Number(ct.price) || 0, cap_nhat: luc });
+      r.sl += Number(ct.quantity) || 0;
+    }
+  }
+  for (let i = 0; i < poIds.length; i += 200) {
+    const { error } = await sb.from('sp_nhap').delete().in('po_id', poIds.slice(i, i + 200)).lt('cap_nhat', luc);
+    if (error) throw new Error('Xoá phiếu nhập cũ lỗi: ' + error.message);
+  }
+  await ghi('sp_nhap', Object.values(gop), 'po_id,hang_id');
+  return poIds.length;
+}
+async function nccMoi(tuLui: string, luc: string) {   // lượt 'moi': phiếu nhập + NCC sửa từ mốc (thường 0–1 trang)
+  await dongBoNccDs(tuLui, luc);
+  let ds: any[] = [], off = 0, tong = 1;
+  while (off < tong) {
+    const j = await kiot(`purchaseorders?pageSize=${PAGE}&currentItem=${off}&lastModifiedFrom=${tuLui}`);
+    tong = j.total || 0; const d = j.data || []; ds = ds.concat(d); if (!d.length) break; off += PAGE;
+  }
+  return ds.length ? await ghiPhieu(ds, luc) : 0;
+}
+async function chayNcc(ai: string, tu: number, phien: string | null, logIdVao: number | null) {
+  const batDau = Date.now(), phienLuc = phien || new Date().toISOString();
+  const logId = logIdVao || await ghiLog(null, { kieu: 'ncc', ai, bat_dau: phienLuc });
+  try {
+    if (!tu) await dongBoNccDs(null, phienLuc);
+    const dau = await kiot(`purchaseorders?pageSize=1&currentItem=0`);
+    const tong = dau.total || 0, soTrang = Math.ceil(tong / PAGE), den = Math.min(soTrang, tu + TRANG_MOI_LUOT);
+    let soPhieu = 0;
+    for (let t = tu; t < den; t += SONG_SONG) {
+      const lo = [];
+      for (let k = t; k < Math.min(den, t + SONG_SONG); k++) lo.push(kiot(`purchaseorders?pageSize=${PAGE}&currentItem=${k * PAGE}`));
+      soPhieu += await ghiPhieu((await Promise.all(lo)).flatMap((j: any) => j.data || []), phienLuc);
+    }
+    const { data: cu } = await sb.from('sp_dong_bo').select('so_sp').eq('id', logId).single();
+    const cong = (cu?.so_sp || 0) + soPhieu;
+    if (den < soTrang) {
+      await ghiLog(logId, { so_sp: cong, loi: `đã ${den}/${soTrang} trang phiếu nhập` });
+      const tiep = fetch(`${SB_URL}/functions/v1/sp-dong-bo`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-sp-cron': CRON },
+        body: JSON.stringify({ kieu: 'ncc', tu: den, phien: phienLuc, log_id: logId, ai }) }).catch(() => null);
+      // @ts-ignore EdgeRuntime có sẵn trên Supabase
+      if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(tiep); else await tiep;
+      return { kieu: 'ncc', trang: `${tu}-${den}/${soTrang}`, so_phieu: soPhieu, tiep: true, ms: Date.now() - batDau };
+    }
+    // lượt cuối: quét đủ (≥ 95% số phiếu) thì bỏ dòng của phiếu không còn trên Kiot; dựng lại sp_mau_ncc
+    let soXoa = -1;
+    if (cong >= tong * 0.95) { const { data, error } = await sb.rpc('sp_xoa_nhap_cu', { p_tu: phienLuc }); if (error) throw new Error('Xoá phiếu cũ lỗi: ' + error.message); soXoa = Number(data); }
+    const { data: soCap, error: e2 } = await sb.rpc('sp_lam_moi_ncc'); if (e2) throw new Error('Dựng NCC lỗi: ' + e2.message);
+    await ghiLog(logId, { ket_thuc: new Date().toISOString(), so_sp: cong, so_ton: Number(soCap), so_xoa: Math.max(soXoa, 0), trang_thai: 'xong',
+      loi: soXoa < 0 ? 'Quét chạm < 95% phiếu, không xoá dòng cũ' : null });
+    return { kieu: 'ncc', so_phieu: cong, sp_ncc: soCap, ms: Date.now() - batDau };
+  } catch (e) {
+    await ghiLog(logId, { ket_thuc: new Date().toISOString(), trang_thai: 'loi', loi: String((e as Error).message || e).slice(0, 500) });
+    throw e;
+  }
+}
+// thư mục Drive trong mô tả Kiot: mở "Bất kỳ ai có đường liên kết" thì Drive trả 200, riêng tư thì 302 sang trang đăng nhập Google
+async function kiemDrive() {
+  const { data, error } = await sb.rpc('sp_drive_can_kiem', { p_so: 150 }); if (error || !data?.length) return 0;
+  const ids: string[] = data.map((x: any) => (typeof x === 'string' ? x : Object.values(x)[0]) as string);
+  const kq: any[] = [];
+  for (let i = 0; i < ids.length; i += 10) {
+    await Promise.all(ids.slice(i, i + 10).map(async (id) => {
+      try {
+        const r = await fetch(`https://drive.google.com/drive/folders/${id}`, { redirect: 'manual' });
+        await r.body?.cancel();
+        if (r.status === 200 || (r.status >= 300 && r.status < 400)) kq.push({ id, cong_khai: r.status === 200, kiem_luc: new Date().toISOString() });
+      } catch (_) { /* lỗi mạng: để lượt sau */ }
+    }));
+  }
+  if (kq.length) await ghi('sp_drive', kq);
+  return kq.length;
+}
+
 // ── các kiểu chạy ──
 async function chayMoi(ai: string) {
   const batDau = Date.now(), luc = new Date().toISOString();
@@ -168,9 +263,14 @@ async function chayMoi(ai: string) {
       if (error) throw new Error('Đánh dấu xoá lỗi: ' + error.message); soXoa = (data || []).length;
     }
     if (soSp || soTon || soXoa) await lamMoiMau();
+    // phụ: NCC (phiếu nhập sửa từ mốc) + kiểm thư mục Drive — lỗi phần phụ không làm hỏng lượt đồng bộ hàng
+    const phu: string[] = [];
+    try { const soPhieu = await nccMoi(tuLui, luc); if (soPhieu || soSp || soXoa) { const { error } = await sb.rpc('sp_lam_moi_ncc'); if (error) throw error; } }
+    catch (e) { phu.push('NCC: ' + String((e as any).message || e).slice(0, 120)); }
+    try { await kiemDrive(); } catch (e) { phu.push('Drive: ' + String((e as any).message || e).slice(0, 80)); }
     await moc('kiot_sua_tu', gioVN(batDau));
-    await ghiLog(logId, { ket_thuc: new Date().toISOString(), so_sp: soSp, so_ton: soTon, so_xoa: soXoa, trang_thai: 'xong' });
-    return { kieu: 'moi', tu: tuLui, so_sp: soSp, so_ton: soTon, so_xoa: soXoa, ms: Date.now() - batDau };
+    await ghiLog(logId, { ket_thuc: new Date().toISOString(), so_sp: soSp, so_ton: soTon, so_xoa: soXoa, trang_thai: 'xong', loi: phu.length ? phu.join(' · ') : null });
+    return { kieu: 'moi', tu: tuLui, so_sp: soSp, so_ton: soTon, so_xoa: soXoa, phu, ms: Date.now() - batDau };
   } catch (e) {
     await ghiLog(logId, { ket_thuc: new Date().toISOString(), trang_thai: 'loi', loi: String((e as Error).message || e).slice(0, 500) });
     throw e;
@@ -212,6 +312,11 @@ async function chayFull(ai: string, tu: number, phien: string | null, logIdVao: 
     await lamMoiMau();
     await ghiLog(logId, { ket_thuc: new Date().toISOString(), so_sp: cong, so_xoa: Number(soXoa), trang_thai: Number(soXoa) < 0 ? 'xong_khong_xoa' : 'xong',
       loi: Number(soXoa) < 0 ? 'Lượt quét chạm < 95% mã, không đánh dấu xoá' : null });
+    // sau hàng hoá: quét lại toàn bộ phiếu nhập / NCC (lượt riêng, tự nối tiếp)
+    const ncc = fetch(`${SB_URL}/functions/v1/sp-dong-bo`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-sp-cron': CRON },
+      body: JSON.stringify({ kieu: 'ncc', ai }) }).catch(() => null);
+    // @ts-ignore EdgeRuntime có sẵn trên Supabase
+    if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(ncc); else await ncc;
     return { kieu: 'full', trang: `${tu}-${den}/${soTrang}`, so_sp: cong, so_xoa: soXoa, ms: Date.now() - batDau };
   } catch (e) {
     await ghiLog(logId, { ket_thuc: new Date().toISOString(), trang_thai: 'loi', loi: String((e as Error).message || e).slice(0, 500) });
@@ -257,6 +362,10 @@ Deno.serve(async (req) => {
     if (kieu === 'full') {
       if (!quanTri) return json({ error: 'Chỉ quản trị được quét toàn bộ' }, 403);
       return json(await chayFull(ai, Number(body.tu) || 0, body.phien || null, Number(body.log_id) || null));
+    }
+    if (kieu === 'ncc') {
+      if (!quanTri) return json({ error: 'Chỉ quản trị được quét lại phiếu nhập' }, 403);
+      return json(await chayNcc(ai, Number(body.tu) || 0, body.phien || null, Number(body.log_id) || null));
     }
     // 'moi': người dùng bấm tay thì giãn 60 giây giữa 2 lượt
     if (req.headers.get('x-sp-cron') !== CRON) {

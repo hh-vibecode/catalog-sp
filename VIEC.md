@@ -116,6 +116,10 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 2. Theo dõi nhật ký `sp_dong_bo` vài ngày (lượt lỗi, thời gian), lượt quét đêm 2h10 VN (lượt đầu: đêm 10 → 11/12).
    Từ đêm 11 → 12/12 lượt 'full' sẽ tự gọi thêm lượt 'ncc' — xem có chạy xong không (dòng kiểu "Phiếu nhập / NCC").
 3. CHƯA thử trên máy thật: đăng nhập khách trên điện thoại, nhúng thư viện Drive với thư mục THẬT của shop (chờ mở quyền).
+5. **Ảnh / video Drive vào thẳng catalog (anh giao 11/12 ~15:20):** anh mở quyền xem bằng link → Claude quét đo (số ảnh / video / dung lượng),
+   lưu bảng sản phẩm ↔ thư mục, CHÉP ảnh (bản 1600px Google tạo sẵn) + video sang bucket riêng `sp-drive` (Supabase Pro, đang dùng 2,6 GB / 100 GB),
+   hiện trong dải ảnh chi tiết, ẨN mọi link Drive trong mô tả trên catalog (KHÔNG sửa Kiot — luật chỉ đọc). Xong thì anh khoá Drive lại được.
+   11/12 15:25 kiểm 12 thư mục: vẫn riêng tư (401) → chờ anh mở. Hỏi sau khi đo: hàng mới sau này gắn ảnh kiểu gì; web Kiot vẫn hiện link trong mô tả.
 4. Phương án bậc 1 (nếu anh / chị đồng ý — xem trang phương án): bản chụp tĩnh JSON cho trang khách + link có mã Sale + đo lượt xem.
 
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)

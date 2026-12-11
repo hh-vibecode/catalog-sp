@@ -35,6 +35,7 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | `index.html` v9 | **ĐÃ LÊN WEB** 11/12 | trang Quản lý mới (tab ngang, khung), Lưu lượng, Nhật ký & cảnh báo |
 | Ảnh / video Drive trỏ link `supabase-schema-sp-drive.sql` + Edge `quetDrive` + index.html v10 | **ĐÃ CHẠY / LÊN WEB** 11/12 ~16:15 | 381 thư mục → 5.412 ảnh + 5 video (380 công khai, 1 thư mục đã xoá 404) |
 | Trang "Phương án catalog khách và đại lý" | đăng 11/12, riêng tư | https://claude.ai/artifact/TiPMSutw8LhtXKeQzcFcGQ — anh chia sẻ cho chị nếu muốn |
+| Bỏ hàng ngừng KD khỏi catalog `supabase-schema-sp-ngung.sql` + index.html v11 | **ĐÃ CHẠY / LÊN WEB** 11/12 ~16:40 | còn 2.809 sp; 1.002 sp ngừng KD hẳn + mẫu ngừng KD của 180 sp không còn hiện |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -105,6 +106,9 @@ tài khoản khách, mật khẩu, đăng nhập quản lý). Đăng nhập sai 
 Trigger `sp_hang_theo_doi` trên sp_hang ghi thay đổi từ Kiot: giá (lệch ≥ 30% / về 0 = chú ý), giá ĐL (mất = chú ý), tên, bớt ảnh (về 0 = chú ý), ngừng bán, mô tả, xoá mã.
 `sp_nhat_ky_xem(ngày)` (chỉ admin) + luật tự phát hiện: 1 tài khoản khách ≥ 4 máy, khách xem ≥ 150 sp / ngày (nghi chép dữ liệu), lỗi trang lặp ≥ 3 lần.
 **Tồn:** mỗi lượt (2 tiếng / lần) quét LẠI TOÀN BỘ productOnHands (78 trang, ~9 giây) — vì bán / trả / chuyển kho KHÔNG đổi modifiedDate trên Kiot.
+**Ngừng KD (11/12, `supabase-schema-sp-ngung.sql`):** `sp_lam_moi_mau()` chỉ gộp mã `dang_ban` → sp_mau KHÔNG có hàng ngừng KD (mọi chế độ, cả quản lý); trang chi tiết
+lọc `dang_ban=is.true`; đã bỏ nút "Gồm ngừng KD". sp_hang vẫn đồng bộ đủ (nhật ký "Ngừng bán", Kiot mở bán lại → lượt sau tự hiện, dòng sp_tuy_chinh cũ giữ nên
+không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừng KD" đếm mã trong sp_hang (không lên catalog).
 
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
 cây nhóm bên trái (điện thoại: ngăn kéo), lọc Còn hàng / Gồm ngừng KD / lọc quản lý, sắp xếp, cuộn tải thêm 48 / lần.
@@ -173,6 +177,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   khung ngang, thoáng, không trùng lặp, bỏ chú thích dài.
 
 - 11/12/2026: ảnh / video Drive hiện thẳng trong catalog bằng cách TRỎ LINK (như Kiot), KHÔNG chép file sang kho khác ("không muốn chép sang").
+
+- 11/12/2026: hàng NGỪNG KINH DOANH trên Kiot KHÔNG đưa sang catalog nữa (kể cả nhân viên / quản lý; bỏ nút "Gồm ngừng KD").
   Anh mở quyền xem bằng link; link Drive trong mô tả ẩn đi trên catalog.
 
 ## 6. NHẬT KÝ
@@ -239,3 +245,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   (b) gộp trùng tên làm mất 4 video (IMG_3356.mp4 trùng IMG_3356.heic) → chỉ gộp cùng loại; (c) dọn dữ liệu thử xoá sp_luot "10 phút gần nhất" — v9
   đang chạy thật nên CÓ THỂ đã xoá cả lượt thật 16:00–16:10 (còn lại 2 lượt quản lý 15:55); lần sau chỉ xoá theo mã máy thử.
   CHƯA kiểm: điện thoại thật (trình phát Drive trên iPhone), giới hạn lượt xem của Google khi đông khách.
+- 11/12/2026 ~16:40 (phiên Catalog, Monsieur Claude): anh chốt bỏ hàng ngừng KD khỏi catalog. `supabase-schema-sp-ngung.sql` (đã chạy): sp_mau dựng chỉ từ mã đang KD
+  → 2.809 sp (trước 3.811 = 2.809 + 1.002 ngừng hẳn); 180 sp có lẫn mẫu ngừng KD giờ chỉ gộp mẫu đang KD (giá, tồn, số mẫu). index.html v11: bỏ nút "Gồm ngừng KD",
+  chi tiết lọc dang_ban, ô "Mã ngừng KD" (1.864 mã). Kiểm qua REST bằng mã vào nhân viên: sp_mau_v 2.809, ngừng KD 0; khách 1.024 (sau ẩn nhóm / ẩn sp). Cú pháp JS OK.
+  Sai / sửa trong phiên: đóng dấu APP_VERSION lần đầu ra 09:36 (Git Bash không hiểu TZ=Asia/Ho_Chi_Minh → giờ UTC) — đã sửa 16:36; lần sau dùng `date` trơn (máy đã giờ VN).
+  CHƯA kiểm: chạy giao diện trong trình duyệt (chỉ thử câu truy vấn).

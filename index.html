@@ -452,7 +452,6 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
       <div class="nhom-con" id="nhomCon"></div>
       <div class="thanh">
         <button class="chip" id="c-con" title="Chỉ hiện sản phẩm còn hàng có thể bán">Chỉ hàng còn</button>
-        <button class="chip" id="c-ngung">Gồm ngừng KD</button>
         <select class="chon" id="o-kho" title="Xem tồn theo kho"></select>
         <select class="chon" id="o-ql" hidden title="Lọc quản lý">
           <option value="">Đang hiện</option><option value="tat_ca">Tất cả (gồm hàng ẩn)</option><option value="an">Đang ẩn</option><option value="noi_bat">Nổi bật</option>
@@ -478,7 +477,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 10, APP_VERSION = '11/12 16:10';
+const APP_BAN = 11, APP_VERSION = '11/12 16:36';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -598,7 +597,7 @@ $('nutThoat').onclick = () => {
 
 // ── DỮ LIỆU NỀN ──
 let NHOM = {}, CN = [], DEM = {}, KHO = localStorage.getItem('spKho') || '';
-const S = { q: '', nhom: null, con: false, ngung: false, ql: '', ncc: '', sx: 'moi', trang: 0, het: false, dangTai: false, tong: null, ds: [], luot: 0, chonNhieu: false, daChon: new Set() };
+const S = { q: '', nhom: null, con: false, ql: '', ncc: '', sx: 'moi', trang: 0, het: false, dangTai: false, tong: null, ds: [], luot: 0, chonNhieu: false, daChon: new Set() };
 const MAU = {};   // mau_id -> dòng sp_mau_v đã tải (dùng lại khi mở chi tiết)
 
 async function taiNen() {
@@ -624,7 +623,7 @@ async function taiNcc() {   // chị số 9: lọc theo NCC — NCC suy ra từ 
 }
 async function taiDem() {
   const d = laKhach() ? await api('/rest/v1/rpc/sp_kh_dem', { method: 'POST', body: {} })
-    : await api('/rest/v1/rpc/sp_dem_nhom', { method: 'POST', body: { p_ca_ngung: S.ngung } });
+    : await api('/rest/v1/rpc/sp_dem_nhom', { method: 'POST', body: { p_ca_ngung: false } });
   DEM = {}; (d || []).forEach((x) => { const n = NHOM[x.nhom_id]; (n ? n.duong : [x.nhom_id]).forEach((id) => { DEM[id] = (DEM[id] || 0) + x.so; }); });
   veNhom();
 }
@@ -681,7 +680,6 @@ function locQuery() {
     p.push('order=' + ({ moi: 'noi_bat.desc,con_hang.desc,sua_kiot.desc.nullslast', ten: 'ten.asc', gia_tang: 'gia_min.asc.nullslast', gia_giam: 'gia_max.desc.nullslast' }[S.sx] || 'noi_bat.desc') + ',mau_id.asc');
     return p.join('&');
   }
-  if (!S.ngung) p.push('dang_ban=is.true');
   // quản lý mặc định chỉ thấy hàng ĐANG HIỆN (chị số 1: ẩn xong biến mất khỏi màn); xem hàng ẩn chọn "Đang ẩn" / "Tất cả"
   if (!laQuanLy() || S.ql === '') p.push('an=is.false', 'nhom_an=is.false');
   else if (S.ql === 'cho_duyet') p.push('cho_duyet=is.true');
@@ -802,7 +800,6 @@ $('o-sx').onchange = (e) => { S.sx = e.target.value; taiLai(); };
 $('o-ql').onchange = (e) => { S.ql = e.target.value; taiLai(); };
 $('o-ncc').onchange = (e) => { S.ncc = e.target.value; taiLai(); };
 $('c-con').onclick = () => { S.con = !S.con; $('c-con').classList.toggle('bat', S.con); $('c-con').textContent = S.con ? '✓ Chỉ hàng còn' : 'Chỉ hàng còn'; taiLai(); };
-$('c-ngung').onclick = () => { S.ngung = !S.ngung; $('c-ngung').classList.toggle('bat', S.ngung); taiDem(); taiLai(); };
 $('nutNhom').onclick = () => { $('ben').classList.add('mo'); $('manBen').hidden = false; };
 $('manBen').onclick = dongBen;
 function dongBen() { $('ben').classList.remove('mo'); $('manBen').hidden = true; }
@@ -860,7 +857,7 @@ async function moChiTiet(id, khongDayLichSu) {
       Promise.resolve(null),
       MAU[id] ? Promise.resolve([MAU[id]]) : api(`/rest/v1/sp_kh_mau?mau_id=eq.${id}`)])
     : await Promise.all([
-      api(`/rest/v1/sp_hang?mau_id=eq.${id}&da_xoa=is.false&or=(loai.is.null,loai.neq.3)&select=id,ma,ten,ten_day,thuoc_tinh,anh,gia,gia_dl,ton,ton_tong,dat_tong,dang_ban,don_vi,mo_ta,cap_nhat&order=id`),
+      api(`/rest/v1/sp_hang?mau_id=eq.${id}&da_xoa=is.false&dang_ban=is.true&or=(loai.is.null,loai.neq.3)&select=id,ma,ten,ten_day,thuoc_tinh,anh,gia,gia_dl,ton,ton_tong,dat_tong,dang_ban,don_vi,mo_ta,cap_nhat&order=id`),
       api(`/rest/v1/sp_tuy_chinh?mau_id=eq.${id}`),
       MAU[id] ? Promise.resolve([MAU[id]]) : api(`/rest/v1/sp_mau_v?mau_id=eq.${id}`)]);
     if (!bt || !bt.length) { $('hopCt').querySelector('.trong').textContent = kh ? 'Sản phẩm này hiện không còn trong catalog' : 'Không tìm thấy sản phẩm (có thể đã xoá trên Kiot)'; return; }
@@ -1198,8 +1195,9 @@ async function veQl() {
 async function veDongBoQl() {
   const [log, tk, cd] = await Promise.all([
     api('/rest/v1/sp_dong_bo?select=*&order=id.desc&limit=30'),
-    Promise.all(['dang_ban=is.true', 'dang_ban=is.true&anh=not.is.null', 'dang_ban=is.true&co_the_ban=gt.0', 'an=is.true', 'dang_ban=is.false'].map((f) =>
-      api(`/rest/v1/sp_mau_v?select=mau_id&${f}&limit=1`, { headers: { Prefer: 'count=exact' }, dem: true }).then((x) => x.tong))),
+    Promise.all(['dang_ban=is.true', 'dang_ban=is.true&anh=not.is.null', 'dang_ban=is.true&co_the_ban=gt.0', 'an=is.true'].map((f) =>
+      api(`/rest/v1/sp_mau_v?select=mau_id&${f}&limit=1`, { headers: { Prefer: 'count=exact' }, dem: true }).then((x) => x.tong))
+      .concat(api('/rest/v1/sp_hang?select=id&dang_ban=is.false&da_xoa=is.false&or=(loai.is.null,loai.neq.3)&limit=1', { headers: { Prefer: 'count=exact' }, dem: true }).then((x) => x.tong))),
     api('/rest/v1/rpc/sp_cai_dat', { method: 'POST', body: {} })]);
   const ketQua = (l) => l.trang_thai === 'loi' ? `<span class="badge do">Lỗi</span> <span class="chu-loi">${esc((l.loi || '').slice(0, 120))}</span>`
     : l.trang_thai === 'dang_chay' ? `<span class="badge cam">Đang chạy</span> <span class="chu-phu">${esc(l.loi || '')}</span>`
@@ -1210,7 +1208,7 @@ async function veDongBoQl() {
       <div class="o"><div class="k">Có ảnh</div><div class="v">${so(tk[1])}</div></div>
       <div class="o"><div class="k">Còn hàng</div><div class="v">${so(tk[2])}</div></div>
       <div class="o"><div class="k">Đang ẩn</div><div class="v">${so(tk[3])}</div></div>
-      <div class="o"><div class="k">Ngừng KD</div><div class="v">${so(tk[4])}</div></div></div>
+      <div class="o"><div class="k" title="Mã hàng ngừng kinh doanh trên Kiot — không lên catalog">Mã ngừng KD</div><div class="v">${so(tk[4])}</div></div></div>
     <div class="ql-luoi hai">
       ${khung('Đồng bộ', `<div class="ql-dong"><span>Tự động</span><b>2 tiếng / lần · toàn bộ lúc 2h10</b></div>
         <div class="hang-nut"><button class="nut chinh" id="qlMoi">Đồng bộ ngay</button>${laQuanTri() ? '<button class="nut" id="qlFull">Quét lại toàn bộ</button>' : ''}</div>`)}
@@ -1457,7 +1455,7 @@ async function batDau() {
   $('nutDn').hidden = !!tk || !!ktk; $('nutDn').textContent = 'Đăng nhập';
   $('nutThoat').hidden = kh && !ktk; $('nutThoat').textContent = tk || ktk ? 'Đăng xuất' : 'Thoát';
   $('nutQl').hidden = !laQuanLy(); $('o-ql').hidden = !laQuanLy(); $('o-ncc').hidden = !laQuanLy(); $('nutChon').hidden = !laQuanLy();
-  $('o-kho').hidden = kh; $('c-ngung').hidden = kh; $('sxTon').hidden = kh; if (kh && S.sx === 'ton') { S.sx = 'moi'; $('o-sx').value = 'moi'; }
+  $('o-kho').hidden = kh; $('sxTon').hidden = kh; if (kh && S.sx === 'ton') { S.sx = 'moi'; $('o-sx').value = 'moi'; }
   const coGia = !kh || !!ktk;   // khách chưa đăng nhập không có giá -> bỏ sắp xếp theo giá
   [...$('o-sx').options].forEach((o) => { if (/^gia/.test(o.value)) o.hidden = !coGia; });
   if (!coGia && /^gia/.test(S.sx)) { S.sx = 'moi'; $('o-sx').value = 'moi'; }

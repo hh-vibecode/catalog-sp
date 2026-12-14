@@ -1,7 +1,8 @@
 -- Catalog sản phẩm — TỒN HÀNG COMBO TÍNH THEO MÃ LẺ (anh Hải 14/12/2026: 3 nhóm tượng Tây Phương / Hoa Nghiêm / Ta Bà là hàng thành phần)
 -- Monsieur Claude. Chạy: scripts/sql.js supabase-schema-sp-combo.sql  (bản MỚI NHẤT của sp_lam_moi_mau + sp_cap_nhat_ton — chạy lại file cũ thì chạy lại file này sau cùng)
 -- Kiot trả onHand = 0 cho combo (loai 1). Thành phần: products?productType=1&includeMaterial=true -> productFormulas (Edge dongBoCombo ghi vào sp_combo).
--- Tồn combo từng kho = số bộ ghép được từ mã lẻ TRONG KHO ĐÓ = min(tồn mã lẻ / số lượng cần), làm tròn xuống; tổng = cộng các kho (không ghép chéo kho).
+-- Tồn combo TỔNG = GỘP CẢ 3 KHO (anh Hải chốt 14/12): min(tồn tổng mã lẻ / số lượng cần), làm tròn xuống — tượng nằm ở kho khác nhau vẫn tính đủ bộ.
+-- Từng kho (ton -> t, dùng khi lọc theo 1 kho) = số bộ ghép được trong RIÊNG kho đó, nên cộng các kho có thể < tổng.
 
 create table if not exists public.sp_combo (
   hang_id bigint not null, tp_id bigint not null, sl numeric not null, primary key (hang_id, tp_id));
@@ -35,10 +36,14 @@ begin
     from public.sp_combo c cross join public.sp_chi_nhanh b
     left join public.sp_hang x on x.id = c.tp_id and not x.da_xoa
     where x.loai is distinct from 3 group by 1, 2),
+  tg as (   -- gộp 3 kho
+    select c.hang_id, min(greatest(floor(coalesce(x.ton_tong, 0) / c.sl), 0)) as tong
+    from public.sp_combo c left join public.sp_hang x on x.id = c.tp_id and not x.da_xoa
+    where x.loai is distinct from 3 group by 1),
   g as (
-    select k.hang_id, sum(k.t) as tong,
+    select k.hang_id, max(tg.tong) as tong,
            jsonb_object_agg(k.cn::text, jsonb_build_object('t', k.t, 'd', coalesce((h.ton -> k.cn::text ->> 'd')::numeric, 0))) as ton
-    from k join public.sp_hang h on h.id = k.hang_id group by 1)
+    from k join tg using (hang_id) join public.sp_hang h on h.id = k.hang_id group by 1)
   update public.sp_hang h set ton = g.ton, ton_tong = g.tong, cap_nhat = now()
   from g where h.id = g.hang_id and h.loai = 1 and (h.ton is distinct from g.ton or h.ton_tong is distinct from g.tong);
   get diagnostics n = row_count;

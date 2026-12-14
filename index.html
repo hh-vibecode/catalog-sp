@@ -490,7 +490,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 16, APP_VERSION = '14/12 13:01';
+const APP_BAN = 17, APP_VERSION = '14/12 14:15';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -905,7 +905,7 @@ async function moChiTiet(id, khongDayLichSu) {
       Promise.resolve(null),
       MAU[id] ? Promise.resolve([MAU[id]]) : api(`/rest/v1/sp_kh_mau?mau_id=eq.${id}`)])
     : await Promise.all([
-      api(`/rest/v1/sp_hang?mau_id=eq.${id}&da_xoa=is.false&dang_ban=is.true&or=(loai.is.null,loai.neq.3)&select=id,ma,ten,ten_day,thuoc_tinh,anh,gia,gia_dl,ton,ton_tong,dang_ban,don_vi,mo_ta,cap_nhat&order=id`),
+      api(`/rest/v1/sp_hang?mau_id=eq.${id}&da_xoa=is.false&dang_ban=is.true&or=(loai.is.null,loai.neq.3)&select=id,ma,ten,ten_day,thuoc_tinh,anh,gia,gia_dl,ton,ton_tong,loai,dang_ban,don_vi,mo_ta,cap_nhat&order=id`),
       api(`/rest/v1/sp_tuy_chinh?mau_id=eq.${id}`),
       MAU[id] ? Promise.resolve([MAU[id]]) : api(`/rest/v1/sp_mau_v?mau_id=eq.${id}`)]);
     if (!bt || !bt.length) { $('hopCt').querySelector('.trong').textContent = kh ? 'Sản phẩm này hiện không còn trong catalog' : 'Không tìm thấy sản phẩm (có thể đã xoá trên Kiot)'; return; }
@@ -1046,6 +1046,7 @@ function veCt() {
           ${CT.kh ? `<div style="margin-top:10px"><span class="badge ${vt.con_hang ? 'xanh' : 'het'}" style="height:28px;font-size:13px;padding:0 12px">${vt.con_hang ? (vt.ton_kb != null ? `Còn ${so(vt.ton_kb)} ${esc(vt.don_vi || '')} (tổng các kho)` : 'Còn hàng') : 'Hết hàng — liên hệ để đặt'}</span></div>`
           : `<table class="bang" style="margin-top:10px"><thead><tr><th>Kho</th><th class="so">Tồn</th></tr></thead><tbody>
             ${tonVt(vt).map((x) => `<tr><td>${esc(x.c.ten)}</td><td class="so">${x.t > 0 ? `<span class="chu-con">${so(x.t)}</span>` : '<span class="chu-het">Hết</span>'}</td></tr>`).join('')}
+            ${vt.loai === 1 ? `<tr><td><b>Gộp 3 kho</b> <span class="badge">combo</span></td><td class="so">${Number(vt.ton_tong) > 0 ? `<span class="chu-con">${so(vt.ton_tong)}</span>` : '<span class="chu-het">Hết</span>'}</td></tr>` : ''}
           </tbody></table>`}`
         : `<div class="khoi-tieu">Giá & tồn kho<span class="gian"></span><span class="badge cam">Chọn ${esc(ks.filter((k) => !CT.chon[k] && vs[k].length > 1).join(', ').toLowerCase() || 'mẫu')} để xem</span></div>
           ${CT.kh ? giaKhHtml(hop) : `<div class="gia-to">${hop.some((b) => b.gia > 0) ? (giaMin === giaMax ? tien(giaMin) : tien(giaMin) + ' – ' + tien(giaMax)) : '<span class="chua">Chưa có giá</span>'}</div>`}`}

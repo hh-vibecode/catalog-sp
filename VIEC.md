@@ -112,7 +112,8 @@ Trigger `sp_hang_theo_doi` trên sp_hang ghi thay đổi từ Kiot: giá (lệch
 `sp_nhat_ky_xem(ngày)` (chỉ admin) + luật tự phát hiện: 1 tài khoản khách ≥ 4 máy, khách xem ≥ 150 sp / ngày (nghi chép dữ liệu), lỗi trang lặp ≥ 3 lần.
 **Tồn:** mỗi lượt (2 tiếng / lần) quét LẠI TOÀN BỘ productOnHands (78 trang, ~9 giây) — vì bán / trả / chuyển kho KHÔNG đổi modifiedDate trên Kiot.
 **Combo (14/12, `supabase-schema-sp-combo.sql`):** Kiot trả onHand = 0 cho combo (loai 1, ~272 mã). Mỗi lượt 'moi' / 'full' lấy công thức (`products?productType=1&includeMaterial=true`
-→ `productFormulas`) vào `sp_combo`; `sp_lam_moi_mau()` gọi `sp_tinh_combo()`: tồn từng kho = min(tồn mã lẻ / số lượng) làm tròn xuống, tổng = cộng các kho. Áp dụng MỌI combo, không chỉ 3 nhóm tượng.
+→ `productFormulas`) vào `sp_combo`; `sp_lam_moi_mau()` gọi `sp_tinh_combo()`: tồn TỔNG = min(tồn tổng 3 kho của mã lẻ / số lượng) làm tròn xuống (gộp kho, anh chốt 14/12);
+tồn từng kho = số bộ ghép được trong riêng kho đó (lọc theo 1 kho dùng số này) → cộng các kho có thể < tổng; chi tiết combo có dòng "Gộp 3 kho". Áp dụng MỌI combo, không chỉ 3 nhóm tượng.
 "Kiểm tồn ngay" của combo hỏi Kiot cả các mã lẻ. Mã xoá trên Kiot: trường `removedIds`.
 **Ngừng KD (11/12, `supabase-schema-sp-ngung.sql`):** `sp_lam_moi_mau()` chỉ gộp mã `dang_ban` → sp_mau KHÔNG có hàng ngừng KD (mọi chế độ, cả quản lý); trang chi tiết
 lọc `dang_ban=is.true`; đã bỏ nút "Gồm ngừng KD". sp_hang vẫn đồng bộ đủ (nhật ký "Ngừng bán", Kiot mở bán lại → lượt sau tự hiện, dòng sp_tuy_chinh cũ giữ nên
@@ -150,7 +151,6 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   thư mục cha), job đêm chỉ lưu danh sách file (id, tên, loại; chỉ lấy ảnh + video), trang hiện ảnh bằng bản thu nhỏ Google (lh3, không lưu file), video bấm mới
   tải trình phát Drive; (2) giữ riêng tư, chép ảnh nhỏ webp về kho riêng (Supabase Storage dùng chung tốn dung lượng + băng thông → R2 hợp hơn), video vẫn phải
   để ngoài; (3) proxy qua Edge — loại (chậm, ăn hạn mức). Chưa thử được bản thu nhỏ trên ảnh thật vì chưa có thư mục shop nào công khai.
-- **Combo ghép chéo kho**: tồn combo tính trong TỪNG kho (không ghép tượng ở kho này với kho kia). 14/12 có 11 combo báo hết nhưng gộp 3 kho thì đủ bộ. Có tính gộp không?
 - **Giữ dữ liệu**: Claude tự đặt lượt xem giữ 365 ngày, nhật ký giữ 730 ngày.
 - **Tạm khoá theo TÊN đăng nhập**: ai biết tên `hoanghai` gõ sai 5 lần là khoá admin 15 phút (chống dò mật khẩu nhưng có thể bị phá). Giữ hay đổi sang khoá theo máy?
 - **Phương án bậc 1** (trang phương án): làm trước khi gửi link rộng cho khách / đại lý?
@@ -197,7 +197,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   Anh mở quyền xem bằng link; link Drive trong mô tả ẩn đi trên catalog.
 - 14/12/2026: CHỈ LẤY SỐ TỒN KIOT, KHÔNG để ý / không trừ khách đặt ở bất cứ đâu, kể cả trang khách ("lấy theo Kiot thôi, Kiot nó tự trừ tồn rồi"). Thay luật 10/12 + 11/12
   "có thể bán = tồn − khách đặt". Bỏ cột "Có thể bán".
-- 14/12/2026: hàng COMBO (nhóm tượng Tây Phương / Hoa Nghiêm / Ta Bà Tam Thánh… cấu tạo từ các mã lẻ) → tồn lấy theo MÃ LẺ.
+- 14/12/2026: hàng COMBO (nhóm tượng Tây Phương / Hoa Nghiêm / Ta Bà Tam Thánh… cấu tạo từ các mã lẻ) → tồn lấy theo MÃ LẺ, GỘP CẢ 3 KHO (tượng ở kho khác nhau vẫn tính đủ bộ).
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -291,3 +291,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   → mã xoá ban ngày không gỡ tới đêm; hôm nay 12 mã tượng Tây Phương shop xoá rồi tạo lại bị 2 bản → sửa, chạy lại từ 0h: gỡ 14 mã, hết trùng.
   Tổng: 955 sp đang hiện, 614 còn hàng (nhân viên = khách). Kiểm Chrome không giao diện: nhân viên nhóm Thần Tài + Còn hàng = 46 ô (16 Song Long Tụ Phúc), khách nhóm Ta Bà + Còn hàng = 34 ô, không lỗi JS.
   Hồ sơ trình duyệt + ảnh thử đã xoá. CHƯA kiểm: điện thoại thật, lượt 'full' đêm có combo (lần đầu 2h10 ngày 15/12).
+- 14/12/2026 ~14:20 (phiên Catalog, Monsieur Claude): v17 — anh chốt tồn combo GỘP 3 KHO. sp_tinh_combo đổi tổng = min(tồn tổng mã lẻ / số lượng); 28 combo tăng tồn so với tính từng kho.
+  Chi tiết combo thêm dòng "Gộp 3 kho" dưới bảng kho. Đối chiếu Kiot trực tiếp 20 / 20 khớp (10 combo ghép chéo kho + 10 ngẫu nhiên 3 nhóm tượng). Ta Bà 40 / 90 còn, Tây Phương 38 / 60, Hoa Nghiêm 5 / 9.
+  Ghi nhận: tổng đang hiện 955 → 814 từ 13h do tài khoản hoanghai ẩn 84 sp + 3 nhóm (13:04–13:47) và Kiot xoá 25 mã — không phải lỗi. Sai trong phiên: lỡ gọi Edge 'ids' với mã 1 (không tồn tại, không ghi gì).
+  CHƯA kiểm: giao diện dòng "Gộp 3 kho" trong trình duyệt (chỉ kiểm cú pháp JS).

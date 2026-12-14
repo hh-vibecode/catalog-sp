@@ -39,7 +39,8 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | NCC chỉ admin `supabase-schema-sp-ncc-admin.sql` + index.html v12 (bỏ "Khách đặt") | **ĐÃ CHẠY / LÊN WEB** 11/12 ~17:15 | |
 | index.html v13: trang chi tiết 1 kiểu cho mọi sản phẩm | **ĐÃ LÊN WEB** 11/12 ~17:20 | |
 | index.html v14: lọc Tình trạng (dropdown) + ô NCC gõ để tìm | **ĐÃ LÊN WEB** 11/12 ~17:45 | |
-| Sửa lọc Còn hàng sót hàng `supabase-schema-sp-con-hang.sql` + index.html v15 | **ĐÃ CHẠY / LÊN WEB** 14/12 ~13:00 | file này là bản MỚI NHẤT của `sp_lam_moi_mau` + `sp_kh_mau` |
+| Còn hàng = tồn > 0 mọi chế độ `supabase-schema-sp-con-hang.sql` + index.html v16 | **ĐÃ CHẠY / LÊN WEB** 14/12 ~13:10 | bản mới nhất của view `sp_kh_mau`, `sp_kh_hang` |
+| Tồn combo theo mã lẻ `supabase-schema-sp-combo.sql` + Edge `dongBoCombo` | **ĐÃ CHẠY / DEPLOY** 14/12 ~13:05 | bản mới nhất của `sp_lam_moi_mau`, `sp_cap_nhat_ton` |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -86,7 +87,7 @@ mỗi lần dựng sp_mau; cột `sp_tuy_chinh.cho_duyet`).
 **Khách có tài khoản (11/12, `supabase-schema-sp-khach-tk.sql`):** bảng `sp_kh_loai` (nhóm: dai_ly / dai_ly_cl / ctv → `bang_gia` = tên bảng giá Kiot,
 `le_duoi` / `le_tren` % khoảng giá lẻ khuyến nghị), `sp_kh_tk` (bcrypt), `sp_kh_phien` (băm thẻ, 90 ngày), header **`x-sp-kh`**. View sp_kh_mau / sp_kh_hang
 tự che cột theo thẻ (`sp_kh_ctx()`): chưa đăng nhập → gia_min / gia_max / gia / le_* / ton_kb = null; có tài khoản → giá nhóm mình (sp_mau.gia_bang
-{bảng giá: [min,max]}), khoảng giá lẻ (`sp_tron`: < 20.000đ tròn trăm, còn lại tròn nghìn), tồn tổng có thể bán. Thẻ khách KHÔNG đọc được bảng gốc
+{bảng giá: [min,max]}), khoảng giá lẻ (`sp_tron`: < 20.000đ tròn trăm, còn lại tròn nghìn), tồn tổng (không trừ khách đặt, 14/12). Thẻ khách KHÔNG đọc được bảng gốc
 (đã thử). Quản lý (admin / sua) cấp / khoá / đặt lại mật khẩu (`sp_kh_tk_luu`, `sp_kh_tk_dat_mk`, mật khẩu ngẫu nhiên 8 ký tự hiện 1 lần);
 nhóm (bảng giá, %) chỉ admin (`sp_kh_loai_luu`). Khách tự đổi mật khẩu: bấm tên mình ở thanh trên.
 **NCC (11/12, `supabase-schema-sp-ncc.sql`):** hàng hoá Kiot KHÔNG có trường NCC → lấy từ phiếu nhập (`purchaseorders`, trạng thái 3 đã nhập,
@@ -110,14 +111,17 @@ tài khoản khách, mật khẩu, đăng nhập quản lý). Đăng nhập sai 
 Trigger `sp_hang_theo_doi` trên sp_hang ghi thay đổi từ Kiot: giá (lệch ≥ 30% / về 0 = chú ý), giá ĐL (mất = chú ý), tên, bớt ảnh (về 0 = chú ý), ngừng bán, mô tả, xoá mã.
 `sp_nhat_ky_xem(ngày)` (chỉ admin) + luật tự phát hiện: 1 tài khoản khách ≥ 4 máy, khách xem ≥ 150 sp / ngày (nghi chép dữ liệu), lỗi trang lặp ≥ 3 lần.
 **Tồn:** mỗi lượt (2 tiếng / lần) quét LẠI TOÀN BỘ productOnHands (78 trang, ~9 giây) — vì bán / trả / chuyển kho KHÔNG đổi modifiedDate trên Kiot.
+**Combo (14/12, `supabase-schema-sp-combo.sql`):** Kiot trả onHand = 0 cho combo (loai 1, ~272 mã). Mỗi lượt 'moi' / 'full' lấy công thức (`products?productType=1&includeMaterial=true`
+→ `productFormulas`) vào `sp_combo`; `sp_lam_moi_mau()` gọi `sp_tinh_combo()`: tồn từng kho = min(tồn mã lẻ / số lượng) làm tròn xuống, tổng = cộng các kho. Áp dụng MỌI combo, không chỉ 3 nhóm tượng.
+"Kiểm tồn ngay" của combo hỏi Kiot cả các mã lẻ. Mã xoá trên Kiot: trường `removedIds`.
 **Ngừng KD (11/12, `supabase-schema-sp-ngung.sql`):** `sp_lam_moi_mau()` chỉ gộp mã `dang_ban` → sp_mau KHÔNG có hàng ngừng KD (mọi chế độ, cả quản lý); trang chi tiết
 lọc `dang_ban=is.true`; đã bỏ nút "Gồm ngừng KD". sp_hang vẫn đồng bộ đủ (nhật ký "Ngừng bán", Kiot mở bán lại → lượt sau tự hiện, dòng sp_tuy_chinh cũ giữ nên
 không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừng KD" đếm mã trong sp_hang (không lên catalog).
 
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
-cây nhóm bên trái (điện thoại: ngăn kéo), lọc Tình trạng (dropdown tất cả / còn / hết — nhân viên / quản lý theo TỒN > 0 đúng số "Tồn N" trên ô, chọn 1 kho thì theo tồn kho đó; khách theo có thể bán từng mẫu `sp_mau.ban_duoc` > 0) / lọc quản lý / ô NCC gõ để tìm (admin), sắp xếp, cuộn tải thêm 48 / lần.
+cây nhóm bên trái (điện thoại: ngăn kéo), lọc Tình trạng (dropdown tất cả / còn / hết — mọi chế độ theo TỒN > 0, không trừ khách đặt; chọn 1 kho thì theo tồn kho đó) / lọc quản lý / ô NCC gõ để tìm (admin), sắp xếp, cuộn tải thêm 48 / lần.
 Chi tiết: ảnh lớn + vuốt + dải ảnh nhỏ, Sao chép ảnh (clipboard PNG) / Tải về / Chia sẻ (Web Share, gửi Zalo trên điện thoại) / chọn nhiều ảnh;
-chọn mẫu theo từng thuộc tính (sản phẩm có nhiều đơn vị tính thì thêm thuộc tính "ĐƠN VỊ"; giá trị trùng hoa/thường gộp lại); giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (tồn / có thể bán — bỏ cột khách đặt 11/12), bảng tất cả mẫu;
+chọn mẫu theo từng thuộc tính (sản phẩm có nhiều đơn vị tính thì thêm thuộc tính "ĐƠN VỊ"; giá trị trùng hoa/thường gộp lại); giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (chỉ cột Tồn — bỏ khách đặt 11/12, bỏ "Có thể bán" 14/12), bảng tất cả mẫu;
 "Kiểm tồn ngay trên Kiot"; "Chép thông tin gửi khách" (không kèm tồn / giá ĐL); mô tả (HTML Kiot đã lọc thẻ, link bấm được).
 Quản lý (CHỈ HIỂN THỊ): nút Nổi bật / Ẩn khỏi catalog ở chi tiết, Chọn nhiều ẩn / hiện / nổi bật. Trang Quản lý (v9) = trang riêng toàn màn, tab ngang,
 mỗi phần 1 khung trắng, mỗi thông tin chỉ ở 1 tab: Đồng bộ Kiot · Nhóm hàng · Khách hàng · Lưu lượng (admin) · Nhật ký & cảnh báo (admin) · Tài khoản.
@@ -146,8 +150,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   thư mục cha), job đêm chỉ lưu danh sách file (id, tên, loại; chỉ lấy ảnh + video), trang hiện ảnh bằng bản thu nhỏ Google (lh3, không lưu file), video bấm mới
   tải trình phát Drive; (2) giữ riêng tư, chép ảnh nhỏ webp về kho riêng (Supabase Storage dùng chung tốn dung lượng + băng thông → R2 hợp hơn), video vẫn phải
   để ngoài; (3) proxy qua Edge — loại (chậm, ăn hạn mức). Chưa thử được bản thu nhỏ trên ảnh thật vì chưa có thư mục shop nào công khai.
-- **Trang khách: hàng còn tồn nhưng khách đặt ≥ tồn** (14/12: 246 / 538 sp còn tồn, gồm cả 10 bộ Tài Địa Song Long Tụ Phúc) đang báo "Hết hàng" theo luật chốt 10/12
-  (có thể bán = tồn − khách đặt). Giữ, hay cho khách thấy "Còn hàng" theo tồn? Nên xem lại đơn đặt cũ treo trên Kiot (vd SP006670 tồn 9, đặt 17).
+- **Combo ghép chéo kho**: tồn combo tính trong TỪNG kho (không ghép tượng ở kho này với kho kia). 14/12 có 11 combo báo hết nhưng gộp 3 kho thì đủ bộ. Có tính gộp không?
 - **Giữ dữ liệu**: Claude tự đặt lượt xem giữ 365 ngày, nhật ký giữ 730 ngày.
 - **Tạm khoá theo TÊN đăng nhập**: ai biết tên `hoanghai` gõ sai 5 lần là khoá admin 15 phút (chống dò mật khẩu nhưng có thể bị phá). Giữ hay đổi sang khoá theo máy?
 - **Phương án bậc 1** (trang phương án): làm trước khi gửi link rộng cho khách / đại lý?
@@ -192,7 +195,9 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   thuộc tính 1 giá trị hiện sẵn là ĐÃ CHỌN) → khung "Giá & tồn kho" (chưa chọn đủ thì badge cam "Chọn … để xem").
 - 11/12/2026: lọc tình trạng hàng là DROPDOWN "Tình trạng: tất cả / Còn hàng / Hết hàng" (thay nút "Chỉ hàng còn"; khách cũng có); ô Nhà cung cấp GÕ ĐỂ TÌM.
   Anh mở quyền xem bằng link; link Drive trong mô tả ẩn đi trên catalog.
-- 14/12/2026: lọc "Còn hàng" phải ra mọi hàng CÒN TỒN (tồn 1, 5, 10 đều phải hiện) — nhân viên / quản lý lọc theo tồn, không trừ khách đặt.
+- 14/12/2026: CHỈ LẤY SỐ TỒN KIOT, KHÔNG để ý / không trừ khách đặt ở bất cứ đâu, kể cả trang khách ("lấy theo Kiot thôi, Kiot nó tự trừ tồn rồi"). Thay luật 10/12 + 11/12
+  "có thể bán = tồn − khách đặt". Bỏ cột "Có thể bán".
+- 14/12/2026: hàng COMBO (nhóm tượng Tây Phương / Hoa Nghiêm / Ta Bà Tam Thánh… cấu tạo từ các mã lẻ) → tồn lấy theo MÃ LẺ.
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -280,3 +285,9 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   ton_tong; ô "Còn hàng" tab Đồng bộ cũng theo tồn. Trang khách: mẫu đặt quá số trừ lấn sang mẫu còn bán được → 38 sp báo hết oan; thêm sp_mau.ban_duoc tính từng mẫu.
   Kiểm REST bằng chính hàm locQuery của trang: nhân viên 974 = 538 còn + 436 hết, nhóm Thần Tài 60 = 46 + 14 (trước chỉ 20), từng kho khớp; khách 974 = 292 + 682 (trước 254), khớp từng mẫu.
   Ghi nhận: nhóm Thần Tài - Thổ Địa có 91 / 151 sp bị ẩn tay, 55 sp trong đó còn tồn. CHƯA kiểm: bấm lọc trong trình duyệt / điện thoại thật.
+- 14/12/2026 ~13:10 (phiên Catalog, Monsieur Claude): v16 — (a) anh chốt chỉ lấy tồn Kiot → trang khách + lọc + chi tiết bỏ hẳn trừ khách đặt (cột sp_mau.ban_duoc thêm lúc 13:00 đã bỏ).
+  (b) Tồn combo theo mã lẻ: trước 261 combo đang KD đều tồn 0; nay Ta Bà 34 / 90 sp còn, Tây Phương 39 / 71, Hoa Nghiêm 5 / 9. Đối chiếu Kiot trực tiếp 20 / 20 combo khớp từng kho.
+  (c) Lỗi tìm ra khi thử trình duyệt: đổi nhóm / bộ lọc lúc danh sách đang tải → quay vòng mãi (S.dangTai không nhả) → sửa. (d) Lỗi từ 10/12: Edge đọc nhầm `removeId` (Kiot trả `removedIds`)
+  → mã xoá ban ngày không gỡ tới đêm; hôm nay 12 mã tượng Tây Phương shop xoá rồi tạo lại bị 2 bản → sửa, chạy lại từ 0h: gỡ 14 mã, hết trùng.
+  Tổng: 955 sp đang hiện, 614 còn hàng (nhân viên = khách). Kiểm Chrome không giao diện: nhân viên nhóm Thần Tài + Còn hàng = 46 ô (16 Song Long Tụ Phúc), khách nhóm Ta Bà + Còn hàng = 34 ô, không lỗi JS.
+  Hồ sơ trình duyệt + ảnh thử đã xoá. CHƯA kiểm: điện thoại thật, lượt 'full' đêm có combo (lần đầu 2h10 ngày 15/12).

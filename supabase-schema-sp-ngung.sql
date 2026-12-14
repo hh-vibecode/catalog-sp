@@ -1,5 +1,6 @@
 -- Catalog sản phẩm — HÀNG NGỪNG KINH DOANH TRÊN KIOT KHÔNG LÊN CATALOG (anh Hải chốt 11/12/2026)
 -- Monsieur Claude. Chạy: scripts/sql.js supabase-schema-sp-ngung.sql
+-- (14/12: sp_lam_moi_mau có bản mới hơn ở supabase-schema-sp-combo.sql — chạy lại file này thì chạy lại file đó sau cùng)
 -- sp_hang vẫn đồng bộ đủ (để biết khi Kiot mở bán lại + nhật ký "Ngừng bán"), nhưng sp_mau chỉ dựng từ mã ĐANG KINH DOANH:
 --   * sản phẩm mà mọi mẫu đều ngừng KD → không còn dòng sp_mau → biến mất ở mọi chế độ (khách / nhân viên / quản lý);
 --   * sản phẩm còn vài mẫu đang KD → chỉ gộp các mẫu đang KD (giá, tồn, số mẫu, ảnh bìa); trang chi tiết lọc dang_ban.

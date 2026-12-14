@@ -111,7 +111,19 @@ async function dongBoNhom(luc: string) {
   const cn = await kiot('branches?pageSize=100');
   await ghi('sp_chi_nhanh', (cn.data || []).map((b: any, i: number) => ({ id: b.id, ten: b.branchName, thu_tu: i, cap_nhat: luc })));
 }
-// dựng lại sp_mau (gộp biến thể) rồi tự ẩn hàng mới nếu quản lý bật (supabase-schema-sp-khach.sql)
+// COMBO (type 1): Kiot luôn trả tồn 0 -> lấy công thức mã lẻ (cả danh sách ~272 combo, 3 trang), tồn tính trong CSDL (supabase-schema-sp-combo.sql)
+async function dongBoCombo() {
+  let ds: any[] = [], off = 0, tong = 1;
+  while (off < tong) {
+    const j = await kiot(`products?pageSize=${PAGE}&currentItem=${off}&productType=1&includeMaterial=true&orderBy=id&orderDirection=Asc`);
+    tong = j.total || 0; const d = j.data || []; ds = ds.concat(d); if (!d.length) break; off += PAGE;
+  }
+  if (!ds.length || ds.length < tong) throw new Error(`Combo: Kiot trả thiếu (${ds.length}/${tong})`);   // thiếu -> giữ công thức cũ
+  const p = ds.flatMap((x) => (x.productFormulas || []).map((f: any) => ({ h: x.id, t: f.materialId, s: Number(f.quantity) || 0 })));
+  const { data, error } = await sb.rpc('sp_ghi_combo', { p }); if (error) throw new Error('Ghi combo lỗi: ' + error.message);
+  return Number(data) || 0;
+}
+// dựng lại sp_mau (tính tồn combo + gộp biến thể) rồi tự ẩn hàng mới nếu quản lý bật (supabase-schema-sp-khach.sql)
 async function lamMoiMau() {
   const { error } = await sb.rpc('sp_lam_moi_mau'); if (error) throw new Error('Dựng sp_mau lỗi: ' + error.message);
   const { error: e2 } = await sb.rpc('sp_tu_an_hang_moi'); if (e2) throw new Error('Tự ẩn hàng mới lỗi: ' + e2.message);
@@ -267,7 +279,7 @@ async function chayMoi(ai: string) {
     let ds: any[] = [], xoa: number[] = [], off = 0, tong = 1;
     while (off < tong) {
       const j = await kiot(`products?pageSize=${PAGE}&currentItem=${off}&lastModifiedFrom=${tuLui}&includeInventory=true&includePricebook=true&includeRemoveIds=true&orderBy=modifiedDate&orderDirection=Asc`);
-      tong = j.total || 0; const d = j.data || []; ds = ds.concat(d); xoa = xoa.concat(j.removeId || []);
+      tong = j.total || 0; const d = j.data || []; ds = ds.concat(d); xoa = xoa.concat(j.removedIds || j.removeId || []);   // Kiot trả removedIds (14/12: trước đọc nhầm removeId → sót mã xoá tới đêm)
       if (!d.length) break; off += PAGE;
     }
     // 2) TỒN: quét LẠI TOÀN BỘ productOnHands mỗi lượt. Đo 10/12: bán hàng / trả / chuyển kho KHÔNG đổi modifiedDate của hàng lẫn
@@ -300,9 +312,11 @@ async function chayMoi(ai: string) {
       const { data, error } = await sb.from('sp_hang').update({ da_xoa: true }).in('id', xoa).eq('da_xoa', false).select('id');
       if (error) throw new Error('Đánh dấu xoá lỗi: ' + error.message); soXoa = (data || []).length;
     }
-    if (soSp || soTon || soXoa) await lamMoiMau();
-    // phụ: NCC (phiếu nhập sửa từ mốc) + kiểm thư mục Drive — lỗi phần phụ không làm hỏng lượt đồng bộ hàng
+    // phụ: combo, NCC (phiếu nhập sửa từ mốc), thư mục Drive — lỗi phần phụ không làm hỏng lượt đồng bộ hàng
     const phu: string[] = [];
+    let soCombo = 0;
+    try { soCombo = await dongBoCombo(); } catch (e) { phu.push(String((e as any).message || e).slice(0, 120)); }
+    if (soSp || soTon || soXoa || soCombo) await lamMoiMau();
     try { const soPhieu = await nccMoi(tuLui, luc); if (soPhieu || soSp || soXoa) { const { error } = await sb.rpc('sp_lam_moi_ncc'); if (error) throw error; } }
     catch (e) { phu.push('NCC: ' + String((e as any).message || e).slice(0, 120)); }
     try { await quetDrive(120, 20, 40e3); } catch (e) { phu.push('Drive: ' + String((e as any).message || e).slice(0, 80)); }
@@ -347,9 +361,11 @@ async function chayFull(ai: string, tu: number, phien: string | null, logIdVao: 
     // lượt cuối: đánh dấu mã không còn trên Kiot + dựng lại sp_mau
     const { data: soXoa, error: e1 } = await sb.rpc('sp_danh_dau_xoa', { p_tu: phienLuc });
     if (e1) throw new Error('Đánh dấu xoá lỗi: ' + e1.message);
+    let loiCombo = '';
+    try { await dongBoCombo(); } catch (e) { loiCombo = String((e as any).message || e).slice(0, 120); }
     await lamMoiMau();
     await ghiLog(logId, { ket_thuc: new Date().toISOString(), so_sp: cong, so_xoa: Number(soXoa), trang_thai: Number(soXoa) < 0 ? 'xong_khong_xoa' : 'xong',
-      loi: Number(soXoa) < 0 ? 'Lượt quét chạm < 95% mã, không đánh dấu xoá' : null });
+      loi: [Number(soXoa) < 0 ? 'Lượt quét chạm < 95% mã, không đánh dấu xoá' : '', loiCombo].filter(Boolean).join(' · ') || null });
     // sau hàng hoá: quét lại toàn bộ phiếu nhập / NCC (lượt riêng, tự nối tiếp)
     const ncc = fetch(`${SB_URL}/functions/v1/sp-dong-bo`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-sp-cron': CRON },
       body: JSON.stringify({ kieu: 'ncc', ai }) }).catch(() => null);
@@ -365,14 +381,25 @@ async function chayFull(ai: string, tu: number, phien: string | null, logIdVao: 
 async function chayIds(ids: number[]) {
   const luc = new Date().toISOString();
   ids = [...new Set(ids.map(Number).filter((x) => x > 0))].slice(0, 40);
-  const ds: any[] = [];
-  for (let i = 0; i < ids.length; i += 5) {
-    const kq = await Promise.all(ids.slice(i, i + 5).map((id) => kiot(`products/${id}?includeInventory=true&includePricebook=true`).catch(() => null)));
+  // combo: hỏi Kiot cả các mã lẻ thành phần, tồn combo tính lại từ đó
+  const { data: tp, error: eTp } = await sb.from('sp_combo').select('tp_id').in('hang_id', ids).limit(400);
+  if (eTp) throw new Error('Đọc combo lỗi: ' + eTp.message);
+  const hoi = [...new Set([...ids, ...(tp || []).map((x: any) => Number(x.tp_id))])];
+  const ds: any[] = [], buoc = hoi.length > 40 ? 10 : 5;
+  for (let i = 0; i < hoi.length; i += buoc) {
+    const kq = await Promise.all(hoi.slice(i, i + buoc).map((id) => kiot(`products/${id}?includeInventory=true&includePricebook=true`).catch(() => null)));
     kq.forEach((p) => { if (p && p.id) ds.push(p); });
   }
   if (ds.length) { await ghiHang(ds, luc); await lamMoiMau(); }
+  const tonCombo: Record<string, any> = {};   // combo: trả tồn CSDL vừa tính, không trả số 0 của Kiot
+  const cb = ds.filter((p) => p.type === 1).map((p) => p.id);
+  if (cb.length) {
+    const { data, error } = await sb.from('sp_hang').select('id, ton, ton_tong, dat_tong').in('id', cb);
+    if (error) throw new Error('Đọc tồn combo lỗi: ' + error.message);
+    (data || []).forEach((h: any) => { tonCombo[h.id] = { ton: h.ton, ton_tong: Number(h.ton_tong), dat_tong: Number(h.dat_tong) }; });
+  }
   return { kieu: 'ids', so_sp: ds.length, luc,
-    hang: ds.map((p) => ({ id: p.id, ...tonCua(p), gia: Number(p.basePrice) || 0, dang_ban: p.isActive !== false })) };
+    hang: ds.filter((p) => ids.includes(Number(p.id))).map((p) => ({ id: p.id, ...(tonCombo[p.id] || tonCua(p)), gia: Number(p.basePrice) || 0, dang_ban: p.isActive !== false })) };
 }
 
 Deno.serve(async (req) => {

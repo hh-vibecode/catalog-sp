@@ -464,7 +464,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
       <div class="tieu-muc"><h1 id="tenMuc">Tất cả sản phẩm</h1><span class="dem" id="dem">…</span></div>
       <div class="nhom-con" id="nhomCon"></div>
       <div class="thanh">
-        <select class="chon" id="o-con" title="Lọc theo tình trạng hàng (có thể bán = tồn − khách đặt)"><option value="">Tình trạng: tất cả</option><option value="con">Còn hàng</option><option value="het">Hết hàng</option></select>
+        <select class="chon" id="o-con" title="Lọc theo tình trạng hàng"><option value="">Tình trạng: tất cả</option><option value="con">Còn hàng</option><option value="het">Hết hàng</option></select>
         <select class="chon" id="o-kho" title="Xem tồn theo kho"></select>
         <select class="chon" id="o-ql" hidden title="Lọc quản lý">
           <option value="">Đang hiện</option><option value="tat_ca">Tất cả (gồm hàng ẩn)</option><option value="an">Đang ẩn</option><option value="noi_bat">Nổi bật</option>
@@ -490,7 +490,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 14, APP_VERSION = '11/12 17:39';
+const APP_BAN = 15, APP_VERSION = '14/12 12:55';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -699,9 +699,9 @@ function locQuery() {
   else if (S.ql === 'noi_bat') p.push('noi_bat=is.true');
   else if (S.ql === 'khong_anh') p.push('anh=is.null');
   if (laQuanTri() && S.ncc) p.push(S.ncc === 'khong' ? 'ncc_ids=eq.{}' : `ncc_ids=cs.{${S.ncc}}`);
-  // còn hàng = có thể bán (tồn − khách đặt) > 0; chọn 1 kho thì theo tồn kho đó
-  if (S.con === 'con') p.push(KHO ? `ton_cn->c${KHO}=gt.0` : 'co_the_ban=gt.0');
-  else if (S.con === 'het') p.push(KHO ? `or=(ton_cn->c${KHO}.lte.0,ton_cn->c${KHO}.is.null)` : 'co_the_ban=lte.0');
+  // còn hàng = TỒN > 0, đúng số "Tồn N" trên ô (14/12: lọc theo có thể bán làm sót hàng còn tồn mà khách đặt nhiều); chọn 1 kho thì theo tồn kho đó
+  if (S.con === 'con') p.push(KHO ? `ton_cn->c${KHO}=gt.0` : 'ton_tong=gt.0');
+  else if (S.con === 'het') p.push(KHO ? `or=(ton_cn->c${KHO}.lte.0,ton_cn->c${KHO}.is.null)` : 'ton_tong=lte.0');
   const sx = { moi: 'noi_bat.desc,sua_kiot.desc.nullslast', ten: 'ten.asc', gia_tang: 'gia_min.asc.nullslast', gia_giam: 'gia_max.desc.nullslast', ton: 'ton_tong.desc' }[S.sx];
   p.push('order=' + sx + ',mau_id.asc');
   return p.join('&');
@@ -1242,7 +1242,7 @@ async function veQl() {
 async function veDongBoQl() {
   const [log, tk, cd] = await Promise.all([
     api('/rest/v1/sp_dong_bo?select=*&order=id.desc&limit=30'),
-    Promise.all(['dang_ban=is.true', 'dang_ban=is.true&anh=not.is.null', 'dang_ban=is.true&co_the_ban=gt.0', 'an=is.true'].map((f) =>
+    Promise.all(['dang_ban=is.true', 'dang_ban=is.true&anh=not.is.null', 'dang_ban=is.true&ton_tong=gt.0', 'an=is.true'].map((f) =>
       api(`/rest/v1/sp_mau_v?select=mau_id&${f}&limit=1`, { headers: { Prefer: 'count=exact' }, dem: true }).then((x) => x.tong))
       .concat(api('/rest/v1/sp_hang?select=id&dang_ban=is.false&da_xoa=is.false&or=(loai.is.null,loai.neq.3)&limit=1', { headers: { Prefer: 'count=exact' }, dem: true }).then((x) => x.tong))),
     api('/rest/v1/rpc/sp_cai_dat', { method: 'POST', body: {} })]);

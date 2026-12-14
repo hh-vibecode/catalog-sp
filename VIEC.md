@@ -39,6 +39,7 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | NCC chỉ admin `supabase-schema-sp-ncc-admin.sql` + index.html v12 (bỏ "Khách đặt") | **ĐÃ CHẠY / LÊN WEB** 11/12 ~17:15 | |
 | index.html v13: trang chi tiết 1 kiểu cho mọi sản phẩm | **ĐÃ LÊN WEB** 11/12 ~17:20 | |
 | index.html v14: lọc Tình trạng (dropdown) + ô NCC gõ để tìm | **ĐÃ LÊN WEB** 11/12 ~17:45 | |
+| Sửa lọc Còn hàng sót hàng `supabase-schema-sp-con-hang.sql` + index.html v15 | **ĐÃ CHẠY / LÊN WEB** 14/12 ~13:00 | file này là bản MỚI NHẤT của `sp_lam_moi_mau` + `sp_kh_mau` |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -114,7 +115,7 @@ lọc `dang_ban=is.true`; đã bỏ nút "Gồm ngừng KD". sp_hang vẫn đồ
 không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừng KD" đếm mã trong sp_hang (không lên catalog).
 
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
-cây nhóm bên trái (điện thoại: ngăn kéo), lọc Tình trạng (dropdown tất cả / còn / hết — theo có thể bán, chọn 1 kho thì theo tồn kho đó) / lọc quản lý / ô NCC gõ để tìm (admin), sắp xếp, cuộn tải thêm 48 / lần.
+cây nhóm bên trái (điện thoại: ngăn kéo), lọc Tình trạng (dropdown tất cả / còn / hết — nhân viên / quản lý theo TỒN > 0 đúng số "Tồn N" trên ô, chọn 1 kho thì theo tồn kho đó; khách theo có thể bán từng mẫu `sp_mau.ban_duoc` > 0) / lọc quản lý / ô NCC gõ để tìm (admin), sắp xếp, cuộn tải thêm 48 / lần.
 Chi tiết: ảnh lớn + vuốt + dải ảnh nhỏ, Sao chép ảnh (clipboard PNG) / Tải về / Chia sẻ (Web Share, gửi Zalo trên điện thoại) / chọn nhiều ảnh;
 chọn mẫu theo từng thuộc tính (sản phẩm có nhiều đơn vị tính thì thêm thuộc tính "ĐƠN VỊ"; giá trị trùng hoa/thường gộp lại); giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (tồn / có thể bán — bỏ cột khách đặt 11/12), bảng tất cả mẫu;
 "Kiểm tồn ngay trên Kiot"; "Chép thông tin gửi khách" (không kèm tồn / giá ĐL); mô tả (HTML Kiot đã lọc thẻ, link bấm được).
@@ -145,6 +146,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   thư mục cha), job đêm chỉ lưu danh sách file (id, tên, loại; chỉ lấy ảnh + video), trang hiện ảnh bằng bản thu nhỏ Google (lh3, không lưu file), video bấm mới
   tải trình phát Drive; (2) giữ riêng tư, chép ảnh nhỏ webp về kho riêng (Supabase Storage dùng chung tốn dung lượng + băng thông → R2 hợp hơn), video vẫn phải
   để ngoài; (3) proxy qua Edge — loại (chậm, ăn hạn mức). Chưa thử được bản thu nhỏ trên ảnh thật vì chưa có thư mục shop nào công khai.
+- **Trang khách: hàng còn tồn nhưng khách đặt ≥ tồn** (14/12: 246 / 538 sp còn tồn, gồm cả 10 bộ Tài Địa Song Long Tụ Phúc) đang báo "Hết hàng" theo luật chốt 10/12
+  (có thể bán = tồn − khách đặt). Giữ, hay cho khách thấy "Còn hàng" theo tồn? Nên xem lại đơn đặt cũ treo trên Kiot (vd SP006670 tồn 9, đặt 17).
 - **Giữ dữ liệu**: Claude tự đặt lượt xem giữ 365 ngày, nhật ký giữ 730 ngày.
 - **Tạm khoá theo TÊN đăng nhập**: ai biết tên `hoanghai` gõ sai 5 lần là khoá admin 15 phút (chống dò mật khẩu nhưng có thể bị phá). Giữ hay đổi sang khoá theo máy?
 - **Phương án bậc 1** (trang phương án): làm trước khi gửi link rộng cho khách / đại lý?
@@ -189,6 +192,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   thuộc tính 1 giá trị hiện sẵn là ĐÃ CHỌN) → khung "Giá & tồn kho" (chưa chọn đủ thì badge cam "Chọn … để xem").
 - 11/12/2026: lọc tình trạng hàng là DROPDOWN "Tình trạng: tất cả / Còn hàng / Hết hàng" (thay nút "Chỉ hàng còn"; khách cũng có); ô Nhà cung cấp GÕ ĐỂ TÌM.
   Anh mở quyền xem bằng link; link Drive trong mô tả ẩn đi trên catalog.
+- 14/12/2026: lọc "Còn hàng" phải ra mọi hàng CÒN TỒN (tồn 1, 5, 10 đều phải hiện) — nhân viên / quản lý lọc theo tồn, không trừ khách đặt.
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -271,3 +275,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   Kiểm REST: đang hiện 998 = còn 246 + hết 752; kho Hiền Thủy 310 + 688; khách khớp. Chụp Chrome không giao diện ô NCC với 5 NCC GIẢ (cần admin mới tải NCC thật).
   Sai / sửa trong phiên: dòng gợi ý đặt lớp "dong" trùng lớp nút ‹ quay lại → vỡ giao diện, đổi "muc"; ô gõ chưa cùng kiểu ô chọn → thêm CSS. File thử đã xoá.
   CHƯA kiểm: ô NCC với dữ liệu thật bằng tài khoản admin, bấm chọn 1 NCC → lọc lưới, điện thoại thật (bàn phím bật lên).
+- 14/12/2026 ~13:00 (phiên Catalog, Monsieur Claude): v15 — đội Sale báo "thiếu hàng" (bộ Tài Địa Song Long Tụ Phúc), anh báo lọc không ra hàng còn tồn. Dữ liệu KHÔNG thiếu
+  (đủ 11 sp trên catalog); lỗi ở bộ lọc Claude làm v8 / v14: "Còn hàng" lọc theo tồn − khách đặt trong khi ô ghi "Tồn N" → sót 284 / 538 sp còn tồn. Sửa: nhân viên / quản lý lọc
+  ton_tong; ô "Còn hàng" tab Đồng bộ cũng theo tồn. Trang khách: mẫu đặt quá số trừ lấn sang mẫu còn bán được → 38 sp báo hết oan; thêm sp_mau.ban_duoc tính từng mẫu.
+  Kiểm REST bằng chính hàm locQuery của trang: nhân viên 974 = 538 còn + 436 hết, nhóm Thần Tài 60 = 46 + 14 (trước chỉ 20), từng kho khớp; khách 974 = 292 + 682 (trước 254), khớp từng mẫu.
+  Ghi nhận: nhóm Thần Tài - Thổ Địa có 91 / 151 sp bị ẩn tay, 55 sp trong đó còn tồn. CHƯA kiểm: bấm lọc trong trình duyệt / điện thoại thật.

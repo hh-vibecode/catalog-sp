@@ -128,8 +128,8 @@ không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừn
 
 **Nhóm + sản phẩm TỰ THÊM (15/12, `supabase-schema-sp-rieng.sql`)** = thứ duy nhất nhập dữ liệu tại Catalog, KHÔNG có mã Kiot, không giá (hiện "Giá liên hệ"), không tồn. Hàng Kiot vẫn chỉ sửa trên Kiot.
 `sp_rieng` (id từ 9.000.000.000.001, ten, nhom_id, anh [url], mo_ta chữ thường, khoa uuid chống tạo trùng) → `sp_rieng_vao_mau()` chép vào `sp_mau` (cột `rieng`), gọi cuối `sp_lam_moi_mau()` nên
-đồng bộ Kiot không làm mất. Nhóm tự thêm = `sp_nhom.rieng` (cùng dải id, nằm riêng hoặc trong nhóm Kiot; chỉ xoá được khi trống). Ghi: `sp_rieng_luu / sp_rieng_xoa / sp_nhom_rieng_luu / sp_nhom_rieng_xoa` (admin + sua, có nhật ký).
-Ảnh: trang tự thu về ≤ 1600 px JPEG → bucket công khai `sp-anh` (tải / xoá chỉ khi `sp_sua_duoc()`, qua header x-sp-the). Khách xem qua view `sp_kh_rieng`. Lọc Còn / Hết hàng không gồm hàng tự thêm; không bị "tự ẩn hàng mới".
+đồng bộ Kiot không làm mất. Nhóm tự thêm = `sp_nhom.rieng` (cùng dải id, nằm riêng hoặc trong nhóm Kiot; chỉ xoá được khi trống). Ghi: `sp_rieng_luu / sp_rieng_xoa / sp_nhom_rieng_luu / sp_nhom_rieng_xoa` (CHỈ ADMIN, có nhật ký; nút Ngang / Vuông thì vai trò sua vẫn bấm được).
+Ảnh: trang tự thu về ≤ 1600 px JPEG → bucket công khai `sp-anh` (tải / xoá chỉ khi `sp_quan_tri()`, qua header x-sp-the). Khách xem qua view `sp_kh_rieng`. Lọc Còn / Hết hàng không gồm hàng tự thêm; không bị "tự ẩn hàng mới".
 **Khung ảnh ngang:** `sp_nhom.khung_ngang` (nút Ngang / Vuông ở tab Nhóm hàng) → đang xem đúng nhóm đó thì ô ảnh 4:3 cắt lấp đầy khung; Tất cả / nhóm mẹ giữ ô vuông cho thẳng hàng; trang chi tiết luôn đủ ảnh.
 Đang bật: Tây Phương, Ta Bà, Hoa Nghiêm Tam Thánh (ảnh gốc Kiot là ảnh VUÔNG 600×600; đã xem 108 ảnh cắt 4:3: vài ảnh mất ít hào quang / chân đế).
 
@@ -150,7 +150,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
    Từ đêm 11 → 12/12 lượt 'full' sẽ tự gọi thêm lượt 'ncc' — xem có chạy xong không (dòng kiểu "Phiếu nhập / NCC").
 3. CHƯA thử trên máy thật: đăng nhập khách trên điện thoại, nhúng thư viện Drive với thư mục THẬT của shop (chờ mở quyền).
 4. Phương án bậc 1 (nếu anh / chị đồng ý — xem trang phương án): bản chụp tĩnh JSON cho trang khách + link có mã Sale + đo lượt xem.
-5. **Thử thật v19 bằng tài khoản quản lý** (phiên 15/12 không có mật khẩu, chỉ thử giao diện với máy chủ giả): thêm 1 nhóm + 1 sản phẩm có ảnh, sửa, xoá; xem ảnh có lên không.
+5. **Thử thật v20 bằng tài khoản ADMIN** (phiên 15/12 không có mật khẩu, chỉ thử giao diện với máy chủ giả): thêm 1 nhóm + 1 sản phẩm có ảnh, sửa, xoá; xem ảnh có lên không.
 
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **2 bản thư mục**: `D:\catalog-sp` (anh dặn để ngoài Desktop) và `C:\Users\HP\Desktop\catalog-sp` (giống hệt lúc 14:53; anh đang mở bản này).
@@ -216,6 +216,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 14/12/2026: hàng COMBO (nhóm tượng Tây Phương / Hoa Nghiêm / Ta Bà Tam Thánh… cấu tạo từ các mã lẻ) → tồn lấy theo MÃ LẺ, GỘP CẢ 3 KHO (tượng ở kho khác nhau vẫn tính đủ bộ).
 - 15/12/2026 (chị, anh chuyển ảnh chat): "Cho thêm phần để chị tự thêm được nhóm sản phẩm và ảnh sản phẩm mà không cần thêm mã trên Kiot" + "3 nhóm tượng bộ Tây Phương, Hoa Nghiêm và Ta Bà hiển thị ảnh khung
   ngang thay vì vuông". Nới luật 10/12: ĐƯỢC tự thêm nhóm / sản phẩm không có mã Kiot tại Catalog; hàng có mã Kiot vẫn chỉ sửa trên Kiot. Claude tự chọn: hàng tự thêm không nhập giá / tồn ("Giá liên hệ").
+- 15/12/2026 (anh Hải): CHỈ ADMIN được thêm / sửa / xoá nhóm + sản phẩm tự thêm (nick `hoanghai` là admin sẵn).
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -321,3 +322,4 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   Kiểm: giao dịch thử rồi huỷ — dựng lại sp_mau 2.675 mã Kiot + 1 hàng tự thêm vẫn còn, khách thấy, không bị tự ẩn; khoá anon không đăng nhập → thêm / sửa / xoá / tải ảnh đều bị từ chối; header x-sp-the có tới
   chính sách Storage (dò bằng 1 policy tạm luôn từ chối, đã gỡ). Chrome không giao diện máy tính 1366 + điện thoại 390: khách dữ liệu thật; quản lý dùng MÁY CHỦ GIẢ: thêm (lỗi mạng giữa chừng → bấm lại không trùng), sửa, xoá,
   nhóm con, đổi khung — không lỗi JS. Có thử tạo tài khoản quản lý tạm để thử thật nhưng bị hệ thống chặn → không tạo gì. CHƯA kiểm: lưu thật bằng tài khoản thật, ảnh HEIC iPhone, điện thoại thật.
+- 15/12/2026 ~10:47 (phiên Catalog trên máy Mac, Monsieur Claude): v20 — tự thêm nhóm / sản phẩm chỉ còn admin: 4 hàm ghi + 3 chính sách kho ảnh đổi sang `sp_quan_tri()` (migration `sp_rieng_chi_admin`), trang ẩn nút / tab / ô thêm với vai trò sua.

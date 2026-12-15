@@ -3,7 +3,7 @@
 --   Không giá, không tồn. sp_lam_moi_mau() xoá rồi dựng lại sp_mau mỗi lượt đồng bộ -> cuối hàm gọi sp_rieng_vao_mau() chép lại.
 -- • sp_nhom.rieng: nhóm tự thêm (id từ 9.000.000.000.001), nằm chung cây nhóm Kiot; Edge chỉ upsert nhóm Kiot nên không đụng tới.
 -- • sp_nhom.khung_ngang: xem nhóm này thì ô ảnh khung ngang 4:3 thay vì vuông.
--- • Ảnh: bucket Storage công khai sp-anh; chỉ tài khoản Catalog admin / sua tải lên / xoá (header x-sp-the).
+-- • Ảnh: bucket Storage công khai sp-anh; chỉ tài khoản Catalog ADMIN tải lên / xoá (header x-sp-the). Thêm / sửa / xoá nhóm + sản phẩm tự thêm: CHỈ ADMIN (anh Hải 15/12).
 -- Bản mới nhất của: sp_lam_moi_mau, sp_tu_an_hang_moi, sp_luu_tuy_chinh, sp_luu_nhieu, sp_ten_sp, view sp_mau_v, sp_kh_mau, sp_kh_nhom. Chạy lại được.
 
 alter table public.sp_nhom add column if not exists rieng boolean not null default false;
@@ -228,7 +228,7 @@ language plpgsql security definer set search_path = public as $$
 declare v_id bigint := (p ->> 'id')::bigint; v_ten text := regexp_replace(btrim(coalesce(p ->> 'ten', '')), '\s+', ' ', 'g');
         v_cha bigint := (p ->> 'cha_id')::bigint; cu public.sp_nhom;
 begin
-  if not public.sp_sua_duoc() then raise exception 'Không có quyền sửa catalog'; end if;
+  if not public.sp_quan_tri() then raise exception 'Chỉ admin được thêm / sửa / xoá'; end if;
   if v_ten = '' or length(v_ten) > 120 then raise exception 'Tên nhóm từ 1 đến 120 ký tự'; end if;
   if v_cha is not null and not exists (select 1 from public.sp_nhom where id = v_cha) then raise exception 'Không có nhóm mẹ này'; end if;
   if exists (select 1 from public.sp_nhom where lower(ten) = lower(v_ten) and coalesce(cha_id, 0) = coalesce(v_cha, 0) and id is distinct from v_id) then
@@ -253,7 +253,7 @@ create or replace function public.sp_nhom_rieng_xoa(p_id bigint) returns void
 language plpgsql security definer set search_path = public as $$
 declare v_ten text; n int;
 begin
-  if not public.sp_sua_duoc() then raise exception 'Không có quyền sửa catalog'; end if;
+  if not public.sp_quan_tri() then raise exception 'Chỉ admin được thêm / sửa / xoá'; end if;
   select ten into v_ten from public.sp_nhom where id = p_id and rieng;
   if v_ten is null then raise exception 'Chỉ xoá được nhóm tự thêm'; end if;
   select count(*) into n from public.sp_rieng where nhom_id = p_id;
@@ -280,7 +280,7 @@ declare v_id bigint := (p ->> 'id')::bigint; v_ten text := regexp_replace(btrim(
         v_nhom bigint := (p ->> 'nhom_id')::bigint; v_anh jsonb := coalesce(p -> 'anh', '[]'); v_mo text := nullif(btrim(p ->> 'mo_ta'), '');
         v_ai text := coalesce((select ten from public.sp_tk() limit 1), 'không rõ'); v_moi boolean := (p ->> 'id') is null;
 begin
-  if not public.sp_sua_duoc() then raise exception 'Không có quyền sửa catalog'; end if;
+  if not public.sp_quan_tri() then raise exception 'Chỉ admin được thêm / sửa / xoá'; end if;
   if v_ten = '' or length(v_ten) > 200 then raise exception 'Tên sản phẩm từ 1 đến 200 ký tự'; end if;
   if not exists (select 1 from public.sp_nhom where id = v_nhom) then raise exception 'Chưa chọn nhóm'; end if;
   if length(v_mo) > 10000 then raise exception 'Mô tả dài quá 10.000 ký tự'; end if;
@@ -308,7 +308,7 @@ create or replace function public.sp_rieng_xoa(p_id bigint) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare r public.sp_rieng;
 begin
-  if not public.sp_sua_duoc() then raise exception 'Không có quyền sửa catalog'; end if;
+  if not public.sp_quan_tri() then raise exception 'Chỉ admin được thêm / sửa / xoá'; end if;
   delete from public.sp_rieng where id = p_id returning * into r;
   if r.id is null then raise exception 'Sản phẩm này đã bị xoá'; end if;
   delete from public.sp_mau where mau_id = p_id and rieng;
@@ -326,9 +326,9 @@ on conflict (id) do update set public = excluded.public, file_size_limit = exclu
 drop policy if exists sp_anh_them on storage.objects;
 drop policy if exists sp_anh_doc on storage.objects;
 drop policy if exists sp_anh_xoa on storage.objects;
-create policy sp_anh_them on storage.objects for insert to anon with check (bucket_id = 'sp-anh' and (select public.sp_sua_duoc()));
-create policy sp_anh_doc on storage.objects for select to anon using (bucket_id = 'sp-anh' and (select public.sp_sua_duoc()));   -- xem ảnh qua link công khai không cần quyền này
-create policy sp_anh_xoa on storage.objects for delete to anon using (bucket_id = 'sp-anh' and (select public.sp_sua_duoc()));
+create policy sp_anh_them on storage.objects for insert to anon with check (bucket_id = 'sp-anh' and (select public.sp_quan_tri()));
+create policy sp_anh_doc on storage.objects for select to anon using (bucket_id = 'sp-anh' and (select public.sp_quan_tri()));   -- xem ảnh qua link công khai không cần quyền này
+create policy sp_anh_xoa on storage.objects for delete to anon using (bucket_id = 'sp-anh' and (select public.sp_quan_tri()));
 
 -- 3 nhóm tượng chị yêu cầu: Tây Phương · Ta Bà · Hoa Nghiêm Tam Thánh
 update public.sp_nhom set khung_ngang = true where id in (1000321888, 1000321889, 1000321890);

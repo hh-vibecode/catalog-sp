@@ -533,7 +533,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 19, APP_VERSION = '15/12 10:42';
+const APP_BAN = 20, APP_VERSION = '15/12 10:47';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -1103,7 +1103,7 @@ function veCt() {
   const html = `
   <div class="hop-dau"><button class="dong" onclick="history.back()" title="Quay lại (Esc)">‹</button>
     <div class="tieu"><a onclick="denNhom(null)">Trang chủ</a>${(nhom ? nhom.duong : []).filter((x) => NHOM[x]).map((x) => ` › <a onclick="denNhom(${x})">${esc(NHOM[x].ten)}</a>`).join('')} › <span class="cuoi-vun">${esc(m.ten)}</span></div>
-    ${ql && CT.rieng ? `<button class="nut nho" onclick="moRieng(${m.mau_id})">✏ Sửa</button>` : ''}
+    ${laQuanTri() && CT.rieng ? `<button class="nut nho" onclick="moRieng(${m.mau_id})">✏ Sửa</button>` : ''}
     ${ql ? `<button class="nut nho" onclick="doiHien({noi_bat:${!tc.noi_bat}},this)">${tc.noi_bat ? 'Bỏ nổi bật' : 'Nổi bật'}</button>
       <button class="nut nho" onclick="doiHien({an:${!(tc.an || tc.cho_duyet)}},this)">${tc.an || tc.cho_duyet ? 'Hiện trong catalog' : 'Ẩn khỏi catalog'}</button>` : ''}</div>
   <div class="ct">
@@ -1289,7 +1289,7 @@ async function doiHien(p, nut) {
 // ── QUẢN LÝ: trang riêng, tab ngang, khung đặt cạnh nhau (anh Hải 11/12: "chia khung ngang, thoáng, phân tách chuẩn, không trùng lặp, bỏ chú thích dài")
 //    Mỗi thông tin chỉ ở 1 tab: Đồng bộ Kiot (cả lỗi đồng bộ) · Nhóm hàng · Khách hàng · Lưu lượng (admin) · Nhật ký & cảnh báo (admin) · Tài khoản
 let QL_TAB = 'dong_bo';
-const QL_TABS = () => [['dong_bo', 'Đồng bộ Kiot'], ['nhom', 'Nhóm hàng'], ['rieng', 'Sản phẩm tự thêm'], ['kh', 'Khách hàng']]
+const QL_TABS = () => [['dong_bo', 'Đồng bộ Kiot'], ['nhom', 'Nhóm hàng']].concat(laQuanTri() ? [['rieng', 'Sản phẩm tự thêm']] : []).concat([['kh', 'Khách hàng']])
   .concat(laQuanTri() ? [['luu_luong', 'Lưu lượng'], ['nhat_ky', 'Nhật ký & cảnh báo']] : []).concat([['tk', 'Tài khoản']]);
 const khung = (tieu, than, lop = '', phai = '') => `<section class="ql-khung ${lop}"><div class="ql-khung-dau"><h3>${tieu}</h3>${phai}</div>${than}</section>`;
 const trongK = (t) => `<div class="ql-trong">${t}</div>`;
@@ -1306,7 +1306,7 @@ function veNhomQl() {
   const q = boDau(QN.tim.trim()), khop = (n) => !q || boDau(n.ten).includes(q);
   const sw = (n, khoa) => `<label class="cong-tac${khoa ? ' khoa' : ''}" title="${khoa ? 'Nhóm mẹ đang ẩn' : n.an ? 'Đang ẩn' : 'Đang hiện'}"><input type="checkbox" data-hien="${n.id}" ${n.an ? '' : 'checked'} ${khoa ? 'disabled' : ''}><span></span></label>`;
   const kn = (n) => `<button class="qn-khung${n.khung_ngang ? ' bat' : ''}" data-khung="${n.id}" title="Khung ảnh khi xem nhóm này, bấm để đổi">${n.khung_ngang ? 'Ngang' : 'Vuông'}</button>`;
-  const nr = (n) => (n.rieng ? `<button class="qn-nut" data-sua-nhom="${n.id}" title="Sửa nhóm">✏</button><button class="qn-nut" data-xoa-nhom="${n.id}" title="Xoá nhóm">✕</button>` : '');
+  const nr = (n) => (n.rieng && laQuanTri() ? `<button class="qn-nut" data-sua-nhom="${n.id}" title="Sửa nhóm">✏</button><button class="qn-nut" data-xoa-nhom="${n.id}" title="Xoá nhóm">✕</button>` : '');
   const goc = (con[0] || []).sort(xep), tatCa = Object.values(NHOM), soAn = tatCa.filter((n) => n.an).length;
   $('qnDem').innerHTML = `<span class="badge">${so(goc.length)} nhóm mẹ · ${so(tatCa.length - goc.length)} nhóm con</span> <span class="badge ${soAn ? 'do' : ''}">${so(soAn)} đang ẩn</span>`;
   el.innerHTML = goc.map((g) => {
@@ -1387,23 +1387,23 @@ async function veDongBoQl() {
 // ── tab Nhóm hàng ──
 function veNhomTab() {
   const sn = QN.sua ? NHOM[QN.sua] : null;
-  $('qlThan').innerHTML = khung(sn ? 'Sửa nhóm tự thêm' : 'Thêm nhóm', `<div class="nhom-form">
+  $('qlThan').innerHTML = (laQuanTri() ? khung(sn ? 'Sửa nhóm tự thêm' : 'Thêm nhóm', `<div class="nhom-form">
       <label class="ql-o">Tên nhóm<input id="nnTen" maxlength="120" autocomplete="off" value="${esc(sn ? sn.ten : '')}"></label>
       <label class="ql-o">Nằm trong<select id="nnCha">${chaOpt(sn ? sn.cha_id : null, sn && sn.id)}</select></label>
-      <button class="nut chinh" id="nnLuu">${sn ? 'Lưu' : 'Thêm nhóm'}</button>${sn ? '<button class="nut" id="nnBo">Bỏ</button>' : ''}</div>`, 'rong')
+      <button class="nut chinh" id="nnLuu">${sn ? 'Lưu' : 'Thêm nhóm'}</button>${sn ? '<button class="nut" id="nnBo">Bỏ</button>' : ''}</div>`, 'rong') : '')
   + khung('Nhóm hàng', `<div class="qn-dau">
       <input id="qnTim" class="o-nhap" type="search" placeholder="Tìm nhóm…" autocomplete="off" value="${esc(QN.tim)}">
       <span id="qnDem"></span><span class="gian"></span>
       <button class="nut nho" id="qnMo">Mở hết</button><button class="nut nho" id="qnThu">Thu gọn</button></div>
     <div id="qlNhom"></div>`, 'rong');
   veNhomQl();
-  $('nnLuu').onclick = async (e) => {   // khoá nút tới khi ghi xong
+  if ($('nnLuu')) $('nnLuu').onclick = async (e) => {   // khoá nút tới khi ghi xong
     const nut = e.currentTarget, ten = $('nnTen').value.trim(); if (!ten) { toast('Chưa nhập tên nhóm'); $('nnTen').focus(); return; }
     nut.disabled = true;
     try { await luuNhomRieng({ id: sn ? sn.id : null, ten, cha_id: +$('nnCha').value || null }); toast(sn ? 'Đã lưu nhóm' : 'Đã thêm nhóm ' + ten); QN.sua = null; await taiNen(); veNhomTab(); taiLai(); }
     catch (err) { toast('Lỗi: ' + err.message); nut.disabled = false; }
   };
-  $('nnTen').onkeydown = (e) => { if (e.key === 'Enter' && !$('nnLuu').disabled) $('nnLuu').click(); };
+  if ($('nnTen')) $('nnTen').onkeydown = (e) => { if (e.key === 'Enter' && !$('nnLuu').disabled) $('nnLuu').click(); };
   if ($('nnBo')) $('nnBo').onclick = () => { QN.sua = null; veNhomTab(); };
   $('qnTim').oninput = (e) => { QN.tim = e.target.value; veNhomQl(); };
   $('qnMo').onclick = () => { QN.dong.clear(); veNhomQl(); };
@@ -1427,7 +1427,7 @@ function veNhomTab() {
   };
 }
 
-// ── tab Sản phẩm tự thêm (chị, 15/12): tên + nhóm + ảnh + mô tả, KHÔNG cần mã Kiot, không giá / tồn. Hàng Kiot vẫn chỉ sửa trên Kiot. ──
+// ── tab Sản phẩm tự thêm (chị, 15/12): tên + nhóm + ảnh + mô tả, KHÔNG cần mã Kiot, không giá / tồn. CHỈ ADMIN (CSDL cũng chặn). Hàng Kiot vẫn chỉ sửa trên Kiot. ──
 const RG = { ds: [], an: {}, tim: '', sua: null };   // sua = {id, khoa, ten, nhom_id, mo_ta, nhomMoi, chaMoi, anh: [{url} | {blob, xem}], xoa: [url], doi, dangLuu}
 const ANH_GOC = SB + '/storage/v1/object/public/sp-anh/';
 const luuNhomRieng = (p) => api('/rest/v1/rpc/sp_nhom_rieng_luu', { method: 'POST', body: { p } });
@@ -1442,7 +1442,7 @@ function boSuaRieng() {   // rời ô đang sửa: hỏi nếu chưa lưu. false
   r.anh.forEach((a) => { if (a.xem) URL.revokeObjectURL(a.xem); }); RG.sua = null; return true;
 }
 async function moRieng(id) {   // null = thêm mới (chọn sẵn nhóm đang xem)
-  if (!boSuaRieng()) return;
+  if (!laQuanTri() || !boSuaRieng()) return;
   try {
     let d = null;
     if (id) { d = (await api(`/rest/v1/sp_rieng?id=eq.${id}`) || [])[0]; if (!d) { toast('Sản phẩm này đã bị xoá'); return; } }
@@ -1768,7 +1768,7 @@ async function batDau() {
   $('tenNguoi').textContent = tk ? tk.ten : ktk ? `${ktk.ten} · ${ktk.loai_ten}` : '';
   $('nutDn').hidden = !!tk || !!ktk; $('nutDn').textContent = 'Đăng nhập';
   $('nutThoat').hidden = kh && !ktk; $('nutThoat').textContent = tk || ktk ? 'Đăng xuất' : 'Thoát';
-  $('nutQl').hidden = !laQuanLy(); $('o-ql').hidden = !laQuanLy(); $('o-ncc').hidden = !laQuanTri(); $('nutChon').hidden = !laQuanLy(); $('nutThem').hidden = !laQuanLy();
+  $('nutQl').hidden = !laQuanLy(); $('o-ql').hidden = !laQuanLy(); $('o-ncc').hidden = !laQuanTri(); $('nutChon').hidden = !laQuanLy(); $('nutThem').hidden = !laQuanTri();
   $('o-kho').hidden = kh; $('sxTon').hidden = kh; if (kh && S.sx === 'ton') { S.sx = 'moi'; $('o-sx').value = 'moi'; }
   const coGia = !kh || !!ktk;   // khách chưa đăng nhập không có giá -> bỏ sắp xếp theo giá
   [...$('o-sx').options].forEach((o) => { if (/^gia/.test(o.value)) o.hidden = !coGia; });

@@ -37,6 +37,8 @@ button{cursor:pointer}
 .ncc-hop input:focus{border-color:var(--cam)}
 .ncc-hop input.co{border-color:var(--cam);background:var(--cam-nen);color:var(--cam-dam)}
 .ncc-hop .x{position:absolute;right:4px;top:5px;width:24px;height:24px;border:0;background:none;color:var(--nhat);font-size:13px;cursor:pointer}
+.tt-hop input{width:175px}
+.tt-hop input::placeholder{color:var(--chu);opacity:1}
 .ncc-ds{position:fixed;z-index:80;background:#fff;border:1px solid var(--vien);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.12);max-height:320px;overflow-y:auto;padding:4px 0}
 .ncc-ds .muc{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;cursor:pointer;font-size:13px}
 .ncc-ds .muc span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -465,6 +467,8 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
       <div class="nhom-con" id="nhomCon"></div>
       <div class="thanh">
         <select class="chon" id="o-con" title="Lọc theo tình trạng hàng"><option value="">Tình trạng: tất cả</option><option value="con">Còn hàng</option><option value="het">Hết hàng</option></select>
+        <div class="ncc-hop tt-hop"><input class="chon" id="clTim" placeholder="Chất liệu: tất cả" autocomplete="off" title="Gõ để tìm chất liệu"><button class="x" id="clXoa" hidden title="Bỏ lọc chất liệu">✕</button></div>
+        <div class="ncc-hop tt-hop"><input class="chon" id="ktTim" placeholder="Kích thước: tất cả" autocomplete="off" title="Gõ để tìm kích thước (vd 48, fi16)"><button class="x" id="ktXoa" hidden title="Bỏ lọc kích thước">✕</button></div>
         <select class="chon" id="o-kho" title="Xem tồn theo kho"></select>
         <select class="chon" id="o-ql" hidden title="Lọc quản lý">
           <option value="">Đang hiện</option><option value="tat_ca">Tất cả (gồm hàng ẩn)</option><option value="an">Đang ẩn</option><option value="noi_bat">Nổi bật</option>
@@ -490,7 +494,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 17, APP_VERSION = '14/12 14:15';
+const APP_BAN = 18, APP_VERSION = '15/12 09:22';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -610,7 +614,7 @@ $('nutThoat').onclick = () => {
 
 // ── DỮ LIỆU NỀN ──
 let NHOM = {}, CN = [], DEM = {}, KHO = localStorage.getItem('spKho') || '';
-const S = { q: '', nhom: null, con: '', ql: '', ncc: '', sx: 'moi', trang: 0, het: false, dangTai: false, tong: null, ds: [], luot: 0, chonNhieu: false, daChon: new Set() };
+const S = { q: '', nhom: null, con: '', cl: '', kt: '', ql: '', ncc: '', sx: 'moi', trang: 0, het: false, dangTai: false, tong: null, ds: [], luot: 0, chonNhieu: false, daChon: new Set() };
 const MAU = {};   // mau_id -> dòng sp_mau_v đã tải (dùng lại khi mở chi tiết)
 
 async function taiNen() {
@@ -624,6 +628,7 @@ async function taiNen() {
   await taiDem();
   taiGioDongBo();
   if (laQuanTri()) taiNcc();
+  taiTt();
 }
 async function taiNcc() {   // chị số 9: lọc theo NCC — NCC suy ra từ phiếu nhập Kiot (hàng hoá Kiot không có trường NCC)
   try {
@@ -687,6 +692,9 @@ function locQuery() {
   const tu = boDau(S.q).split(/\s+/).map((w) => w.replace(/[^a-z0-9]/g, '')).filter(Boolean).slice(0, 6);
   if (tu.length) p.push('and=(' + tu.map((w) => `tim.ilike.*${w}*`).join(',') + ')');
   if (S.nhom) p.push(`nhom_duong=cs.{${S.nhom}}`);
+  const mang = (v) => encodeURIComponent('{"' + v.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"}');   // mảng Postgres 1 phần tử, có dấu cách / dấu câu
+  if (S.cl) p.push('chat_lieu=cs.' + mang(S.cl));
+  if (S.kt) p.push('kich_thuoc=cs.' + mang(S.kt));
   if (laKhach()) {   // view sp_kh_mau đã tự lọc hàng ẩn / ngừng KD
     if (S.con) p.push(S.con === 'het' ? 'con_hang=is.false' : 'con_hang=is.true');
     p.push('order=' + ({ moi: 'noi_bat.desc,con_hang.desc,sua_kiot.desc.nullslast', ten: 'ten.asc', gia_tang: 'gia_min.asc.nullslast', gia_giam: 'gia_max.desc.nullslast' }[S.sx] || 'noi_bat.desc') + ',mau_id.asc');
@@ -848,6 +856,50 @@ function nccVe() {
   addEventListener('resize', dat); addEventListener('scroll', dat, true);
 })();
 $('o-con').onchange = (e) => { S.con = e.target.value; e.target.classList.toggle('bat', !!S.con); taiLai(); };
+// ô CHẤT LIỆU / KÍCH THƯỚC gõ để tìm (chị 15/12) — như ô NCC; giá trị = thuộc tính biến thể Kiot (sp_mau.chat_lieu / kich_thuoc), mọi chế độ kể cả khách
+const TT = { cl: { ten: 'chất liệu', ds: [] }, kt: { ten: 'kích thước', ds: [] } };
+let TTK = 'cl', TTI = 0, TTD = [];
+async function taiTt() {
+  try {
+    const d = await api(laKhach() ? '/rest/v1/rpc/sp_kh_dem_tt' : '/rest/v1/rpc/sp_dem_tt', { method: 'POST', body: {} }) || [];
+    TT.cl.ds = []; TT.kt.ds = [];
+    d.forEach((x) => { if (TT[x.k]) TT[x.k].ds.push({ v: x.v, so: x.so, tim: boDau(x.v) }); });
+  } catch (e) { TT.cl.ds = []; TT.kt.ds = []; }
+  if (!$('ttDs').hidden) ttVe();
+}
+function ttHien(k) { const i = $(k + 'Tim'); i.value = S[k]; i.classList.toggle('co', !!S[k]); $(k + 'Xoa').hidden = !S[k]; }
+function ttChon(k, v) { $('ttDs').hidden = true; if (v !== S[k]) { S[k] = v; taiLai(); } ttHien(k); $(k + 'Tim').blur(); }
+function ttVe() {
+  const k = TTK, i = $(k + 'Tim'), q = boDau(i.value.trim()), tu = q.split(/\s+/).filter(Boolean);
+  TTD = (q ? [] : [{ v: '', ten: 'Tất cả ' + TT[k].ten, so: '' }])
+    .concat(TT[k].ds.filter((x) => tu.every((w) => x.tim.includes(w))).map((x) => ({ v: x.v, ten: x.v, so: so(x.so) }))).slice(0, 120);
+  if (TTI >= TTD.length) TTI = 0;
+  const ds = $('ttDs');
+  ds.innerHTML = TTD.length ? TTD.map((n, j) => `<div class="muc${j === TTI ? ' bat' : ''}${n.v === S[k] ? ' chon' : ''}" data-j="${j}" title="${esc(n.ten)}"><span>${esc(n.ten)}</span><span class="so">${n.so}</span></div>`).join('')
+    : `<div class="trong-ds">Không có ${TT[k].ten} khớp</div>`;
+  const r = i.getBoundingClientRect(), w = Math.min(Math.max(r.width, 240), innerWidth - 16);
+  ds.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; ds.style.top = (r.bottom + 4) + 'px'; ds.style.width = w + 'px';
+  ds.hidden = false;
+  const b = ds.querySelector('.bat'); if (b) b.scrollIntoView({ block: 'nearest' });
+}
+(() => {
+  const ds = document.createElement('div'); ds.className = 'ncc-ds'; ds.id = 'ttDs'; ds.hidden = true; document.body.appendChild(ds);
+  ds.addEventListener('mousedown', (e) => { e.preventDefault(); const d = e.target.closest('.muc'); if (d) ttChon(TTK, TTD[+d.dataset.j].v); });
+  ['cl', 'kt'].forEach((k) => {
+    const i = $(k + 'Tim');
+    i.addEventListener('focus', () => { TTK = k; i.value = ''; TTI = 0; ttVe(); });
+    i.addEventListener('input', () => { TTI = 0; ttVe(); });
+    i.addEventListener('blur', () => { $('ttDs').hidden = true; ttHien(k); });
+    i.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (TTD.length) { TTI = (TTI + (e.key === 'ArrowDown' ? 1 : -1) + TTD.length) % TTD.length; ttVe(); } }
+      else if (e.key === 'Enter') { e.preventDefault(); if (TTD[TTI]) ttChon(k, TTD[TTI].v); }
+      else if (e.key === 'Escape') { e.stopPropagation(); i.blur(); }
+    });
+    $(k + 'Xoa').onclick = () => ttChon(k, '');
+  });
+  const dat = () => { if (!$('ttDs').hidden) ttVe(); };
+  addEventListener('resize', dat); addEventListener('scroll', dat, true);
+})();
 $('nutNhom').onclick = () => { $('ben').classList.add('mo'); $('manBen').hidden = false; };
 $('manBen').onclick = dongBen;
 function dongBen() { $('ben').classList.remove('mo'); $('manBen').hidden = true; }

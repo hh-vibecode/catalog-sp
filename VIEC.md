@@ -40,7 +40,8 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | index.html v13: trang chi tiết 1 kiểu cho mọi sản phẩm | **ĐÃ LÊN WEB** 11/12 ~17:20 | |
 | index.html v14: lọc Tình trạng (dropdown) + ô NCC gõ để tìm | **ĐÃ LÊN WEB** 11/12 ~17:45 | |
 | Còn hàng = tồn > 0 mọi chế độ `supabase-schema-sp-con-hang.sql` + index.html v16 | **ĐÃ CHẠY / LÊN WEB** 14/12 ~13:10 | bản mới nhất của view `sp_kh_mau`, `sp_kh_hang` |
-| Tồn combo theo mã lẻ `supabase-schema-sp-combo.sql` + Edge `dongBoCombo` | **ĐÃ CHẠY / DEPLOY** 14/12 ~13:05 | bản mới nhất của `sp_lam_moi_mau`, `sp_cap_nhat_ton` |
+| Tồn combo theo mã lẻ `supabase-schema-sp-combo.sql` + Edge `dongBoCombo` | **ĐÃ CHẠY / DEPLOY** 14/12 ~13:05 | bản mới nhất của `sp_cap_nhat_ton` |
+| Lọc Chất liệu / Kích thước `supabase-schema-sp-loc-tt.sql` + index.html v18 | **ĐÃ CHẠY / LÊN WEB** 15/12 ~09:30 | bản mới nhất của `sp_lam_moi_mau`, view `sp_mau_v`, `sp_kh_mau` |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -119,8 +120,13 @@ tồn từng kho = số bộ ghép được trong riêng kho đó (lọc theo 1 
 lọc `dang_ban=is.true`; đã bỏ nút "Gồm ngừng KD". sp_hang vẫn đồng bộ đủ (nhật ký "Ngừng bán", Kiot mở bán lại → lượt sau tự hiện, dòng sp_tuy_chinh cũ giữ nên
 không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừng KD" đếm mã trong sp_hang (không lên catalog).
 
+**Lọc Chất liệu / Kích thước (15/12, `supabase-schema-sp-loc-tt.sql`):** `sp_mau.chat_lieu` / `kich_thuoc` text[] = giá trị thuộc tính CHẤT LIỆU / KÍCH THƯỚC của các biến thể
+(dựng bằng `sp_lam_moi_tt()`, gọi cuối `sp_lam_moi_mau()`); giá trị chỉ khác hoa / thường / khoảng trắng gộp làm 1 (lấy cách viết nhiều sp dùng nhất), KHÔNG sửa chính tả
+(vd "Compostie" / "Composite", "sứ" / "Sứ thường" vẫn tách — sửa trên Kiot). Đếm cho ô lọc: `sp_dem_tt()` (nhân viên / quản lý, theo quyền như sp_dem_nhom) và
+`sp_kh_dem_tt()` (khách, từ sp_kh_mau). Trang lọc `chat_lieu=cs.{"…"}`. Đo 15/12: 598 sp có chất liệu (27 giá trị), 1.795 sp có kích thước (700 giá trị).
+
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
-cây nhóm bên trái (điện thoại: ngăn kéo), lọc Tình trạng (dropdown tất cả / còn / hết — mọi chế độ theo TỒN > 0, không trừ khách đặt; chọn 1 kho thì theo tồn kho đó) / lọc quản lý / ô NCC gõ để tìm (admin), sắp xếp, cuộn tải thêm 48 / lần.
+cây nhóm bên trái (điện thoại: ngăn kéo), lọc Tình trạng (dropdown tất cả / còn / hết — mọi chế độ theo TỒN > 0, không trừ khách đặt; chọn 1 kho thì theo tồn kho đó) / ô Chất liệu + ô Kích thước gõ để tìm (mọi chế độ, kể cả khách; có số sp) / lọc quản lý / ô NCC gõ để tìm (admin), sắp xếp, cuộn tải thêm 48 / lần.
 Chi tiết: ảnh lớn + vuốt + dải ảnh nhỏ, Sao chép ảnh (clipboard PNG) / Tải về / Chia sẻ (Web Share, gửi Zalo trên điện thoại) / chọn nhiều ảnh;
 chọn mẫu theo từng thuộc tính (sản phẩm có nhiều đơn vị tính thì thêm thuộc tính "ĐƠN VỊ"; giá trị trùng hoa/thường gộp lại); giá, giá đại lý (bấm Xem), giá vốn (quản trị), bảng tồn từng kho (chỉ cột Tồn — bỏ khách đặt 11/12, bỏ "Có thể bán" 14/12), bảng tất cả mẫu;
 "Kiểm tồn ngay trên Kiot"; "Chép thông tin gửi khách" (không kèm tồn / giá ĐL); mô tả (HTML Kiot đã lọc thẻ, link bấm được).
@@ -197,6 +203,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   Anh mở quyền xem bằng link; link Drive trong mô tả ẩn đi trên catalog.
 - 14/12/2026: CHỈ LẤY SỐ TỒN KIOT, KHÔNG để ý / không trừ khách đặt ở bất cứ đâu, kể cả trang khách ("lấy theo Kiot thôi, Kiot nó tự trừ tồn rồi"). Thay luật 10/12 + 11/12
   "có thể bán = tồn − khách đặt". Bỏ cột "Có thể bán".
+- 15/12/2026 (chị, anh chuyển): "Link thư viện sản phẩm cho bổ sung bộ lọc theo chất liệu, theo kích thước" → 2 ô gõ để tìm (như ô NCC), mọi chế độ kể cả trang khách.
 - 14/12/2026: hàng COMBO (nhóm tượng Tây Phương / Hoa Nghiêm / Ta Bà Tam Thánh… cấu tạo từ các mã lẻ) → tồn lấy theo MÃ LẺ, GỘP CẢ 3 KHO (tượng ở kho khác nhau vẫn tính đủ bộ).
 
 ## 6. NHẬT KÝ
@@ -295,3 +302,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   Chi tiết combo thêm dòng "Gộp 3 kho" dưới bảng kho. Đối chiếu Kiot trực tiếp 20 / 20 khớp (10 combo ghép chéo kho + 10 ngẫu nhiên 3 nhóm tượng). Ta Bà 40 / 90 còn, Tây Phương 38 / 60, Hoa Nghiêm 5 / 9.
   Ghi nhận: tổng đang hiện 955 → 814 từ 13h do tài khoản hoanghai ẩn 84 sp + 3 nhóm (13:04–13:47) và Kiot xoá 25 mã — không phải lỗi. Sai trong phiên: lỡ gọi Edge 'ids' với mã 1 (không tồn tại, không ghi gì).
   CHƯA kiểm: giao diện dòng "Gộp 3 kho" trong trình duyệt (chỉ kiểm cú pháp JS).
+- 15/12/2026 ~09:30 (phiên Catalog trên máy Mac của anh, Monsieur Claude): lọc Chất liệu / Kích thước (mục 5b). Máy Mac KHÔNG có `sp-keys.local.txt` → chạy SQL qua kết nối Supabase
+  của Claude (migration `sp_loc_chat_lieu_kich_thuoc`, nội dung = file sql). Kiểm: khoá anon (khách) lọc Đồng → 97, 19inch 48cm → 272, hàm nhân viên không mã → 0 dòng;
+  Chrome không giao diện máy tính 1366 + điện thoại 390 chế độ khách: gõ "48" ra đúng danh sách, chọn 2 ô cùng lúc (Đá Thạch Anh + 19inch 48cm → 79), bỏ lọc OK, không lỗi JS.
+  CHƯA kiểm: chế độ nhân viên / quản lý (máy này không có mã vào) — dùng chung code, chỉ khác hàm đếm `sp_dem_tt()`.

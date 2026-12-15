@@ -9,7 +9,8 @@ Các phiên Claude KHÔNG đọc được hội thoại của nhau — mọi th�
 Làm lại tính năng "web bán hàng" của KiotViet (sieuthidotho285.web-store.online) thành **catalog nội bộ cho Sale**:
 xem sản phẩm, kiểm tra sản phẩm (mẫu / kích thước / chất liệu / giá), **lấy ảnh gửi khách**, **kiểm tồn** theo kho.
 Có phần **quản lý** CHỈ HIỂN THỊ (ẩn / hiện sản phẩm, nổi bật, ẩn / hiện từng nhóm, xem đồng bộ).
-**Catalog chỉ lo giao diện — sửa dữ liệu (tên, giá, ảnh, mô tả, danh mục…) làm trên Kiot** (anh chốt 10/12). Đừng thêm ô sửa dữ liệu.
+**Hàng có mã Kiot: Catalog chỉ lo giao diện — sửa dữ liệu (tên, giá, ảnh, mô tả, danh mục…) làm trên Kiot** (anh chốt 10/12). Đừng thêm ô sửa dữ liệu.
+Ngoại lệ duy nhất (chị, 15/12): nhóm + sản phẩm TỰ THÊM không có mã Kiot (`sp_rieng`, `sp_nhom.rieng`) nhập / sửa tại Catalog.
 Nguồn dữ liệu = **hàng hoá KiotViet** (chỉ ĐỌC Kiot). Bỏ hết phần không cần của web Kiot: giỏ hàng, đặt hàng, banner, popup, SEO, tên miền, bài viết, giao diện.
 
 ## Phạm vi

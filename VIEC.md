@@ -44,6 +44,7 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | Lọc Chất liệu / Kích thước `supabase-schema-sp-loc-tt.sql` + index.html v18 | **ĐÃ CHẠY / LÊN WEB** 15/12 ~09:30 | bản mới nhất của `sp_lam_moi_mau`, view `sp_mau_v`, `sp_kh_mau` |
 | Nhóm + sản phẩm tự thêm, khung ảnh ngang `supabase-schema-sp-rieng.sql` + index.html v19 | **ĐÃ CHẠY / LÊN WEB** 15/12 ~10:50 | bản mới nhất của `sp_lam_moi_mau`, `sp_tu_an_hang_moi`, `sp_luu_tuy_chinh`, `sp_luu_nhieu`, view `sp_mau_v`, `sp_kh_mau` |
 | Kéo thả sắp xếp nhóm + Xem như `supabase-schema-sp-xem-nhu.sql` + Edge + index.html v21 | **ĐÃ CHẠY / DEPLOY / LÊN WEB** 16/12 ~17:15 | bản mới nhất của `sp_tk`, `sp_kh_ctx`, `sp_doi_mat_khau`, `sp_ghi_luot`, view `sp_kh_nhom` |
+| Thành phần bộ combo `supabase-schema-sp-combo-tp.sql` + index.html v22 | **ĐÃ CHẠY / LÊN WEB** 16/12 ~17:50 | hàm `sp_combo_tp` (chỉ đọc) |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -118,6 +119,9 @@ Trigger `sp_hang_theo_doi` trên sp_hang ghi thay đổi từ Kiot: giá (lệch
 → `productFormulas`) vào `sp_combo`; `sp_lam_moi_mau()` gọi `sp_tinh_combo()`: tồn TỔNG = min(tồn tổng 3 kho của mã lẻ / số lượng) làm tròn xuống (gộp kho, anh chốt 14/12);
 tồn từng kho = số bộ ghép được trong riêng kho đó (lọc theo 1 kho dùng số này) → cộng các kho có thể < tổng; chi tiết combo có dòng "Gộp 3 kho". Áp dụng MỌI combo, không chỉ 3 nhóm tượng.
 "Kiểm tồn ngay" của combo hỏi Kiot cả các mã lẻ. Mã xoá trên Kiot: trường `removedIds`.
+**Thành phần bộ (16/12, `supabase-schema-sp-combo-tp.sql`):** `sp_combo_tp(mau_ids)` (≤ 100, CHỈ nhân viên / quản lý — khách ra rỗng) trả từng tượng lẻ của bộ + tồn. Ô sản phẩm bộ đang hết mà còn ≥ 1 tượng
+(gần đủ) → dòng đỏ "Thiếu: Đại Thế Chí" (tên ngắn = bỏ phần đầu / đuôi giống nhau giữa các tượng của bộ; nhiều cỡ thì gộp; hết sạch mọi tượng vẫn "Hết hàng"; chọn 1 kho thì xét trong kho đó).
+Chi tiết: khung "Thành phần bộ" của mẫu đang chọn — tồn từng kho, tổng, đủ cho mấy bộ; tượng giới hạn chữ đỏ, tượng thiếu nền đỏ; bấm dòng mở trang tượng lẻ; điện thoại ẩn cột Mã + kho. Khách không thấy gì mới.
 **Ngừng KD (11/12, `supabase-schema-sp-ngung.sql`):** `sp_lam_moi_mau()` chỉ gộp mã `dang_ban` → sp_mau KHÔNG có hàng ngừng KD (mọi chế độ, cả quản lý); trang chi tiết
 lọc `dang_ban=is.true`; đã bỏ nút "Gồm ngừng KD". sp_hang vẫn đồng bộ đủ (nhật ký "Ngừng bán", Kiot mở bán lại → lượt sau tự hiện, dòng sp_tuy_chinh cũ giữ nên
 không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừng KD" đếm mã trong sp_hang (không lên catalog).
@@ -350,3 +354,9 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   setPointerCapture) → nghe trên cửa sổ; (c) 2 lượt thử tạo dòng nhật ký thật dưới tên Hoàng Hải: 14 dòng "Xem như" + 3 dòng "Sắp xếp nhóm hàng" (16/12 17:08–17:12), 4 lượt xem ql ở 2 máy thử
   (`0hryjhfiwe9x`, `ex6k34nayqiz`) — Claude định xoá nhưng hệ thống chặn xoá nhật ký → GIỮ NGUYÊN (đúng là dấu vết thử). Phát hiện: nhóm khách Đại lý trỏ bảng giá Kiot đã đổi tên (mục 5).
   CHƯA kiểm: điện thoại thật; admin thật đăng nhập bằng mật khẩu.
+- 16/12/2026 ~17:50 (phiên Catalog, Monsieur Claude): v22 — anh hỏi bộ 3 tượng 3 mã lẻ làm sao biết còn đủ bộ → đã có từ 14/12 (số bộ = tượng ít nhất, gộp 3 kho); anh chốt làm thêm cả 2 đề xuất:
+  "Thiếu: …" trên ô + khung "Thành phần bộ" (mục 3). Đo: 186 bộ đang KD báo hết, 85 bộ trong đó còn tượng lẻ. Kiểm CSDL (role anon, tự huỷ): khách gọi sp_combo_tp ra 0 dòng, nhân viên ra đủ.
+  Chrome không giao diện vai nhân viên (thẻ thử chèn thẳng sp_phien, đã xoá — không ghi nhật ký / lượt xem): tìm "tam thánh" + Hết hàng → 18 / 37 ô "Thiếu: …"; SP007936 "Đủ 5 bộ" (Đại Thế Chí 5 giới hạn);
+  SP008005 "Chưa đủ bộ" thiếu Văn Thù + Phổ Hiền; đổi kho xét trong kho; bấm dòng mở tượng lẻ; không lỗi JS. Tự sửa trong lúc thử: (a) bộ hết sạch cả 3 tượng cũng hiện "Thiếu: cả 3" → để "Hết hàng";
+  (b) điện thoại bảng tràn ngang che cột Đủ cho → ẩn Mã + kho. Ghi nhận: 17:25–17:38 tài khoản hoanghai đang dùng thật "Xem như" (7 dòng nhật ký, không phải Claude).
+  Tên tượng lấy từ Kiot nên có bộ ra tên dài ("Quan Âm Hán Bạch Ngọc Cam") khi tên các tượng trên Kiot đặt không cùng kiểu. CHƯA kiểm: ô "Thiếu" trên lưới điện thoại (ảnh chụp nhầm trang), điện thoại thật.

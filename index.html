@@ -149,7 +149,10 @@ main{flex:1;min-width:0;padding:16px 16px 60px}
 .the .gia .chua{color:var(--nhat);font-weight:500;font-size:13px}
 .the .xem{display:flex;align-items:center;justify-content:center;height:34px;margin-top:8px;border-radius:4px;background:var(--cam-nen);color:var(--cam);font-weight:600;font-size:13.5px}
 .the:hover .xem{background:var(--cam);color:#fff}
-.ton-nho{font-size:12px;font-weight:700;line-height:18px;height:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ton-nho{font-size:12px;font-weight:700;line-height:18px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tp-bo tr.tp-han td:first-child b,.tp-bo tr.tp-thieu td:first-child b{color:var(--do)}
+.tp-bo tr.tp-thieu td{background:#fef2f2}
+@media (max-width:600px){.tp-bo .tp-kho,.tp-bo .tp-ma{display:none}}   /* điện thoại: Tượng · SL · Tổng · Đủ cho vừa 1 màn */
 .ton-nho.con{color:var(--xanh)}
 .ton-nho.het{color:var(--do)}
 .the.ngung{opacity:.62}
@@ -553,7 +556,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 21, APP_VERSION = '16/12 17:12';
+const APP_BAN = 22, APP_VERSION = '16/12 17:43';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -844,7 +847,7 @@ function locQuery() {
 }
 async function taiLai() {
   S.dangTai = false;   // lượt cũ chưa xong cũng bỏ (S.luot chặn kết quả cũ) — không thì đổi lọc lúc đang tải là quay vòng mãi (14/12)
-  S.trang = 0; S.het = false; S.ds = []; S.tong = null; S.luot++;
+  S.trang = 0; S.het = false; S.ds = []; S.tong = null; S.luot++; Object.keys(TP).forEach((k) => delete TP[k]);   // tồn tượng lẻ lấy lại mỗi lần tải danh sách
   $('luoi').innerHTML = ''; $('dem').innerHTML = '<span class="xoay"></span>';
   $('luoi').classList.toggle('ngang', khungNgang());
   $('tenMuc').textContent = S.q.trim() ? `Tìm: ${S.q.trim()}` : S.nhom && NHOM[S.nhom] ? NHOM[S.nhom].ten : 'Tất cả sản phẩm';
@@ -867,7 +870,7 @@ async function taiTiep() {
     (d || []).forEach((m) => { MAU[m.mau_id] = m; });
     S.ds = S.ds.concat(d || []); S.trang++;
     if (!d || d.length < MOI_TRANG) S.het = true;
-    $('luoi').insertAdjacentHTML('beforeend', (d || []).map(theHtml).join(''));
+    $('luoi').insertAdjacentHTML('beforeend', (d || []).map(theHtml).join('')); boSungTp(d || []);
     $('dem').innerHTML = `${so(S.tong ?? S.ds.length)} sản phẩm`;
     $('cuoi').innerHTML = S.het ? (S.ds.length ? '' : '<div class="trong">Không có sản phẩm nào khớp bộ lọc</div>') : '';
   } catch (e) { if (luot !== S.luot) return; $('cuoi').innerHTML = `<span style="color:var(--do)">Lỗi tải: ${esc(e.message)}</span> <button class="nut nho" onclick="S.dangTai=false;taiTiep()">Thử lại</button>`; }
@@ -876,6 +879,43 @@ async function taiTiep() {
 // khung ảnh ngang theo nhóm đang xem (sp_nhom.khung_ngang). Danh sách lẫn nhiều nhóm (Tất cả, nhóm mẹ) giữ ô vuông cho các hàng thẳng đều
 const khungNgang = () => !!(S.nhom && NHOM[S.nhom] && NHOM[S.nhom].khung_ngang);
 function tonCua(m) { return KHO ? Number((m.ton_cn || {})['c' + KHO] || 0) : Number(m.ton_tong || 0); }
+// ── BỘ COMBO: thiếu tượng lẻ nào (anh Hải 16/12). Số bộ = min(tồn mã lẻ / SL) (CSDL tính sẵn). Chỉ nhân viên / quản lý (rpc sp_combo_tp,
+//    khách gọi ra rỗng). Ô bộ đang hết: "Thiếu: Đại Thế Chí"; chi tiết: khung "Thành phần bộ". Chọn 1 kho thì xét trong kho đó, không thì gộp 3 kho.
+const TP = {};   // mau_id -> dòng sp_combo_tp ([] = không phải combo / chưa có công thức)
+const tonTp = (r, kho) => kho ? Number(((r.tp_ton || {})[kho] || {}).t || 0) : Number(r.tp_ton_tong || 0);
+const duBo = (r, kho) => Math.floor(tonTp(r, kho) / (Number(r.sl) || 1));
+function tenNganTp(ds) {   // các tượng của 1 bộ -> {tp_id: tên ngắn}: bỏ phần đầu / đuôi giống nhau ("Tượng" … "Tọa Đài Sen Vàng") -> "Đại Thế Chí"
+  const w = ds.map((r) => String(r.tp_ten || r.tp_ma || '').trim().split(/\s+/)), cung = (a, b) => a.toLowerCase() === b.toLowerCase();
+  let dau = 0, duoi = 0;
+  if (w.length > 1) {
+    const it = Math.min(...w.map((x) => x.length));
+    while (dau < it && w.every((x) => cung(x[dau], w[0][dau]))) dau++;
+    while (duoi < it - dau && w.every((x) => cung(x[x.length - 1 - duoi], w[0][w[0].length - 1 - duoi]))) duoi++;
+  }
+  const kq = {}; ds.forEach((r, i) => { kq[r.tp_id] = w[i].slice(dau, w[i].length - duoi).join(' ') || String(r.tp_ten || r.tp_ma || '').replace(/^tượng\s+/i, ''); });
+  return kq;
+}
+function thieuCua(mauId, kho) {   // tên ngắn các tượng không đủ cho 1 bộ, gộp mọi mẫu (cỡ) đang GẦN ĐỦ (còn ít nhất 1 tượng, chưa ghép được bộ)
+  const rows = TP[mauId]; if (!rows || !rows.length) return [];
+  const bo = {}; rows.forEach((r) => { (bo[r.hang_id] = bo[r.hang_id] || []).push(r); });
+  const ten = new Set();
+  Object.values(bo).forEach((ds) => {
+    const thieu = ds.filter((r) => duBo(r, kho) < 1);
+    if (!thieu.length || thieu.length === ds.length) return;   // ghép được bộ / hết sạch mọi tượng ("Hết hàng" rõ hơn) -> bỏ qua
+    const ng = tenNganTp(ds); thieu.forEach((r) => ten.add(ng[r.tp_id])); });
+  return [...ten];
+}
+async function boSungTp(ds) {   // tải thành phần cho các ô đang hết (chưa tải) rồi vẽ lại đúng các ô đó
+  if (laKhach()) return;
+  const ids = ds.filter((m) => !m.rieng && !(m.mau_id in TP) && tonCua(m) <= 0).map((m) => m.mau_id);
+  for (let i = 0; i < ids.length; i += 100) {
+    const lo = ids.slice(i, i + 100); lo.forEach((id) => { TP[id] = []; });   // đánh dấu trước: không gọi trùng
+    try {
+      (await api('/rest/v1/rpc/sp_combo_tp', { method: 'POST', body: { p_mau_ids: lo } }) || []).forEach((r) => { (TP[r.mau_id] = TP[r.mau_id] || []).push(r); });
+      lo.forEach((id) => { if (!TP[id].length || !MAU[id]) return; const el = document.querySelector(`.the[data-id="${id}"]`); if (el) el.outerHTML = theHtml(MAU[id]); });
+    } catch (e) { lo.forEach((id) => { delete TP[id]; }); }
+  }
+}
 function giaKhoang(a, b) { if (a == null && b == null) return laKhach() ? '<span class="lh">Giá liên hệ</span>' : '<span class="chua">Chưa có giá</span>'; if (a == null || a === b) return tien(b ?? a); return tien(a) + ' – ' + tien(b); }
 function giaThe(a, b) {   // giá trên ô: máy tính đủ khoảng, điện thoại "Từ …" (1 dòng cho thẳng hàng)
   if (laKhach() && !laKhachTk()) return '<span class="chua">Đăng nhập để xem giá</span>';   // chị số 7: chưa có tài khoản -> không giá
@@ -885,6 +925,7 @@ function giaThe(a, b) {   // giá trên ô: máy tính đủ khoảng, điện t
 function theHtml(m) {   // ô sản phẩm kiểu web Kiot: ảnh vuông, tên 2 dòng, giá đỏ, nút cam nhạt; HẾT HÀNG = thẻ đỏ góc ảnh (anh Hải 10/12)
   const t = tonCua(m), kh = laKhach(), chon = S.chonNhieu && S.daChon.has(m.mau_id);
   const het = m.rieng ? false : kh ? !m.con_hang : t <= 0;   // sản phẩm tự thêm: không giá, không tồn
+  const thieu = het && !kh ? thieuCua(m.mau_id, KHO) : [];   // bộ combo đang hết: tượng lẻ nào thiếu (nhân viên / quản lý)
   return `<div class="the${m.dang_ban === false ? ' ngung' : ''}${chon ? ' da-chon' : ''}" data-id="${m.mau_id}">
     <div class="anh">${m.anh ? `<img loading="lazy" alt="" src="${esc(thumb(m.anh))}" data-goc="${esc(m.anh)}" onerror="anhLoi(this)">` : '<span class="khong">Chưa có ảnh</span>'}
       ${S.chonNhieu ? `<span class="o-chon">${chon ? '✓' : ''}</span>` : ''}
@@ -893,7 +934,7 @@ function theHtml(m) {   // ô sản phẩm kiểu web Kiot: ảnh vuông, tên 2
     <div class="tt"><div class="ten">${esc(m.ten)}</div>
       <div class="ma">${m.rieng && !kh ? 'Tự thêm' : esc(m.ma)}${m.so_bien_the > 1 ? ` · ${m.so_bien_the} mẫu` : ''}</div>
       <div class="duoi"><div class="gia">${m.rieng ? '<span class="lh">Giá liên hệ</span>' : giaThe(m.gia_min, m.gia_max)}</div>
-      <div class="ton-nho ${het ? 'het' : 'con'}">${m.rieng ? '' : het ? 'Hết hàng' : kh ? (m.ton_kb != null ? 'Còn ' + so(m.ton_kb) : 'Còn hàng') : 'Tồn ' + so(t)}</div></div>
+      <div class="ton-nho ${het ? 'het' : 'con'}"${thieu.length ? ` title="Bộ chưa đủ — thiếu: ${esc(thieu.join(', '))}"` : ''}>${m.rieng ? '' : het ? (thieu.length ? 'Thiếu: ' + esc(thieu.join(', ')) : 'Hết hàng') : kh ? (m.ton_kb != null ? 'Còn ' + so(m.ton_kb) : 'Còn hàng') : 'Tồn ' + so(t)}</div></div>
       <div class="xem">Xem chi tiết</div></div></div>`;
 }
 $('luoi').addEventListener('click', (e) => {
@@ -949,7 +990,7 @@ const timNgay = () => { clearTimeout(_timT); S.q = $('o-tim').value; taiLai(); $
 $('nutTim').onclick = timNgay;
 $('o-tim').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); timNgay(); } });
 $('logo').onclick = () => { $('o-tim').value = ''; $('xoaTim').hidden = true; S.q = ''; chonNhom(null); };
-$('o-kho').onchange = (e) => { KHO = e.target.value; localStorage.setItem('spKho', KHO); if (S.con) taiLai(); else { $('luoi').innerHTML = S.ds.map(theHtml).join(''); } };
+$('o-kho').onchange = (e) => { KHO = e.target.value; localStorage.setItem('spKho', KHO); if (S.con) taiLai(); else { $('luoi').innerHTML = S.ds.map(theHtml).join(''); boSungTp(S.ds); } };
 $('o-sx').onchange = (e) => { S.sx = e.target.value; taiLai(); };
 $('o-ql').onchange = (e) => { S.ql = e.target.value; taiLai(); };
 // ô NCC gõ để tìm (anh 11/12): gõ không dấu được, ↑ ↓ Enter chọn, Esc đóng
@@ -1115,8 +1156,9 @@ async function moChiTiet(id, khongDayLichSu) {
     if (bt.length === 1) { CT.vt = bt[0]; tts(bt[0]).forEach((a) => { CT.chon[a.k] = a.v; }); }
     dungAnh(); veCt();
     ghiLuot('xem', { mau_id: id });
-    // phần phụ tải sau (không chặn trang): NCC (quản lý) + trạng thái thư mục Drive
+    // phần phụ tải sau (không chặn trang): NCC (quản lý) + trạng thái thư mục Drive + thành phần bộ combo
     const ct = CT;
+    taiTp(ct);
     if (laQuanTri() && !rieng) api('/rest/v1/rpc/sp_ncc_cua', { method: 'POST', body: { p_mau_id: id } }).then((d) => { if (CT === ct) { ct.ncc = d || []; veAnhChinh(); } }).catch(() => {});
     if (ct.drive.length) {   // ảnh / video Drive: chỉ là mã file (sp_drive_tep), ảnh tải thẳng từ Google
       const ids = ct.drive.map((x) => `"${x.id}"`).join(',');
@@ -1128,6 +1170,25 @@ async function moChiTiet(id, khongDayLichSu) {
   } catch (e) { $('hopCt').querySelector('.trong').innerHTML = `<span style="color:var(--do)">Lỗi: ${esc(e.message)}</span>`; }
 }
 function dongCt() { $('lopCt').hidden = true; document.body.style.overflow = ''; CT = null; }
+// khung "Thành phần bộ" (anh Hải 16/12): mẫu combo đang chọn -> từng tượng lẻ: tồn từng kho, tổng, đủ cho mấy bộ. Tượng giới hạn số bộ tô đỏ, tượng thiếu nền đỏ.
+// Bấm 1 dòng = mở trang tượng lẻ đó. Chỉ nhân viên / quản lý.
+function taiTp(ct) {
+  if (ct.kh || ct.rieng || !ct.bt.some((b) => b.loai === 1)) return;
+  api('/rest/v1/rpc/sp_combo_tp', { method: 'POST', body: { p_mau_ids: [ct.mau.mau_id] } })
+    .then((d) => { TP[ct.mau.mau_id] = d || []; if (CT === ct) { ct.tp = d || []; veAnhChinh(); } }).catch(() => {});
+}
+function khungTp() {
+  const vt = CT.vt; if (!vt || vt.loai !== 1 || CT.kh || !CT.tp) return '';
+  const ds = CT.tp.filter((r) => r.hang_id === vt.id); if (!ds.length) return '';
+  const ng = tenNganTp(ds), it = Math.min(...ds.map((r) => duBo(r, ''))), lech = ds.some((r) => duBo(r, '') > it);
+  return `<div class="khoi"><div class="khoi-tieu">Thành phần bộ<span class="gian"></span><span class="badge ${it > 0 ? 'xanh' : 'het'}">${it > 0 ? `Đủ ${so(it)} bộ` : 'Chưa đủ bộ'}</span></div>
+    <div class="cuon"><table class="bang tp-bo"><thead><tr><th>Tượng lẻ</th><th class="tp-ma">Mã</th><th class="so">SL / bộ</th>${CN.map((c) => `<th class="so tp-kho" title="${esc(c.ten)}">${esc(tenKhoNgan(c.ten))}</th>`).join('')}<th class="so">Tổng</th><th class="so">Đủ cho</th></tr></thead><tbody>
+    ${ds.map((r) => { const d = duBo(r, ''), lop = d < 1 ? ' tp-thieu' : d === it && lech ? ' tp-han' : '';
+      return `<tr class="click${lop}" onclick="moChiTiet(${r.tp_mau_id})" title="${esc(r.tp_ten_day || r.tp_ten || '')}${r.tp_dang_ban ? '' : ' (ngừng KD)'}"><td><b>${esc(ng[r.tp_id])}</b></td><td class="tp-ma">${esc(r.tp_ma)}</td><td class="so">${so(r.sl)}</td>`
+        + CN.map((c) => { const t = tonTp(r, String(c.id)); return `<td class="so tp-kho">${t ? so(t) : '<span style="color:#d4d4d8">0</span>'}</td>`; }).join('')
+        + `<td class="so"><b>${so(tonTp(r, ''))}</b></td><td class="so">${d < 1 ? '<span class="chu-het">Thiếu</span>' : so(d) + ' bộ'}</td></tr>`; }).join('')}
+    </tbody></table></div></div>`;
+}
 function denNhom(id) { history.back(); chonNhom(id); }   // bấm nhóm trên đường dẫn trang chi tiết
 window.addEventListener('popstate', () => { const m = location.hash.match(/^#sp=(\d+)/); if (m) moChiTiet(+m[1], true); else if (!$('lopCt').hidden) dongCt(); });
 // chị số 3 (11/12): CHỈ hiện ảnh của 1 MẪU (phân loại) — trước gộp ảnh mọi mẫu (5 size = 5 bộ ảnh).
@@ -1245,6 +1306,7 @@ function veCt() {
           <span style="color:var(--nhat);font-size:12px;align-self:center">Số liệu lúc ${gioVN(bt.reduce((a, b) => b.cap_nhat > a ? b.cap_nhat : a, ''))}</span>
         </div>
       </div>`}
+      ${khungTp()}
       ${bt.length > 1 ? `<div class="khoi"><div class="khoi-tieu">Tất cả mẫu${Object.keys(CT.chon).length ? ` (${hop.length} khớp)` : ''}<span class="gian"></span>${Object.keys(CT.chon).length ? `<button class="nut nho" onclick="CT.chon={};CT.vt=null;dungAnh();veCt()">Bỏ chọn</button>` : ''}</div>
         <div class="cuon"><table class="bang"><thead><tr><th>Mẫu</th><th>Mã</th>${CT.kh && !laKhachTk() ? '' : `<th class="so">${laKhachTk() ? 'Giá của bạn' : 'Giá'}</th>`}${CT.kh ? `<th class="so">Tình trạng</th>` : ''}${(CT.kh ? [] : CN).map((c) => `<th class="so" title="${esc(c.ten)}">${esc(tenKhoNgan(c.ten))}</th>`).join('')}</tr></thead><tbody>
         ${hop.map((b) => `<tr class="click${vt && vt.id === b.id ? ' bat' : ''}${b.dang_ban ? '' : ' ngung'}" onclick="chonBienThe(${b.id})"><td>${esc(nhanBt(b))}${b.dang_ban ? '' : ' <span class="badge">Ngừng KD</span>'}</td><td>${esc(b.ma)}</td>${CT.kh && !laKhachTk() ? '' : `<td class="so">${b.gia > 0 ? tien(b.gia) : (CT.kh ? 'Liên hệ' : '—')}</td>`}${CT.kh ? `<td class="so">${b.con_hang ? `<span class="chu-con">${b.ton_kb != null ? 'Còn ' + so(b.ton_kb) : 'Còn hàng'}</span>` : '<span class="chu-het">Hết hàng</span>'}</td>` : ''}
@@ -1356,7 +1418,7 @@ async function kiemTonNgay() {
     const moi = {}; (j.hang || []).forEach((h) => { moi[h.id] = h; });
     CT.bt.forEach((b) => { const h = moi[b.id]; if (h) Object.assign(b, { ton: h.ton, ton_tong: h.ton_tong, gia: h.gia, dang_ban: h.dang_ban, cap_nhat: j.luc }); });
     const mm = MAU[CT.mau.mau_id]; if (mm) { mm.ton_tong = CT.bt.reduce((s, b) => s + Number(b.ton_tong || 0), 0); }
-    veCt(); toast(`Đã lấy tồn trực tiếp từ Kiot (${j.so_sp} mã)`);
+    veCt(); taiTp(CT); toast(`Đã lấy tồn trực tiếp từ Kiot (${j.so_sp} mã)`);
   } catch (e) { toast('Lỗi kiểm tồn: ' + e.message); nut.disabled = false; nut.textContent = 'Kiểm tồn ngay trên Kiot'; }
 }
 

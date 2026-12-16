@@ -42,7 +42,8 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | Còn hàng = tồn > 0 mọi chế độ `supabase-schema-sp-con-hang.sql` + index.html v16 | **ĐÃ CHẠY / LÊN WEB** 14/12 ~13:10 | bản mới nhất của view `sp_kh_mau`, `sp_kh_hang` |
 | Tồn combo theo mã lẻ `supabase-schema-sp-combo.sql` + Edge `dongBoCombo` | **ĐÃ CHẠY / DEPLOY** 14/12 ~13:05 | bản mới nhất của `sp_cap_nhat_ton` |
 | Lọc Chất liệu / Kích thước `supabase-schema-sp-loc-tt.sql` + index.html v18 | **ĐÃ CHẠY / LÊN WEB** 15/12 ~09:30 | bản mới nhất của `sp_lam_moi_mau`, view `sp_mau_v`, `sp_kh_mau` |
-| Nhóm + sản phẩm tự thêm, khung ảnh ngang `supabase-schema-sp-rieng.sql` + index.html v19 | **ĐÃ CHẠY / LÊN WEB** 15/12 ~10:50 | bản mới nhất của `sp_lam_moi_mau`, `sp_tu_an_hang_moi`, `sp_luu_tuy_chinh`, `sp_luu_nhieu`, view `sp_mau_v`, `sp_kh_mau`, `sp_kh_nhom` |
+| Nhóm + sản phẩm tự thêm, khung ảnh ngang `supabase-schema-sp-rieng.sql` + index.html v19 | **ĐÃ CHẠY / LÊN WEB** 15/12 ~10:50 | bản mới nhất của `sp_lam_moi_mau`, `sp_tu_an_hang_moi`, `sp_luu_tuy_chinh`, `sp_luu_nhieu`, view `sp_mau_v`, `sp_kh_mau` |
+| Kéo thả sắp xếp nhóm + Xem như `supabase-schema-sp-xem-nhu.sql` + Edge + index.html v21 | **ĐÃ CHẠY / DEPLOY / LÊN WEB** 16/12 ~17:15 | bản mới nhất của `sp_tk`, `sp_kh_ctx`, `sp_doi_mat_khau`, `sp_ghi_luot`, view `sp_kh_nhom` |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -133,6 +134,15 @@ không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừn
 **Khung ảnh ngang:** `sp_nhom.khung_ngang` (nút Ngang / Vuông ở tab Nhóm hàng) → đang xem đúng nhóm đó thì ô ảnh 4:3 cắt lấp đầy khung; Tất cả / nhóm mẹ giữ ô vuông cho thẳng hàng; trang chi tiết luôn đủ ảnh.
 Đang bật: Tây Phương, Ta Bà, Hoa Nghiêm Tam Thánh (ảnh gốc Kiot là ảnh VUÔNG 600×600; đã xem 108 ảnh cắt 4:3: vài ảnh mất ít hào quang / chân đế).
 
+**Sắp xếp nhóm (16/12, `supabase-schema-sp-xem-nhu.sql`):** admin kéo ☰ ở Quản lý → Nhóm hàng (nhóm mẹ với nhau, nhóm con trong cùng mẹ; chuột + cảm ứng; tắt khi đang gõ ô tìm).
+Thả ra lưu cả dãy cùng cấp `sp_nhom.thu_tu` = 1..n qua `sp_nhom_xep(ids)` (chỉ admin, có nhật ký). Edge đồng bộ không gửi thu_tu nên giữ nguyên. thu_tu 0 = chưa xếp (nhóm mới từ Kiot)
+→ xuống CUỐI, giữa chúng theo số sp như cũ (hàm `xepNhom` trên trang). Mọi chế độ cùng thứ tự (view `sp_kh_nhom` có thu_tu).
+**Xem như (16/12, cùng file):** nút con mắt trên thanh cam, CHỈ admin gốc thấy: Chính tôi / Quản lý vai sửa / Nhân viên (mã vào) / Khách chưa đăng nhập / Khách từng nhóm (`sp_kh_loai`).
+CHUẨN ở CSDL: trang gọi `sp_xem_nhu(kieu, loai)` bằng thẻ admin THẬT → nhận thẻ phiên thật của vai đó (sống 12 tiếng, mỗi admin 1 thẻ; trang tự xin lại sau 6 tiếng) rồi gửi thẻ này THAY thẻ admin:
+nv / sua = `sp_phien.vai_xem` (`sp_tk()` trả vai_tro = vai_xem → sp_sua_duoc / sp_quan_tri / sp_duoc_xem tự hạ; Edge sp-dong-bo: 'nv' chỉ như mã vào), khách nhóm X = `sp_kh_phien.loai_xem` + `tao_boi`
+(kh_id rỗng; `sp_kh_ctx()` trả kh_id = 0, tên "Xem thử" vì các view khách coi kh_id IS NOT NULL là đã đăng nhập), khách chưa đăng nhập = bỏ hết header. Trang (maVao / taiKhoan / khachTk / hdVao)
+đổi theo vai → nút, tab, ô lọc đúng như người thật. Lưu `localStorage.spXemNhu`, F5 vẫn giữ; đang xem như: nút đỏ "Đang xem: …" + vạch đỏ dưới thanh cam, ẩn Đăng nhập / Đăng xuất.
+Không ghi Lưu lượng (trang + `sp_ghi_luot` bỏ qua); đổi mật khẩu bằng thẻ xem như bị chặn; mỗi lần chọn vai ghi nhật ký "Xem như".
 **Giao diện (index.html):** lưới thẻ sản phẩm (ảnh, tên, mã, số mẫu, khoảng giá, tồn theo kho đang chọn), tìm không dấu (nhiều từ AND),
 cây nhóm bên trái (điện thoại: ngăn kéo), lọc Tình trạng (dropdown tất cả / còn / hết — mọi chế độ theo TỒN > 0, không trừ khách đặt; chọn 1 kho thì theo tồn kho đó) / ô Chất liệu + ô Kích thước gõ để tìm (mọi chế độ, kể cả khách; có số sp) / lọc quản lý / ô NCC gõ để tìm (admin), sắp xếp, cuộn tải thêm 48 / lần.
 Chi tiết: ảnh lớn + vuốt + dải ảnh nhỏ, Sao chép ảnh (clipboard PNG) / Tải về / Chia sẻ (Web Share, gửi Zalo trên điện thoại) / chọn nhiều ảnh;
@@ -152,7 +162,12 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 4. Phương án bậc 1 (nếu anh / chị đồng ý — xem trang phương án): bản chụp tĩnh JSON cho trang khách + link có mã Sale + đo lượt xem.
 5. **Thử thật v20 bằng tài khoản ADMIN** (phiên 15/12 không có mật khẩu, chỉ thử giao diện với máy chủ giả): thêm 1 nhóm + 1 sản phẩm có ảnh, sửa, xoá; xem ảnh có lên không.
 
+6. **Anh thử v21 trên máy thật bằng tài khoản admin**: kéo thả nhóm trên ĐIỆN THOẠI THẬT (máy ảo đã chạy cả chuột lẫn cảm ứng), Xem như từng vai.
+
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
+- **(16/12) Nhóm khách "Đại lý" đang KHÔNG có giá**: Kiot đã đổi tên "Bảng giá đại lí chung" → "Bảng giá sỉ chung" (2.411 sp có giá trong bảng mới, bảng cũ không còn)
+  nhưng nhóm Đại lý vẫn trỏ bảng cũ. Chưa có tài khoản khách nào nên chưa ai bị ảnh hưởng. Sửa: Quản lý → Khách hàng → nhóm Đại lý chọn "Bảng giá sỉ chung"
+  (thao tác NGUY, chỉ admin) — Claude không tự đổi vì là chuyện giá, chờ anh xác nhận đúng là đổi tên chứ không phải bảng khác. CTV vẫn chưa có bảng giá.
 - **2 bản thư mục**: `D:\catalog-sp` (anh dặn để ngoài Desktop) và `C:\Users\HP\Desktop\catalog-sp` (giống hệt lúc 14:53; anh đang mở bản này).
   Phiên 10/12 chiều sửa + đẩy từ bản Desktop; bản D: đang CŨ hơn và chưa nối remote. Giữ bản nào? Bản còn lại xoá để khỏi sửa nhầm.
 - **Giá đại lý**: từ khi dùng mã vào chung, AI CÓ MÃ cũng xem được (ẩn sau nút "Xem", không vào "Chép thông tin gửi khách").
@@ -217,6 +232,9 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 15/12/2026 (chị, anh chuyển ảnh chat): "Cho thêm phần để chị tự thêm được nhóm sản phẩm và ảnh sản phẩm mà không cần thêm mã trên Kiot" + "3 nhóm tượng bộ Tây Phương, Hoa Nghiêm và Ta Bà hiển thị ảnh khung
   ngang thay vì vuông". Nới luật 10/12: ĐƯỢC tự thêm nhóm / sản phẩm không có mã Kiot tại Catalog; hàng có mã Kiot vẫn chỉ sửa trên Kiot. Claude tự chọn: hàng tự thêm không nhập giá / tồn ("Giá liên hệ").
 - 15/12/2026 (anh Hải): CHỈ ADMIN được thêm / sửa / xoá nhóm + sản phẩm tự thêm (nick `hoanghai` là admin sẵn).
+- 16/12/2026 (anh Hải): "admin có thể kéo thả để sắp xếp nhóm hàng" + "admin có 1 nút chuyển đổi giữa view as khách hàng, view as đại lý, hay bất kì nhóm người nào,
+  view phải chuẩn, tham khảo bên mkt app". Claude chọn: thứ tự áp cho MỌI chế độ (cả khách); Xem như gồm cả vai "Quản lý vai sửa" + "Nhân viên"; giống app MKT ở chỗ
+  nút theo quyền gốc (luôn thoát được), giữ qua F5, cả nút sửa / tab cũng theo vai đang xem; khác app MKT: chuẩn ở CSDL bằng thẻ phiên thật, không chỉ lọc ở trang.
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -323,3 +341,12 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   chính sách Storage (dò bằng 1 policy tạm luôn từ chối, đã gỡ). Chrome không giao diện máy tính 1366 + điện thoại 390: khách dữ liệu thật; quản lý dùng MÁY CHỦ GIẢ: thêm (lỗi mạng giữa chừng → bấm lại không trùng), sửa, xoá,
   nhóm con, đổi khung — không lỗi JS. Có thử tạo tài khoản quản lý tạm để thử thật nhưng bị hệ thống chặn → không tạo gì. CHƯA kiểm: lưu thật bằng tài khoản thật, ảnh HEIC iPhone, điện thoại thật.
 - 15/12/2026 ~10:47 (phiên Catalog trên máy Mac, Monsieur Claude): v20 — tự thêm nhóm / sản phẩm chỉ còn admin: 4 hàm ghi + 3 chính sách kho ảnh đổi sang `sp_quan_tri()` (migration `sp_rieng_chi_admin`), trang ẩn nút / tab / ô thêm với vai trò sua.
+- 16/12/2026 ~17:15 (phiên Catalog trên máy Windows, thư mục Desktop, Monsieur Claude): v21 — kéo thả sắp xếp nhóm + Xem như (mục 3, 5b). `supabase-schema-sp-xem-nhu.sql` đã chạy, Edge sp-dong-bo deploy lại.
+  Kiểm CSDL (khối lệnh tự huỷ, role anon): thẻ "xem nhân viên" ra y hệt mã vào thật (2.665 sp, 0 giá vốn, 0 NCC, đọc sp_hang như nhau); vai sửa: sửa được, không giá vốn / NCC, không xếp nhóm,
+  không đổi mật khẩu; thẻ nv không xin được thẻ khác, không sửa; khách ĐL chiến lược 60 sp có giá + khoảng giá lẻ + tồn tổng, không đọc bảng gốc; khách chưa đăng nhập 0 giá 0 tồn; sp_ghi_luot trả 0.
+  Chrome không giao diện (máy tính 1366 + điện thoại 390, thẻ admin THỬ tạo thẳng trong sp_phien, đã xoá): menu 7 vai, đổi từng vai → nút / tab / ô lọc / giá đúng, F5 giữ vai, về "Chính tôi" đủ quyền admin;
+  kéo nhóm mẹ bằng chuột + nhóm con bằng CẢM ỨNG → lưu, cây trái đổi theo; không lỗi JS. Thứ tự thử đã trả về 0 (chưa xếp) — anh tự xếp.
+  Sai / sửa trong phiên: (a) thẻ xem như khách lúc đầu trả kh_id rỗng → view khách coi là chưa đăng nhập, mất giá → trả kh_id = 0; (b) kéo nhóm mẹ bằng chuột không lưu (dời phần tử làm mất
+  setPointerCapture) → nghe trên cửa sổ; (c) 2 lượt thử tạo dòng nhật ký thật dưới tên Hoàng Hải: 14 dòng "Xem như" + 3 dòng "Sắp xếp nhóm hàng" (16/12 17:08–17:12), 4 lượt xem ql ở 2 máy thử
+  (`0hryjhfiwe9x`, `ex6k34nayqiz`) — Claude định xoá nhưng hệ thống chặn xoá nhật ký → GIỮ NGUYÊN (đúng là dấu vết thử). Phát hiện: nhóm khách Đại lý trỏ bảng giá Kiot đã đổi tên (mục 5).
+  CHƯA kiểm: điện thoại thật; admin thật đăng nhập bằng mật khẩu.

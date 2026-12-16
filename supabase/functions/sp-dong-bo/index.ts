@@ -414,9 +414,13 @@ Deno.serve(async (req) => {
   else {
     const the = req.headers.get('x-sp-the') || '', ma = req.headers.get('x-sp-mk') || '';
     if (the) {
-      const { data } = await sb.from('sp_phien').select('het_han, sp_tai_khoan(ten, vai_tro, hoat_dong)').eq('the_bam', await bam(the)).maybeSingle();
+      // thẻ "Xem như" của admin (16/12, vai_xem 'nv' | 'sua') → chỉ được đúng quyền vai đang xem
+      const { data } = await sb.from('sp_phien').select('het_han, vai_xem, sp_tai_khoan(ten, vai_tro, hoat_dong)').eq('the_bam', await bam(the)).maybeSingle();
       const k: any = data?.sp_tai_khoan;
-      if (data && k && k.hoat_dong && Date.parse(data.het_han) > Date.now()) { ai = k.ten; suaDuoc = true; quanTri = k.vai_tro === 'admin'; }
+      if (data && k && k.hoat_dong && Date.parse(data.het_han) > Date.now()) {
+        const vai = data.vai_xem || k.vai_tro;
+        if (vai === 'nv') coMa = true; else { ai = k.ten; suaDuoc = true; quanTri = vai === 'admin'; }
+      }
     }
     if (!suaDuoc && ma) { const { data } = await sb.from('sp_moc').select('gia_tri').eq('khoa', 'mk_xem').maybeSingle(); coMa = !!data && data.gia_tri === await bam(ma); }
     if (!suaDuoc && !coMa) return json({ error: 'Cần mã vào hoặc đăng nhập' }, 401);

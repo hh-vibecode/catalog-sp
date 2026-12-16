@@ -85,6 +85,19 @@ select.chon{height:34px;border:1px solid var(--vien);border-radius:6px;backgroun
 .top .nut:hover{background:rgba(255,255,255,.26)}
 .top select.chon{border-color:transparent;max-width:190px}
 .nguoi{font-weight:600;color:#fff;opacity:.9;font-size:13px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Xem như (admin, 16/12): đang xem -> nút đỏ + vạch đỏ dưới thanh trên */
+.top .nut#nutXemNhu span{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.top .nut#nutXemNhu.bat{background:var(--do);border-color:#fff;color:#fff}
+.top.xem-nhu{box-shadow:inset 0 -4px 0 var(--do),0 1px 4px rgba(0,0,0,.12)}
+#mnXemNhu{position:fixed;z-index:300;width:290px;max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--vien);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px}
+#mnXemNhu .xn-tieu{height:28px;line-height:30px;padding:0 10px;font-size:11px;font-weight:700;color:var(--phu);text-transform:uppercase;letter-spacing:.03em}
+#mnXemNhu .xn-muc{display:flex;align-items:center;gap:6px;width:100%;height:38px;padding:0 10px;border:0;background:none;border-radius:6px;text-align:left;font-size:14px;color:var(--dam)}
+#mnXemNhu .xn-muc:hover{background:var(--cam-nen);color:var(--cam)}
+#mnXemNhu .xn-muc.bat{background:var(--cam-nen);color:var(--cam);font-weight:700}
+#mnXemNhu .xn-muc .dau{width:16px;flex:none}
+#mnXemNhu .xn-muc .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mnXemNhu .xn-muc .badge{flex:none}
+#mnXemNhu .xn-muc:disabled{opacity:.5}
 #nutNhom{display:none;padding:0 10px}
 .khung{display:flex;align-items:flex-start;max-width:1400px;margin:0 auto}
 aside#ben{width:256px;flex:none;position:sticky;top:var(--cao-top);max-height:calc(100vh - var(--cao-top));overflow:auto;padding:16px 0 30px 16px}
@@ -251,6 +264,12 @@ table.bang tr.ngung td{color:var(--nhat)}
 .qn-khung.bat{border-color:var(--cam);color:var(--cam);background:var(--cam-nen)}
 .qn-nut{width:26px;height:26px;flex:none;padding:0;border:1px solid var(--vien);border-radius:4px;background:#fff;color:var(--chu);font-size:14px;line-height:1}
 .qn-nut:hover,.qn-khung:hover{border-color:var(--cam);color:var(--cam)}
+/* kéo thả sắp xếp nhóm (admin, 16/12) */
+.qn-keo{width:24px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--nhat);font-size:15px;cursor:grab;touch-action:none;user-select:none;border-radius:4px}
+.qn-keo:hover{color:var(--cam);background:var(--cam-nen)}
+.dang-keo{position:relative;z-index:2;opacity:.85;box-shadow:0 0 0 2px var(--cam),0 8px 20px rgba(0,0,0,.15)!important;background:#fff}
+body.keo-nhom,body.keo-nhom *{cursor:grabbing!important;user-select:none!important}
+#qlNhom.dang-luu .qn-keo{opacity:.35;pointer-events:none}
 .nhom-form{display:grid;grid-template-columns:1.4fr 1fr auto auto;gap:12px;align-items:end}
 .nhom-form .ql-o{margin-bottom:0}
 .nhom-form .nut{height:38px;padding:0 22px}
@@ -409,8 +428,8 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
   .nut-tim{height:32px;padding:0 11px}
   .nut-tim span{display:none}
   .tim .xoa{right:46px;top:5px}
-  #nutQl span{display:none}
-  #nutQl{padding:0 9px}
+  #nutQl span,#nutXemNhu span{display:none}
+  #nutQl,.top .nut#nutXemNhu{padding:0 9px}
   main{padding:12px 0 60px}
   .tieu-muc,.nhom-con,.thanh,#cuoi{margin-left:10px;margin-right:10px}
   .nhom-con{flex-wrap:nowrap;overflow-x:auto;margin-right:0;padding-right:10px;scrollbar-width:none}
@@ -488,6 +507,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
     </div>
     <div class="phai">
       <button class="nut" id="nutQl" hidden title="Quản lý catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Quản lý</span></button>
+      <button class="nut" id="nutXemNhu" hidden title="Xem như khách / đại lý / nhân viên"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Xem như</span></button>
       <span class="nguoi" id="tenNguoi"></span>
       <button class="nut nho" id="nutDn" hidden>Đăng nhập</button>
       <button class="nut nho" id="nutThoat">Thoát</button>
@@ -533,7 +553,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 20, APP_VERSION = '15/12 10:47';
+const APP_BAN = 21, APP_VERSION = '16/12 17:12';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -554,11 +574,26 @@ window.anhLoi = (img) => { if (img.dataset.goc && !img.dataset.da) { img.dataset
 
 // ── VÀO APP (anh Hải chốt 10/12/2026): nhân sự chỉ cần MÃ VÀO chung (header x-sp-mk); sửa / quản lý = TÀI KHOẢN RIÊNG của Catalog
 //    (rpc sp_dang_nhap -> thẻ phiên 30 ngày, header x-sp-the). Không dùng tài khoản app MKT nữa. CSDL tự kiểm (supabase-schema-sp-xem.sql).
-const maVao = () => localStorage.getItem('spMk') || '';
-const taiKhoan = () => { try { return JSON.parse(localStorage.getItem('spThe') || 'null'); } catch (e) { return null; } };
+const docLs = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const maVaoGoc = () => localStorage.getItem('spMk') || '';
+const taiKhoanGoc = () => docLs('spThe');
+const laAdminGoc = () => { const t = taiKhoanGoc(); return !!(t && t.the && t.vai_tro === 'admin'); };
+// ── XEM NHƯ (anh Hải 16/12): admin xem app y hệt khách chưa đăng nhập / khách từng nhóm / nhân viên / quản lý vai sửa.
+//    CHUẨN ở CSDL: trang xin THẺ PHIÊN THẬT của vai đó (rpc sp_xem_nhu, supabase-schema-sp-xem-nhu.sql) và gửi thẻ này THAY thẻ admin
+//    -> dữ liệu, giá, tồn, quyền sửa đều do CSDL quyết như người thật. Giao diện (nút, tab) cũng theo vai đó.
+//    Nút Xem như + vạch đỏ "Đang xem như" theo quyền GỐC (laAdminGoc) nên luôn thoát ra được. Lưu localStorage: F5 vẫn giữ, chọn "Chính tôi" mới hết.
+//    Lúc đang xem như KHÔNG ghi Lưu lượng (cả trang lẫn CSDL bỏ qua).
+const xemNhu = () => { const x = docLs('spXemNhu'); return x && x.kieu && laAdminGoc() ? x : null; };
+const maVao = () => { const x = xemNhu(); return x ? (x.kieu === 'nv' ? 'xem-nhu' : '') : maVaoGoc(); };
+const taiKhoan = () => { const x = xemNhu(), t = taiKhoanGoc(); return x ? (x.kieu === 'sua' ? Object.assign({}, t, { vai_tro: 'sua' }) : null) : t; };
 // KHÁCH HÀNG có tài khoản (chị số 7–8, 11/12): thẻ phiên khách ở header x-sp-kh -> view sp_kh_* trả giá nhóm mình + khoảng giá lẻ + tồn tổng
-const khachTk = () => { try { return JSON.parse(localStorage.getItem('spKh') || 'null'); } catch (e) { return null; } };
-const hdVao = () => { const h = {}, t = taiKhoan(), k = khachTk(); if (maVao()) h['x-sp-mk'] = maVao(); if (t && t.the) h['x-sp-the'] = t.the; if (k && k.the) h['x-sp-kh'] = k.the; return h; };
+const khachTk = () => { const x = xemNhu(); return x ? (x.kieu === 'kh' ? { the: x.the, ten: 'Xem thử', ten_dn: '', loai: x.loai, loai_ten: x.loai_ten } : null) : docLs('spKh'); };
+const hdVao = () => {
+  const x = xemNhu();
+  if (x) return x.kieu === 'nv' || x.kieu === 'sua' ? { 'x-sp-the': x.the || '' } : x.kieu === 'kh' ? { 'x-sp-kh': x.the || '' } : {};
+  const h = {}, t = taiKhoan(), k = khachTk(); if (maVao()) h['x-sp-mk'] = maVao(); if (t && t.the) h['x-sp-the'] = t.the; if (k && k.the) h['x-sp-kh'] = k.the; return h;
+};
+const hdGoc = () => { const t = taiKhoanGoc(); return t && t.the ? { 'x-sp-the': t.the } : {}; };   // gọi bằng thẻ admin THẬT (bỏ thẻ xem như)
 async function api(duong, o = {}) {
   const r = await fetch(SB + duong, { method: o.method || 'GET', body: o.body ? JSON.stringify(o.body) : undefined,
     headers: Object.assign({ apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, hdVao(), o.headers || {}) });
@@ -580,6 +615,7 @@ const MAY = (() => { try { let m = localStorage.getItem('spMay'); if (!m) { m = 
 const LUOT = []; let _luotT, _soLoi = 0;
 function ghiLuot(loai, o = {}) {
   try {
+    if (xemNhu()) return;   // admin đang "xem như": không tính vào Lưu lượng
     if (laKhach() && !laKhachTk() && loai !== 'vao' && loai !== 'xem') return;   // khách thường chưa đăng nhập: chỉ đếm vào / xem
     LUOT.push({ loai, mau_id: o.mau_id ?? null, q: o.q ?? null, so: o.so ?? null, may: MAY });
     clearTimeout(_luotT); if (LUOT.length >= 20) guiLuot(); else _luotT = setTimeout(guiLuot, 5000);
@@ -651,14 +687,67 @@ $('nutThoat').onclick = () => {
   else if (confirm('Thoát chế độ nhân viên? (lần sau phải nhập lại mã)')) { localStorage.removeItem('spMk'); location.hash = ''; location.reload(); }
 };
 
+// ── XEM NHƯ: nút trên thanh cam (chỉ admin gốc) -> menu chọn vai. Chọn xong tải lại trang = vào app như người đó vào thật. ──
+const nhanXemNhu = (x) => !x ? '' : { sua: 'Quản lý vai trò sửa', nv: 'Nhân viên (mã vào)', an: 'Khách chưa đăng nhập', kh: 'Khách ' + (x.loai_ten || x.loai || '') }[x.kieu] || '';
+let XN_LOAI = null;   // nhóm khách (đại lý, ĐL chiến lược, CTV…) — tải bằng thẻ admin gốc
+function veXemNhu() {
+  const x = xemNhu(), nut = $('nutXemNhu');
+  nut.hidden = !laAdminGoc();
+  nut.classList.toggle('bat', !!x);
+  nut.querySelector('span').textContent = x ? 'Đang xem: ' + nhanXemNhu(x) : 'Xem như';
+  nut.title = x ? `Đang xem như ${nhanXemNhu(x)} — bấm để đổi / về chính mình` : 'Xem như khách / đại lý / nhân viên';
+  document.querySelector('header.top').classList.toggle('xem-nhu', !!x);
+}
+function dongXemNhu() { const m = $('mnXemNhu'); if (m) m.remove(); }
+$('nutXemNhu').onclick = async (ev) => {
+  ev.stopPropagation();
+  if ($('mnXemNhu')) { dongXemNhu(); return; }
+  const m = document.createElement('div'); m.id = 'mnXemNhu';
+  const r = $('nutXemNhu').getBoundingClientRect();
+  m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.right - 290, innerWidth - 298)) + 'px';
+  document.body.appendChild(m);
+  const x = xemNhu(), dang = x ? x.kieu + (x.loai ? ':' + x.loai : '') : '';
+  const muc = (k, ten, them = '') => `<button class="xn-muc${dang === k ? ' bat' : ''}" data-xn="${esc(k)}"><span class="dau">${dang === k ? '✓' : ''}</span><span class="t">${esc(ten)}</span>${them}</button>`;
+  const ve = () => {
+    m.innerHTML = muc('', 'Chính tôi (admin)')
+      + '<div class="xn-tieu">Nội bộ</div>' + muc('sua', 'Quản lý vai trò sửa') + muc('nv', 'Nhân viên (mã vào chung)')
+      + '<div class="xn-tieu">Khách</div>' + muc('an', 'Khách chưa đăng nhập')
+      + (XN_LOAI ? XN_LOAI.map((l) => muc('kh:' + l.ma, 'Khách ' + l.ten, l.bang_gia ? '' : '<span class="badge">chưa có giá</span>')).join('')
+        : '<div class="xn-tieu" style="text-transform:none;font-weight:400"><span class="xoay"></span></div>');
+  };
+  ve();
+  if (!XN_LOAI) api('/rest/v1/rpc/sp_kh_loai_ds', { method: 'POST', body: {}, headers: hdGoc() })
+    .then((c) => { const bg = new Set(c.bang_gia || []); XN_LOAI = (c.loai || []).map((l) => Object.assign({}, l, { bang_gia: l.bang_gia && (!bg.size || bg.has(l.bang_gia)) ? l.bang_gia : null })); if ($('mnXemNhu') === m) ve(); })
+    .catch((e) => { XN_LOAI = []; if ($('mnXemNhu') === m) { ve(); toast('Lỗi tải nhóm khách: ' + e.message); } });
+  m.onclick = async (e) => {
+    e.stopPropagation();
+    const b = e.target.closest('[data-xn]'); if (!b) return;
+    const [kieu, loai] = b.dataset.xn.split(':');
+    if (b.dataset.xn === dang) { dongXemNhu(); return; }
+    m.querySelectorAll('button').forEach((n) => { n.disabled = true; }); b.querySelector('.dau').innerHTML = '<span class="xoay"></span>';   // khoá tới khi xong
+    try {
+      const j = await api('/rest/v1/rpc/sp_xem_nhu', { method: 'POST', body: { p_kieu: kieu || 'toi', p_loai: loai || null }, headers: hdGoc() });
+      if (!kieu) localStorage.removeItem('spXemNhu');
+      else { const l = (XN_LOAI || []).find((v) => v.ma === loai);
+        localStorage.setItem('spXemNhu', JSON.stringify({ kieu, loai: loai || null, loai_ten: (j && j.loai_ten) || (l && l.ten) || '', the: (j && j.the) || null, luc: Date.now() })); }
+      guiLuot(); location.reload();
+    } catch (err) { toast('Lỗi: ' + err.message); m.querySelectorAll('button').forEach((n) => { n.disabled = false; }); ve(); }
+  };
+};
+document.addEventListener('click', (e) => { const m = $('mnXemNhu'); if (m && !m.contains(e.target)) dongXemNhu(); });
+addEventListener('resize', dongXemNhu);
+
 // ── DỮ LIỆU NỀN ──
 let NHOM = {}, CN = [], DEM = {}, KHO = localStorage.getItem('spKho') || '';
 const S = { q: '', nhom: null, con: '', cl: '', kt: '', ql: '', ncc: '', sx: 'moi', trang: 0, het: false, dangTai: false, tong: null, ds: [], luot: 0, chonNhieu: false, daChon: new Set() };
 const MAU = {};   // mau_id -> dòng sp_mau_v đã tải (dùng lại khi mở chi tiết)
-
+// thứ tự nhóm (anh Hải 16/12: admin kéo thả ở Quản lý → Nhóm hàng, lưu sp_nhom.thu_tu 1..n). thu_tu 0 = chưa xếp (nhóm mới từ Kiot)
+// -> xuống CUỐI, giữa chúng theo số sản phẩm như cũ. Mọi chế độ (cả khách) cùng thứ tự.
+const xepNhom = (a, b) => ((a.thu_tu > 0 ? 0 : 1) - (b.thu_tu > 0 ? 0 : 1)) || ((a.thu_tu || 0) - (b.thu_tu || 0))
+  || (DEM[b.id] || 0) - (DEM[a.id] || 0) || a.ten.localeCompare(b.ten, 'vi');
 async function taiNen() {
-  const [nhom, cn] = laKhach() ? [await api('/rest/v1/sp_kh_nhom?select=id,ten,cha_id,duong,duong_ten,khung_ngang&order=ten'), []]
-    : await Promise.all([api('/rest/v1/sp_nhom?select=id,ten,cha_id,duong,duong_ten,an,rieng,khung_ngang&order=ten'), api('/rest/v1/sp_chi_nhanh?select=id,ten&order=thu_tu')]);
+  const [nhom, cn] = laKhach() ? [await api('/rest/v1/sp_kh_nhom?select=id,ten,cha_id,duong,duong_ten,khung_ngang,thu_tu&order=ten'), []]
+    : await Promise.all([api('/rest/v1/sp_nhom?select=id,ten,cha_id,duong,duong_ten,an,rieng,khung_ngang,thu_tu&order=ten'), api('/rest/v1/sp_chi_nhanh?select=id,ten&order=thu_tu')]);
   NHOM = {}; (nhom || []).forEach((n) => { NHOM[n.id] = n; });
   CN = cn || [];
   $('o-kho').innerHTML = '<option value="">Tồn: tất cả kho</option>' + CN.map((c) => `<option value="${c.id}">${esc(c.ten)}</option>`).join('');
@@ -693,7 +782,7 @@ function veNhom() {
   const ql = laQuanLy();
   const con = {}; Object.values(NHOM).forEach((n) => { const k = n.cha_id && NHOM[n.cha_id] ? n.cha_id : 0; (con[k] = con[k] || []).push(n); });
   const ve = (cha, cap) => (con[cha] || []).filter((n) => ql || (!n.an && DEM[n.id])).filter((n) => DEM[n.id] || ql)
-    .sort((a, b) => (DEM[b.id] || 0) - (DEM[a.id] || 0) || a.ten.localeCompare(b.ten, 'vi')).map((n) => {
+    .sort(xepNhom).map((n) => {
       const coCon = (con[n.id] || []).some((c) => ql || (!c.an && DEM[c.id]));
       const mo = moNhom.has(n.id) || (S.nhom && NHOM[S.nhom] && NHOM[S.nhom].duong.includes(n.id) && S.nhom !== n.id);
       return `<div class="nhom${S.nhom === n.id ? ' bat' : ''}${n.an ? ' an-n' : ''}" data-n="${n.id}"><span class="mo-dong" data-md="${n.id}">${coCon ? (mo ? '▼' : '▶') : ''}</span><span class="ten-n">${esc(n.ten)}</span><span class="so">${so(DEM[n.id] || 0)}</span></div>`
@@ -706,7 +795,7 @@ function veNhom() {
   const cur = S.nhom && NHOM[S.nhom];
   let cha = cur ? S.nhom : 0;
   if (cur && !(con[S.nhom] || []).some(hien)) cha = cur.cha_id && NHOM[cur.cha_id] ? cur.cha_id : 0;
-  const ds = (con[cha] || []).filter(hien).sort((a, b) => (DEM[b.id] || 0) - (DEM[a.id] || 0) || a.ten.localeCompare(b.ten, 'vi'));
+  const ds = (con[cha] || []).filter(hien).sort(xepNhom);
   $('nhomCon').classList.toggle('o-goc', !cha);
   $('nhomCon').innerHTML = ds.length < 2 && !cur ? '' : (cha ? `<button class="chip${S.nhom === cha ? ' bat' : ''}" data-n="${cha}">Tất cả ${esc(NHOM[cha].ten)}</button>`
       : `<button class="chip${S.nhom ? '' : ' bat'}" data-n="">Tất cả</button>`)
@@ -1302,27 +1391,63 @@ const QN = { tim: '', dong: new Set(), sua: null };   // dong = nhóm mẹ đang
 function veNhomQl() {
   const el = $('qlNhom'); if (!el) return;
   const con = {}; Object.values(NHOM).forEach((n) => { const k = n.cha_id && NHOM[n.cha_id] ? n.cha_id : 0; (con[k] = con[k] || []).push(n); });
-  const xep = (a, b) => (DEM[b.id] || 0) - (DEM[a.id] || 0) || a.ten.localeCompare(b.ten, 'vi');
+  const xep = xepNhom;
   const q = boDau(QN.tim.trim()), khop = (n) => !q || boDau(n.ten).includes(q);
   const sw = (n, khoa) => `<label class="cong-tac${khoa ? ' khoa' : ''}" title="${khoa ? 'Nhóm mẹ đang ẩn' : n.an ? 'Đang ẩn' : 'Đang hiện'}"><input type="checkbox" data-hien="${n.id}" ${n.an ? '' : 'checked'} ${khoa ? 'disabled' : ''}><span></span></label>`;
   const kn = (n) => `<button class="qn-khung${n.khung_ngang ? ' bat' : ''}" data-khung="${n.id}" title="Khung ảnh khi xem nhóm này, bấm để đổi">${n.khung_ngang ? 'Ngang' : 'Vuông'}</button>`;
   const nr = (n) => (n.rieng && laQuanTri() ? `<button class="qn-nut" data-sua-nhom="${n.id}" title="Sửa nhóm">✏</button><button class="qn-nut" data-xoa-nhom="${n.id}" title="Xoá nhóm">✕</button>` : '');
+  const keo = laQuanTri() && !q;   // kéo thả sắp xếp: chỉ admin, tắt khi đang lọc (danh sách thiếu nhóm thì không xếp được)
+  const tay = (n) => keo ? `<span class="qn-keo" title="Giữ và kéo để đổi thứ tự">☰</span>` : '';
   const goc = (con[0] || []).sort(xep), tatCa = Object.values(NHOM), soAn = tatCa.filter((n) => n.an).length;
-  $('qnDem').innerHTML = `<span class="badge">${so(goc.length)} nhóm mẹ · ${so(tatCa.length - goc.length)} nhóm con</span> <span class="badge ${soAn ? 'do' : ''}">${so(soAn)} đang ẩn</span>`;
+  $('qnDem').innerHTML = `<span class="badge">${so(goc.length)} nhóm mẹ · ${so(tatCa.length - goc.length)} nhóm con</span> <span class="badge ${soAn ? 'do' : ''}">${so(soAn)} đang ẩn</span>`
+    + (laQuanTri() ? ` <span class="badge cam">${q ? 'Xoá ô tìm để kéo sắp xếp' : 'Kéo ☰ để sắp xếp'}</span>` : '');
   el.innerHTML = goc.map((g) => {
     const cs = (con[g.id] || []).sort(xep), hien = khop(g) ? cs : cs.filter(khop);
     if (!khop(g) && !hien.length) return '';
     const mo = !!q || !QN.dong.has(g.id), conAn = cs.filter((c) => c.an).length;
-    return `<div class="qn-the${g.an ? ' da-an' : ''}">
-      <div class="qn-me">
+    return `<div class="qn-the${g.an ? ' da-an' : ''}" data-keo="${g.id}">
+      <div class="qn-me">${tay(g)}
         <span class="qn-mo"${cs.length ? ` data-mo="${g.id}"` : ''}>${cs.length ? (mo ? '▼' : '▶') : ''}</span>
         <div class="qn-ten"${cs.length ? ` data-mo="${g.id}"` : ''}><b>${esc(g.ten)}</b>
           <small>${so(DEM[g.id] || 0)} sản phẩm${cs.length ? ` · ${cs.length} nhóm con` : ''}${conAn && !g.an ? ` · <span class="do">${conAn} con đang ẩn</span>` : ''}</small></div>
         ${nr(g)}${kn(g)}<span class="qn-tt${g.an ? ' an' : ''}">${g.an ? 'Đang ẩn' : 'Đang hiện'}</span>${sw(g)}</div>
-      ${mo && hien.length ? `<div class="qn-con">${hien.map((c) => `<div class="qn-dong${c.an || g.an ? ' da-an' : ''}">
+      ${mo && hien.length ? `<div class="qn-con">${hien.map((c) => `<div class="qn-dong${c.an || g.an ? ' da-an' : ''}" data-keo="${c.id}">${tay(c)}
           <span class="qn-ten-con" title="${esc(c.ten)}">${esc(c.ten)}</span>${nr(c)}<span class="qn-so">${so(DEM[c.id] || 0)}</span>${kn(c)}${sw(c, g.an)}</div>`).join('')}</div>` : ''}
     </div>`;
   }).join('') || trongK('Không có nhóm nào khớp');
+  el.onpointerdown = keo ? keoNhom : null;
+}
+// KÉO THẢ NHÓM (anh Hải 16/12, chỉ admin): giữ ☰ kéo — nhóm mẹ đổi chỗ với nhóm mẹ, nhóm con trong cùng nhóm mẹ.
+// Pointer events -> chạy cả chuột lẫn cảm ứng điện thoại; gần mép trên / dưới thì tự cuộn. Thả ra là lưu cả dãy cùng cấp (sp_nhom_xep), lỗi thì vẽ lại thứ tự cũ.
+function keoNhom(e) {
+  const tay = e.target.closest('.qn-keo'); if (!tay || e.button > 0 || $('qlNhom').classList.contains('dang-luu')) return;
+  const muc = tay.closest('[data-keo]'), hop = muc.parentElement, cuon = $('lopQl');
+  const dsId = () => [...hop.children].filter((c) => c.dataset.keo).map((c) => +c.dataset.keo);
+  const truoc = dsId().join(',');
+  e.preventDefault();   // KHÔNG setPointerCapture: dời phần tử trong trang làm mất capture -> không nhận lần thả. Nghe trên cửa sổ.
+  muc.classList.add('dang-keo'); document.body.classList.add('keo-nhom');
+  let x = e.clientX, y = e.clientY;
+  const dich = () => {
+    let d = document.elementFromPoint(x, y); d = d && d.closest('[data-keo]');
+    while (d && d.parentElement !== hop) d = d.parentElement && d.parentElement.closest('[data-keo]');   // nhóm mẹ: bỏ qua dòng con bên trong
+    if (!d || d === muc) return;
+    const ds = [...hop.children]; hop.insertBefore(muc, ds.indexOf(muc) < ds.indexOf(d) ? d.nextSibling : d);
+  };
+  const tuCuon = setInterval(() => { const r = cuon.getBoundingClientRect(), b = y < r.top + 70 ? -14 : y > r.bottom - 70 ? 14 : 0; if (b) { cuon.scrollTop += b; dich(); } }, 30);
+  const di = (ev) => { if (ev.pointerId !== e.pointerId) return; x = ev.clientX; y = ev.clientY; dich(); };
+  const tha = async (ev) => {
+    if (ev.pointerId !== e.pointerId) return;
+    clearInterval(tuCuon); removeEventListener('pointermove', di); removeEventListener('pointerup', tha); removeEventListener('pointercancel', tha);
+    muc.classList.remove('dang-keo'); document.body.classList.remove('keo-nhom');
+    const ids = dsId(); if (ids.join(',') === truoc) return;
+    const cu = ids.map((id) => NHOM[id].thu_tu);
+    ids.forEach((id, i) => { NHOM[id].thu_tu = i + 1; });
+    $('qlNhom').classList.add('dang-luu');   // khoá kéo tiếp tới khi lưu xong
+    try { await api('/rest/v1/rpc/sp_nhom_xep', { method: 'POST', body: { p_ids: ids } }); toast('Đã lưu thứ tự nhóm'); veNhom(); }
+    catch (err) { ids.forEach((id, i) => { NHOM[id].thu_tu = cu[i]; }); toast('Lỗi: ' + err.message); }
+    finally { if ($('qlNhom')) { $('qlNhom').classList.remove('dang-luu'); veNhomQl(); } }
+  };
+  addEventListener('pointermove', di); addEventListener('pointerup', tha); addEventListener('pointercancel', tha);
 }
 $('nutQl').onclick = () => { $('lopQl').hidden = false; document.body.style.overflow = 'hidden'; veQl(); };
 function dongQl() { if (!boSuaRieng()) return; $('lopQl').hidden = true; document.body.style.overflow = $('lopCt').hidden ? '' : 'hidden'; KHQ.moi = null; QN.sua = null; }
@@ -1734,7 +1859,7 @@ async function veNhatKy() {
 // khách tự đổi mật khẩu: bấm tên mình ở thanh trên
 $('tenNguoi').style.cursor = 'pointer';
 $('tenNguoi').onclick = () => {
-  if (!laKhachTk()) return;
+  if (!laKhachTk() || xemNhu()) return;
   const k = khachTk();
   $('lopQl').hidden = false; document.body.style.overflow = 'hidden';
   $('hopQl').innerHTML = `<div class="ql-dau"><button class="dong" onclick="dongQl()" title="Quay lại">‹</button><b>Tài khoản của bạn</b></div>
@@ -1753,11 +1878,20 @@ $('tenNguoi').onclick = () => {
 
 // ── KHỞI ĐỘNG ──
 async function batDau() {
-  if (taiKhoan()) {   // thẻ phiên còn hiệu lực? (hết hạn 30 ngày / bị khoá / đăng xuất nơi khác -> bỏ)
-    try { const t = await api('/rest/v1/rpc/sp_toi', { method: 'POST', body: {} }); if (!t) localStorage.removeItem('spThe'); }
+  if (taiKhoanGoc()) {   // thẻ phiên còn hiệu lực? (hết hạn 30 ngày / bị khoá / đăng xuất nơi khác -> bỏ). Kiểm bằng thẻ GỐC kể cả lúc đang xem như
+    try { const t = await api('/rest/v1/rpc/sp_toi', { method: 'POST', body: {}, headers: hdGoc() }); if (!t) localStorage.removeItem('spThe');
+      else if (t.vai_tro && t.vai_tro !== taiKhoanGoc().vai_tro) localStorage.setItem('spThe', JSON.stringify(Object.assign(taiKhoanGoc(), { vai_tro: t.vai_tro }))); }
     catch (e) { if (!/fetch|network/i.test(e.message)) localStorage.removeItem('spThe'); }
   }
-  if (khachTk() && laKhach()) {   // thẻ khách còn hiệu lực? (hết 90 ngày / bị khoá / đặt lại mật khẩu -> bỏ)
+  const xn = docLs('spXemNhu');
+  if (xn && !laAdminGoc()) localStorage.removeItem('spXemNhu');   // hết là admin / đã đăng xuất -> bỏ xem như
+  else if (xn && xn.kieu !== 'an' && !(Date.now() - (xn.luc || 0) < 6 * 3600e3)) {   // thẻ xem như sống 12 tiếng -> quá 6 tiếng xin thẻ mới
+    try { const j = await api('/rest/v1/rpc/sp_xem_nhu', { method: 'POST', body: { p_kieu: xn.kieu, p_loai: xn.loai || null }, headers: hdGoc() });
+      localStorage.setItem('spXemNhu', JSON.stringify(Object.assign(xn, { the: j.the, luc: Date.now() }))); }
+    catch (e) { if (!/fetch|network/i.test(e.message)) { localStorage.removeItem('spXemNhu'); toast('Đã thoát Xem như: ' + e.message); } }
+  }
+  veXemNhu();
+  if (khachTk() && laKhach() && !xemNhu()) {   // thẻ khách còn hiệu lực? (hết 90 ngày / bị khoá / đặt lại mật khẩu -> bỏ)
     try { const t = await api('/rest/v1/rpc/sp_kh_toi', { method: 'POST', body: {} });
       if (!t) localStorage.removeItem('spKh'); else localStorage.setItem('spKh', JSON.stringify(Object.assign(khachTk(), t))); }
     catch (e) { if (!/fetch|network/i.test(e.message)) localStorage.removeItem('spKh'); }
@@ -1766,15 +1900,16 @@ async function batDau() {
   Object.keys(MAU).forEach((k) => delete MAU[k]); if (!laQuanTri()) { S.ncc = ''; nccHienChon(); } if (!laQuanLy()) { S.ql = ''; $('o-ql').value = ''; S.chonNhieu = false; S.daChon.clear(); $('thanhChon').hidden = true; }
   $('dangNhap').hidden = true; $('app').hidden = false;
   $('tenNguoi').textContent = tk ? tk.ten : ktk ? `${ktk.ten} · ${ktk.loai_ten}` : '';
-  $('nutDn').hidden = !!tk || !!ktk; $('nutDn').textContent = 'Đăng nhập';
-  $('nutThoat').hidden = kh && !ktk; $('nutThoat').textContent = tk || ktk ? 'Đăng xuất' : 'Thoát';
+  $('nutDn').hidden = !!tk || !!ktk || !!xemNhu(); $('nutDn').textContent = 'Đăng nhập';
+  $('nutThoat').hidden = (kh && !ktk) || !!xemNhu(); $('nutThoat').textContent = tk || ktk ? 'Đăng xuất' : 'Thoát';
+  if (xemNhu()) $('tenNguoi').textContent = '';
   $('nutQl').hidden = !laQuanLy(); $('o-ql').hidden = !laQuanLy(); $('o-ncc').hidden = !laQuanTri(); $('nutChon').hidden = !laQuanLy(); $('nutThem').hidden = !laQuanTri();
   $('o-kho').hidden = kh; $('sxTon').hidden = kh; if (kh && S.sx === 'ton') { S.sx = 'moi'; $('o-sx').value = 'moi'; }
   const coGia = !kh || !!ktk;   // khách chưa đăng nhập không có giá -> bỏ sắp xếp theo giá
   [...$('o-sx').options].forEach((o) => { if (/^gia/.test(o.value)) o.hidden = !coGia; });
   if (!coGia && /^gia/.test(S.sx)) { S.sx = 'moi'; $('o-sx').value = 'moi'; }
   try { await taiNen(); } catch (e) { $('dem').innerHTML = `<span style="color:var(--do)">Lỗi: ${esc(e.message)}</span>`; return; }
-  if (!tk && !kh && !CN.length) { localStorage.removeItem('spMk'); hienCong(false); $('maLoi').textContent = 'Mã vào đã đổi — hỏi quản lý mã mới'; return; }
+  if (!tk && !kh && !CN.length && !xemNhu()) { localStorage.removeItem('spMk'); hienCong(false); $('maLoi').textContent = 'Mã vào đã đổi — hỏi quản lý mã mới'; return; }
   await taiLai();
   ghiLuot('vao');
   // mở thẳng link #sp=…: chèn trang danh sách phía trước để nút ✕ / Esc / Back quay về danh sách, không thoát khỏi app

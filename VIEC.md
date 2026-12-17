@@ -45,6 +45,7 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | Nhóm + sản phẩm tự thêm, khung ảnh ngang `supabase-schema-sp-rieng.sql` + index.html v19 | **ĐÃ CHẠY / LÊN WEB** 15/12 ~10:50 | bản mới nhất của `sp_lam_moi_mau`, `sp_tu_an_hang_moi`, `sp_luu_tuy_chinh`, `sp_luu_nhieu`, view `sp_mau_v`, `sp_kh_mau` |
 | Kéo thả sắp xếp nhóm + Xem như `supabase-schema-sp-xem-nhu.sql` + Edge + index.html v21 | **ĐÃ CHẠY / DEPLOY / LÊN WEB** 16/12 ~17:15 | bản mới nhất của `sp_tk`, `sp_kh_ctx`, `sp_doi_mat_khau`, `sp_ghi_luot`, view `sp_kh_nhom` |
 | Thành phần bộ combo `supabase-schema-sp-combo-tp.sql` + index.html v22 | **ĐÃ CHẠY / LÊN WEB** 16/12 ~17:50 | hàm `sp_combo_tp` (chỉ đọc) |
+| Khách không thấy số tồn, giá lẻ + sỉ cho nhân viên, lọc kích thước theo nhóm `supabase-schema-sp-si-ton-kt.sql` + index.html v23 | **ĐÃ CHẠY / LÊN WEB** 17/12 ~09:00 | bản mới nhất của view `sp_mau_v`, `sp_kh_mau`, `sp_kh_hang`; hàm `sp_dem_tt_nhom`, `sp_kh_dem_tt_nhom` |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -131,6 +132,11 @@ không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừn
 (vd "Compostie" / "Composite", "sứ" / "Sứ thường" vẫn tách — sửa trên Kiot). Đếm cho ô lọc: `sp_dem_tt()` (nhân viên / quản lý, theo quyền như sp_dem_nhom) và
 `sp_kh_dem_tt()` (khách, từ sp_kh_mau). Trang lọc `chat_lieu=cs.{"…"}`. Đo 15/12: 598 sp có chất liệu (27 giá trị), 1.795 sp có kích thước (700 giá trị).
 
+**Giá sỉ, tồn khách, kích thước theo nhóm (17/12, `supabase-schema-sp-si-ton-kt.sql`):** (a) `ton_kb` ở `sp_kh_mau` / `sp_kh_hang` luôn NULL → khách + mọi nhóm đại lý chỉ còn `con_hang` (thay phần "tồn tổng" ở các đoạn trên).
+(b) Giá sỉ = bảng giá Kiot tên chứa "sỉ chung" (hoặc tên cũ "đại lí chung") — hàm trang `laBangSi`; nhân viên / quản lý thấy thẳng ở ô lưới (dòng "Sỉ: …"), khung giá và bảng mẫu; bảng giá khác (đại lý chiến lược) vẫn bấm "Xem".
+(c) Bảng "Tất cả mẫu": Mẫu (mã ở dưới) · Giá lẻ · Giá sỉ · Tổng tồn · 3 kho; chọn 1 mẫu thì vẫn đủ bảng + tô dòng (bỏ chữ "(1 khớp)"); chọn dở thuộc tính → "Các mẫu theo lựa chọn 3 / 12 mẫu". Khung kho + Thành phần bộ cũng để Tổng tồn trước.
+(d) Ô Kích thước / Chất liệu chỉ ra giá trị của nhóm đang chọn (`sp_dem_tt_nhom()` / `sp_kh_dem_tt_nhom()` trả jsonb theo nhóm, trang cộng lên nhóm mẹ); chưa chọn nhóm thì ô Kích thước liệt kê NHÓM để bấm, gõ chữ vẫn tìm mọi nhóm; đổi sang nhóm không có cỡ đang lọc → tự bỏ lọc.
+
 **Nhóm + sản phẩm TỰ THÊM (15/12, `supabase-schema-sp-rieng.sql`)** = thứ duy nhất nhập dữ liệu tại Catalog, KHÔNG có mã Kiot, không giá (hiện "Giá liên hệ"), không tồn. Hàng Kiot vẫn chỉ sửa trên Kiot.
 `sp_rieng` (id từ 9.000.000.000.001, ten, nhom_id, anh [url], mo_ta chữ thường, khoa uuid chống tạo trùng) → `sp_rieng_vao_mau()` chép vào `sp_mau` (cột `rieng`), gọi cuối `sp_lam_moi_mau()` nên
 đồng bộ Kiot không làm mất. Nhóm tự thêm = `sp_nhom.rieng` (cùng dải id, nằm riêng hoặc trong nhóm Kiot; chỉ xoá được khi trống). Ghi: `sp_rieng_luu / sp_rieng_xoa / sp_nhom_rieng_luu / sp_nhom_rieng_xoa` (CHỈ ADMIN, có nhật ký; nút Ngang / Vuông thì vai trò sua vẫn bấm được).
@@ -168,14 +174,19 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 
 6. **Anh thử v21 trên máy thật bằng tài khoản admin**: kéo thả nhóm trên ĐIỆN THOẠI THẬT (máy ảo đã chạy cả chuột lẫn cảm ứng), Xem như từng vai.
 
+7. **Thử thật v23 bằng mã vào nhân viên** (phiên 17/12 ở máy Mac không có mã vào, phần nhân viên chạy dữ liệu thật qua máy chủ giả): giá sỉ trên ô, bảng mẫu, "Kiểm tồn ngay"; thẻ khách đại lý thật.
+
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
+- **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
+  Đúng nhất: tạo lại thành combo từ mã lẻ trên Kiot. Hoặc anh cho Claude làm tròn xuống với đơn vị "bộ".
+- **(17/12) 24 mã có giá sỉ CAO HƠN giá lẻ trên Kiot** (nhân viên giờ nhìn thấy): SP006001, 6002, 6004, 6007, 6008, 6009, 6010, 6011, 6014, 6951, 6952, 6955 (giá lẻ = 0), 6956, 5274, 6462 (đèn);
+  SP003814, 3817, 3818, 5145, 5153, 2986, 4986, 5049, 6714 (tượng) → sửa trên Kiot.
 - **(16/12) Nhóm khách "Đại lý" đang KHÔNG có giá**: Kiot đã đổi tên "Bảng giá đại lí chung" → "Bảng giá sỉ chung" (2.411 sp có giá trong bảng mới, bảng cũ không còn)
   nhưng nhóm Đại lý vẫn trỏ bảng cũ. Chưa có tài khoản khách nào nên chưa ai bị ảnh hưởng. Sửa: Quản lý → Khách hàng → nhóm Đại lý chọn "Bảng giá sỉ chung"
   (thao tác NGUY, chỉ admin) — Claude không tự đổi vì là chuyện giá, chờ anh xác nhận đúng là đổi tên chứ không phải bảng khác. CTV vẫn chưa có bảng giá.
 - **2 bản thư mục**: `D:\catalog-sp` (anh dặn để ngoài Desktop) và `C:\Users\HP\Desktop\catalog-sp` (giống hệt lúc 14:53; anh đang mở bản này).
   Phiên 10/12 chiều sửa + đẩy từ bản Desktop; bản D: đang CŨ hơn và chưa nối remote. Giữ bản nào? Bản còn lại xoá để khỏi sửa nhầm.
-- **Giá đại lý**: từ khi dùng mã vào chung, AI CÓ MÃ cũng xem được (ẩn sau nút "Xem", không vào "Chép thông tin gửi khách").
-  Mã ngắn + dễ lộ (nhân viên nghỉ việc vẫn nhớ). Có cần chỉ tài khoản quản lý mới thấy giá đại lý không?
+- **Mã vào chung dễ lộ**: từ 17/12 ai có mã vào cũng thấy NGAY giá sỉ (chị chốt nhân viên xem được). Mã ngắn, nhân viên nghỉ việc vẫn nhớ → nên đổi mã định kỳ?
 - **Ảnh thu nhỏ qua wsrv.nl** (dịch vụ ngoài, miễn phí): chỉ gửi URL ảnh công khai của Kiot. Phương án B nếu anh không muốn phụ thuộc:
   job GitHub Actions tự làm ảnh nhỏ (sharp ghim phiên bản) lưu bucket Storage `sp-anh`.
 - **Bảng giá CTV**: Kiot chỉ có 2 bảng giá (ĐL chung, ĐL chiến lược) → nhóm CTV đang "Liên hệ". Tạo bảng giá CTV trên Kiot hay cho CTV dùng bảng ĐL chung?
@@ -239,6 +250,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 16/12/2026 (anh Hải): "admin có thể kéo thả để sắp xếp nhóm hàng" + "admin có 1 nút chuyển đổi giữa view as khách hàng, view as đại lý, hay bất kì nhóm người nào,
   view phải chuẩn, tham khảo bên mkt app". Claude chọn: thứ tự áp cho MỌI chế độ (cả khách); Xem như gồm cả vai "Quản lý vai sửa" + "Nhân viên"; giống app MKT ở chỗ
   nút theo quyền gốc (luôn thoát được), giữ qua F5, cả nút sửa / tab cũng theo vai đang xem; khác app MKT: chuẩn ở CSDL bằng thẻ phiên thật, không chỉ lọc ở trang.
+- 16/12/2026 17:46 (chị, anh Hải chuyển 17/12): nhân viên xem CẢ giá lẻ + giá sỉ; KHÁCH + mọi ĐẠI LÝ không thấy số tồn, chỉ Còn hàng / Hết hàng (thay luật 11/12 "khách thấy tồn tổng");
+  lọc kích thước chạy theo từng nhóm hàng, không xổ hết; bảng mẫu có cột Tổng tồn trước rồi tới từng cơ sở; chữ "(1 khớp)" khó hiểu → bỏ. Claude chọn: bảng giá đại lý chiến lược vẫn ẩn sau nút "Xem".
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -360,3 +373,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   SP008005 "Chưa đủ bộ" thiếu Văn Thù + Phổ Hiền; đổi kho xét trong kho; bấm dòng mở tượng lẻ; không lỗi JS. Tự sửa trong lúc thử: (a) bộ hết sạch cả 3 tượng cũng hiện "Thiếu: cả 3" → để "Hết hàng";
   (b) điện thoại bảng tràn ngang che cột Đủ cho → ẩn Mã + kho. Ghi nhận: 17:25–17:38 tài khoản hoanghai đang dùng thật "Xem như" (7 dòng nhật ký, không phải Claude).
   Tên tượng lấy từ Kiot nên có bộ ra tên dài ("Quan Âm Hán Bạch Ngọc Cam") khi tên các tượng trên Kiot đặt không cùng kiểu. CHƯA kiểm: ô "Thiếu" trên lưới điện thoại (ảnh chụp nhầm trang), điện thoại thật.
+- 17/12/2026 ~09:00 (phiên Catalog trên máy Mac, Monsieur Claude): v23 — 6 yêu cầu của chị (mục 5b, thiết kế mục 3). SQL chạy qua kết nối Supabase (migration `sp_si_ton_kich_thuoc_theo_nhom`).
+  Kiểm tồn bộ: 250 / 250 combo khớp cách tính đã chốt (min tượng lẻ, gộp 3 kho), 0 combo thiếu công thức, 126 còn ≥ 1 bộ, 32 bộ có tổng > cộng từng kho (ghép chéo kho — đúng); chỉ tính lại trong CSDL, KHÔNG hỏi lại Kiot trực tiếp.
+  Lộ ra 3 bộ không phải combo có tồn lẻ phần + 24 mã giá sỉ > giá lẻ (mục 5). Kiểm khoá công khai: ton_kb rỗng ở mọi sp, khách đọc sp_mau_v / sp_hang / sp_dem_tt_nhom → 0 dòng. Chrome không giao diện máy tính 1366 + điện thoại 390:
+  khách dữ liệu thật, nhân viên dữ liệu thật qua máy chủ giả (máy này không có mã vào) — không lỗi JS, không ghi lượt xem. Tự sửa trong lúc thử: bảng 8 cột che mất 2 kho → đưa mã xuống dưới tên mẫu; giá điện thoại rớt 2 dòng.
+  CHƯA kiểm: mã vào thật, thẻ đại lý thật, điện thoại thật.

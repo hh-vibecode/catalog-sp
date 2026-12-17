@@ -45,6 +45,7 @@ button{cursor:pointer}
 .ncc-ds .muc span.so{flex:none;color:var(--nhat);font-variant-numeric:tabular-nums}
 .ncc-ds .muc.bat,.ncc-ds .muc:hover{background:var(--cam-nen)}
 .ncc-ds .muc.chon span:first-child{color:var(--cam-dam);font-weight:600}
+.ncc-ds .dau-ds{height:32px;line-height:32px;padding:0 12px;color:var(--phu);font-size:12px;font-weight:700;border-bottom:1px solid var(--vien);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ncc-ds .trong-ds{height:36px;line-height:36px;padding:0 12px;color:var(--nhat);font-size:13px}
 select.chon.bat{border-color:var(--cam);background:var(--cam-nen);color:var(--cam-dam)}
 select.chon{height:34px;border:1px solid var(--vien);border-radius:6px;background:#fff;padding:0 8px;font-weight:500;color:var(--chu)}
@@ -149,6 +150,9 @@ main{flex:1;min-width:0;padding:16px 16px 60px}
 .the .gia .chua{color:var(--nhat);font-weight:500;font-size:13px}
 .the .xem{display:flex;align-items:center;justify-content:center;height:34px;margin-top:8px;border-radius:4px;background:var(--cam-nen);color:var(--cam);font-weight:600;font-size:13.5px}
 .the:hover .xem{background:var(--cam);color:#fff}
+.the .gia-si{font-size:12px;line-height:18px;height:18px;color:var(--phu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.the .gia-si b{color:var(--dam);font-weight:700}
+.the .gia-si .gia-ngan{display:none}
 .ton-nho{font-size:12px;font-weight:700;line-height:18px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .tp-bo tr.tp-han td:first-child b,.tp-bo tr.tp-thieu td:first-child b{color:var(--do)}
 .tp-bo tr.tp-thieu td{background:#fef2f2}
@@ -231,6 +235,12 @@ table.bang tr.click:hover td{background:#fafafa}
 table.bang tr.ngung td{color:var(--nhat)}
 .chu-het{color:var(--do);font-weight:700}
 .chu-con{color:var(--xanh);font-weight:700}
+table.bang-mau td small{display:block;color:var(--nhat);font-size:11.5px;line-height:15px}   /* mã nằm dưới tên mẫu: đủ chỗ cho 2 giá + tổng tồn + 3 kho */
+table.bang-mau th,table.bang-mau td,table.tp-bo th,table.tp-bo td{padding-left:5px;padding-right:5px}
+table.bang-mau th,table.tp-bo th{font-size:11.5px}
+table.bang-mau th,table.bang-mau td{padding-left:4px;padding-right:4px}
+table.bang-mau td{font-size:12.5px}
+@media (max-width:600px){table.bang-mau th,table.bang-mau td{padding-left:3px;padding-right:3px}table.bang-mau td{font-size:12px}table.bang-mau th{font-size:11px}}   /* Mẫu · Giá lẻ · Giá sỉ · Tổng tồn vừa 1 màn, kho vuốt ngang */
 .cuon{overflow:auto;max-height:360px}
 .mo-ta{font-size:14px;line-height:1.65;overflow-wrap:anywhere;color:var(--chu)}
 .mo-ta img{max-width:100%;height:auto}
@@ -319,6 +329,11 @@ body.keo-nhom,body.keo-nhom *{cursor:grabbing!important;user-select:none!importa
 .gia-kh .k{color:var(--phu)}
 .gia-kh .v{font-weight:700;color:var(--dam);font-variant-numeric:tabular-nums}
 .gia-kh .v.do{color:var(--do);font-size:24px}
+.gia-kh .v.si{font-size:20px}
+.gia-nv{margin-bottom:10px}
+.gia-nv,.gia-nv+.luoi-tt{grid-template-columns:104px minmax(0,1fr)}
+@media (max-width:600px){.gia-nv,.gia-nv+.luoi-tt{grid-template-columns:68px minmax(0,1fr);column-gap:8px}.gia-nv .v{white-space:nowrap}.gia-nv .v.do{font-size:19px}.gia-nv .v.si{font-size:17px}}
+.gia-nv .v .chua{color:var(--nhat);font-size:15px;font-weight:500}
 .moi-dn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;padding:12px 14px;border:1px dashed var(--cam);border-radius:var(--bo);background:var(--cam-nen);color:var(--cam);font-weight:600}
 /* QUẢN LÝ: trang riêng toàn màn, tab ngang, khung trắng đặt cạnh nhau, thoáng */
 #lopQl{background:var(--nen);padding:0;display:block}
@@ -443,8 +458,8 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
   .the .tt{padding:2px 9px 10px}
   .the .ten{font-size:13.5px;min-height:38px}
   .the .gia{font-size:14px}
-  .the .gia .gia-day{display:none}
-  .the .gia .gia-ngan{display:inline}
+  .the .gia .gia-day,.the .gia-si .gia-day{display:none}
+  .the .gia .gia-ngan,.the .gia-si .gia-ngan{display:inline}
   .thanh{flex-wrap:nowrap;overflow-x:auto;margin-right:0;padding-right:10px;scrollbar-width:none}
   .thanh::-webkit-scrollbar{display:none}
   .thanh .gian{display:none}
@@ -556,7 +571,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 22, APP_VERSION = '16/12 17:43';
+const APP_BAN = 23, APP_VERSION = '17/12 08:53';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -589,7 +604,7 @@ const laAdminGoc = () => { const t = taiKhoanGoc(); return !!(t && t.the && t.va
 const xemNhu = () => { const x = docLs('spXemNhu'); return x && x.kieu && laAdminGoc() ? x : null; };
 const maVao = () => { const x = xemNhu(); return x ? (x.kieu === 'nv' ? 'xem-nhu' : '') : maVaoGoc(); };
 const taiKhoan = () => { const x = xemNhu(), t = taiKhoanGoc(); return x ? (x.kieu === 'sua' ? Object.assign({}, t, { vai_tro: 'sua' }) : null) : t; };
-// KHÁCH HÀNG có tài khoản (chị số 7–8, 11/12): thẻ phiên khách ở header x-sp-kh -> view sp_kh_* trả giá nhóm mình + khoảng giá lẻ + tồn tổng
+// KHÁCH HÀNG có tài khoản (chị số 7–8, 11/12): thẻ phiên khách ở header x-sp-kh -> view sp_kh_* trả giá nhóm mình + khoảng giá lẻ (từ 17/12 KHÔNG trả số tồn, chỉ còn / hết)
 const khachTk = () => { const x = xemNhu(); return x ? (x.kieu === 'kh' ? { the: x.the, ten: 'Xem thử', ten_dn: '', loai: x.loai, loai_ten: x.loai_ten } : null) : docLs('spKh'); };
 const hdVao = () => {
   const x = xemNhu();
@@ -805,7 +820,7 @@ function veNhom() {
     + ds.map((n) => `<button class="chip${S.nhom === n.id ? ' bat' : ''}" data-n="${n.id}">${esc(n.ten)}</button>`).join('');
 }
 function chonNhom(id) {
-  S.nhom = id || null;
+  S.nhom = id || null; ttTheoNhom();
   if (S.nhom && !moNhom.has(S.nhom)) { moNhom.add(S.nhom); localStorage.setItem('spMoNhom', JSON.stringify([...moNhom])); }
   veNhom(); dongBen(); taiLai();
 }
@@ -859,8 +874,8 @@ async function taiTiep() {
   S.dangTai = true; const luot = S.luot;
   $('cuoi').innerHTML = '<span class="xoay"></span>';
   try {
-    const [bang, sel] = laKhach() ? ['sp_kh_mau', 'mau_id,ten,ma,nhom_duong,so_bien_the,so_anh,anh,gia_min,gia_max,con_hang,noi_bat,ton_kb,rieng']
-      : ['sp_mau_v', 'mau_id,ten,ma,nhom,nhom_duong,so_bien_the,so_anh,anh,gia_min,gia_max,ton_tong,ton_cn,dang_ban,an,noi_bat,cho_duyet,nhom_an,rieng'];
+    const [bang, sel] = laKhach() ? ['sp_kh_mau', 'mau_id,ten,ma,nhom_duong,so_bien_the,so_anh,anh,gia_min,gia_max,con_hang,noi_bat,rieng']
+      : ['sp_mau_v', 'mau_id,ten,ma,nhom,nhom_duong,so_bien_the,so_anh,anh,gia_min,gia_max,ton_tong,ton_cn,dang_ban,an,noi_bat,cho_duyet,nhom_an,rieng,gia_bang'];
     const { d, tong } = await api(`/rest/v1/${bang}?select=${sel}&${locQuery()}&limit=${MOI_TRANG}&offset=${S.trang * MOI_TRANG}`,
       { headers: S.trang === 0 ? { Prefer: 'count=exact' } : {}, dem: true });
     if (luot !== S.luot) return;
@@ -922,6 +937,14 @@ function giaThe(a, b) {   // giá trên ô: máy tính đủ khoảng, điện t
   if (a == null || b == null || a === b) return giaKhoang(a, b);
   return `<span class="gia-day">${tien(a)} – ${tien(b)}</span><span class="gia-ngan">Từ ${tien(a)}</span>`;
 }
+// GIÁ SỈ (chị 16/12: nhân viên nhìn cả giá lẻ + giá sỉ) = bảng giá Kiot "Bảng giá sỉ chung" (tên cũ "đại lí chung"). Nhận theo tên vì shop từng đổi tên bảng.
+const laBangSi = (k) => /(sỉ|đại l[íý]) chung/i.test(k);
+const giaSi = (b) => { const e = Object.entries(b.gia_dl || {}).find(([k]) => laBangSi(k)); return e ? Number(e[1]) || 0 : 0; };   // giá sỉ của 1 mẫu, 0 = chưa có
+function giaSiThe(m) {   // dòng giá sỉ trên ô (nhân viên / quản lý) — luôn có dòng này để các ô thẳng hàng
+  const e = Object.entries(m.gia_bang || {}).find(([k]) => laBangSi(k)), [a, b] = e ? e[1].map(Number) : [];
+  if (m.rieng) return '<div class="gia-si"></div>';
+  return `<div class="gia-si">Sỉ: ${!b ? 'chưa có' : a === b ? `<b>${tien(a)}</b>` : `<b><span class="gia-day">${so(a)} – ${tien(b)}</span><span class="gia-ngan">từ ${tien(a)}</span></b>`}</div>`;
+}
 function theHtml(m) {   // ô sản phẩm kiểu web Kiot: ảnh vuông, tên 2 dòng, giá đỏ, nút cam nhạt; HẾT HÀNG = thẻ đỏ góc ảnh (anh Hải 10/12)
   const t = tonCua(m), kh = laKhach(), chon = S.chonNhieu && S.daChon.has(m.mau_id);
   const het = m.rieng ? false : kh ? !m.con_hang : t <= 0;   // sản phẩm tự thêm: không giá, không tồn
@@ -933,8 +956,8 @@ function theHtml(m) {   // ô sản phẩm kiểu web Kiot: ảnh vuông, tên 2
       ${m.so_anh > 1 ? `<span class="so-anh">${m.so_anh} ảnh</span>` : ''}</div>
     <div class="tt"><div class="ten">${esc(m.ten)}</div>
       <div class="ma">${m.rieng && !kh ? 'Tự thêm' : esc(m.ma)}${m.so_bien_the > 1 ? ` · ${m.so_bien_the} mẫu` : ''}</div>
-      <div class="duoi"><div class="gia">${m.rieng ? '<span class="lh">Giá liên hệ</span>' : giaThe(m.gia_min, m.gia_max)}</div>
-      <div class="ton-nho ${het ? 'het' : 'con'}"${thieu.length ? ` title="Bộ chưa đủ — thiếu: ${esc(thieu.join(', '))}"` : ''}>${m.rieng ? '' : het ? (thieu.length ? 'Thiếu: ' + esc(thieu.join(', ')) : 'Hết hàng') : kh ? (m.ton_kb != null ? 'Còn ' + so(m.ton_kb) : 'Còn hàng') : 'Tồn ' + so(t)}</div></div>
+      <div class="duoi"><div class="gia">${m.rieng ? '<span class="lh">Giá liên hệ</span>' : giaThe(m.gia_min, m.gia_max)}</div>${kh ? '' : giaSiThe(m)}
+      <div class="ton-nho ${het ? 'het' : 'con'}"${thieu.length ? ` title="Bộ chưa đủ — thiếu: ${esc(thieu.join(', '))}"` : ''}>${m.rieng ? '' : het ? (thieu.length ? 'Thiếu: ' + esc(thieu.join(', ')) : 'Hết hàng') : kh ? 'Còn hàng' : 'Tồn ' + so(t)}</div></div>
       <div class="xem">Xem chi tiết</div></div></div>`;
 }
 $('luoi').addEventListener('click', (e) => {
@@ -1031,32 +1054,50 @@ $('o-con').onchange = (e) => { S.con = e.target.value; e.target.classList.toggle
 // ô CHẤT LIỆU / KÍCH THƯỚC gõ để tìm (chị 15/12) — như ô NCC; giá trị = thuộc tính biến thể Kiot (sp_mau.chat_lieu / kich_thuoc), mọi chế độ kể cả khách
 const TT = { cl: { ten: 'chất liệu', ds: [] }, kt: { ten: 'kích thước', ds: [] } };
 let TTK = 'cl', TTI = 0, TTD = [];
+let TTN = [];   // [{n: nhóm, k: 'cl'|'kt', v, s}] đếm theo nhóm của chính sản phẩm, trang tự cộng lên nhóm mẹ
 async function taiTt() {
-  try {
-    const d = await api(laKhach() ? '/rest/v1/rpc/sp_kh_dem_tt' : '/rest/v1/rpc/sp_dem_tt', { method: 'POST', body: {} }) || [];
-    TT.cl.ds = []; TT.kt.ds = [];
-    d.forEach((x) => { if (TT[x.k]) TT[x.k].ds.push({ v: x.v, so: x.so, tim: boDau(x.v) }); });
-  } catch (e) { TT.cl.ds = []; TT.kt.ds = []; }
-  if (!$('ttDs').hidden) ttVe();
+  try { TTN = await api(laKhach() ? '/rest/v1/rpc/sp_kh_dem_tt_nhom' : '/rest/v1/rpc/sp_dem_tt_nhom', { method: 'POST', body: {} }) || []; } catch (e) { TTN = []; }
+  ttGom(); if (!$('ttDs').hidden) ttVe();
+}
+// giá trị chỉ lấy trong NHÓM ĐANG CHỌN (chị 16/12: kích thước chạy theo nhóm hàng, đừng xổ hết)
+function ttGom() {
+  const g = { cl: {}, kt: {} };
+  TTN.forEach((x) => { if (!S.nhom || ((NHOM[x.n] || {}).duong || [x.n]).includes(S.nhom)) g[x.k][x.v] = (g[x.k][x.v] || 0) + x.s; });
+  ['cl', 'kt'].forEach((k) => { TT[k].ds = Object.entries(g[k]).map(([v, s]) => ({ v, so: s, tim: boDau(v) })); });
+  TT.cl.ds.sort((a, b) => b.so - a.so || a.v.localeCompare(b.v, 'vi'));
+  TT.kt.ds.sort((a, b) => a.v.localeCompare(b.v, 'vi', { numeric: true }));
+}
+function ttTheoNhom() {   // đổi nhóm: giá trị đang lọc mà nhóm mới không có thì bỏ lọc (không thì ra danh sách trống khó hiểu)
+  ttGom(); if (TTN.length) ['cl', 'kt'].forEach((k) => { if (S[k] && !TT[k].ds.some((x) => x.v === S[k])) { S[k] = ''; ttHien(k); } });
+}
+function ttNhomCo() {   // nhóm gốc có kích thước: [{id, ten, so kích thước khác nhau}] — hiện khi chưa chọn nhóm
+  const g = {}; TTN.forEach((x) => { if (x.k !== 'kt') return; const goc = ((NHOM[x.n] || {}).duong || [])[0]; if (NHOM[goc]) (g[goc] = g[goc] || new Set()).add(x.v); });
+  return Object.keys(g).map((id) => NHOM[id]).sort(xepNhom).map((n) => ({ nhom: n.id, ten: n.ten, so: g[n.id].size + ' cỡ' }));
 }
 function ttHien(k) { const i = $(k + 'Tim'); i.value = S[k]; i.classList.toggle('co', !!S[k]); $(k + 'Xoa').hidden = !S[k]; }
 function ttChon(k, v) { $('ttDs').hidden = true; if (v !== S[k]) { S[k] = v; taiLai(); } ttHien(k); $(k + 'Tim').blur(); }
 function ttVe() {
   const k = TTK, i = $(k + 'Tim'), q = boDau(i.value.trim()), tu = q.split(/\s+/).filter(Boolean);
-  TTD = (q ? [] : [{ v: '', ten: 'Tất cả ' + TT[k].ten, so: '' }])
-    .concat(TT[k].ds.filter((x) => tu.every((w) => x.tim.includes(w))).map((x) => ({ v: x.v, ten: x.v, so: so(x.so) }))).slice(0, 120);
+  const hoiNhom = k === 'kt' && !S.nhom && !q;   // chưa chọn nhóm, chưa gõ -> mời chọn nhóm; gõ thì vẫn tìm trong mọi nhóm
+  TTD = hoiNhom ? (S.kt ? [{ v: '', ten: 'Tất cả kích thước', so: '' }] : []).concat(ttNhomCo()) : (q ? [] : [{ v: '', ten: 'Tất cả ' + TT[k].ten, so: '' }])
+    .concat(TT[k].ds.filter((x) => tu.every((w) => x.tim.includes(w))).map((x) => ({ v: x.v, ten: x.v, so: so(x.so) }))).slice(0, 200);
   if (TTI >= TTD.length) TTI = 0;
   const ds = $('ttDs');
-  ds.innerHTML = TTD.length ? TTD.map((n, j) => `<div class="muc${j === TTI ? ' bat' : ''}${n.v === S[k] ? ' chon' : ''}" data-j="${j}" title="${esc(n.ten)}"><span>${esc(n.ten)}</span><span class="so">${n.so}</span></div>`).join('')
-    : `<div class="trong-ds">Không có ${TT[k].ten} khớp</div>`;
+  ds.innerHTML = (hoiNhom && TTD.length ? '<div class="dau-ds">Chọn nhóm hàng để xem kích thước</div>' : S.nhom && NHOM[S.nhom] ? `<div class="dau-ds" title="${esc(NHOM[S.nhom].ten)}">${esc(NHOM[S.nhom].ten)}</div>` : '')
+    + (TTD.length ? TTD.map((n, j) => `<div class="muc${j === TTI ? ' bat' : ''}${!n.nhom && n.v === S[k] ? ' chon' : ''}" data-j="${j}" title="${esc(n.ten)}"><span>${esc(n.ten)}</span><span class="so">${n.so}</span></div>`).join('')
+    : `<div class="trong-ds">Không có ${TT[k].ten} khớp</div>`);
   const r = i.getBoundingClientRect(), w = Math.min(Math.max(r.width, 240), innerWidth - 16);
   ds.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; ds.style.top = (r.bottom + 4) + 'px'; ds.style.width = w + 'px';
   ds.hidden = false;
   const b = ds.querySelector('.bat'); if (b) b.scrollIntoView({ block: 'nearest' });
 }
+function ttBam(n) {   // bấm 1 dòng: nhóm -> vào nhóm đó rồi xổ tiếp kích thước của nhóm; giá trị -> lọc
+  if (!n) return;
+  if (n.nhom) { chonNhom(n.nhom); TTI = 0; $('ktTim').value = ''; ttVe(); } else ttChon(TTK, n.v);
+}
 (() => {
   const ds = document.createElement('div'); ds.className = 'ncc-ds'; ds.id = 'ttDs'; ds.hidden = true; document.body.appendChild(ds);
-  ds.addEventListener('mousedown', (e) => { e.preventDefault(); const d = e.target.closest('.muc'); if (d) ttChon(TTK, TTD[+d.dataset.j].v); });
+  ds.addEventListener('mousedown', (e) => { e.preventDefault(); const d = e.target.closest('.muc'); if (d) ttBam(TTD[+d.dataset.j]); });
   ['cl', 'kt'].forEach((k) => {
     const i = $(k + 'Tim');
     i.addEventListener('focus', () => { TTK = k; i.value = ''; TTI = 0; ttVe(); });
@@ -1064,7 +1105,7 @@ function ttVe() {
     i.addEventListener('blur', () => { $('ttDs').hidden = true; ttHien(k); });
     i.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (TTD.length) { TTI = (TTI + (e.key === 'ArrowDown' ? 1 : -1) + TTD.length) % TTD.length; ttVe(); } }
-      else if (e.key === 'Enter') { e.preventDefault(); if (TTD[TTI]) ttChon(k, TTD[TTI].v); }
+      else if (e.key === 'Enter') { e.preventDefault(); ttBam(TTD[TTI]); }
       else if (e.key === 'Escape') { e.stopPropagation(); i.blur(); }
     });
     $(k + 'Xoa').onclick = () => ttChon(k, '');
@@ -1131,7 +1172,7 @@ async function moChiTiet(id, khongDayLichSu) {
       kh ? Promise.resolve(null) : api(`/rest/v1/sp_tuy_chinh?mau_id=eq.${id}`),
       MAU[id] ? Promise.resolve([MAU[id]]) : api(`/rest/v1/${kh ? 'sp_kh_mau' : 'sp_mau_v'}?mau_id=eq.${id}`)])
     : kh ? await Promise.all([   // khách: view sp_kh_* (không tồn số, không giá ĐL, không ghi chú, bỏ ảnh đã ẩn)
-      api(`/rest/v1/sp_kh_hang?mau_id=eq.${id}&select=id,ma,ten,ten_day,thuoc_tinh,anh,gia,don_vi,mo_ta,con_hang,dang_ban,cap_nhat,le_tu,le_den,ton_kb&order=id`),
+      api(`/rest/v1/sp_kh_hang?mau_id=eq.${id}&select=id,ma,ten,ten_day,thuoc_tinh,anh,gia,don_vi,mo_ta,con_hang,dang_ban,cap_nhat,le_tu,le_den&order=id`),
       Promise.resolve(null),
       MAU[id] ? Promise.resolve([MAU[id]]) : api(`/rest/v1/sp_kh_mau?mau_id=eq.${id}`)])
     : await Promise.all([
@@ -1182,11 +1223,11 @@ function khungTp() {
   const ds = CT.tp.filter((r) => r.hang_id === vt.id); if (!ds.length) return '';
   const ng = tenNganTp(ds), it = Math.min(...ds.map((r) => duBo(r, ''))), lech = ds.some((r) => duBo(r, '') > it);
   return `<div class="khoi"><div class="khoi-tieu">Thành phần bộ<span class="gian"></span><span class="badge ${it > 0 ? 'xanh' : 'het'}">${it > 0 ? `Đủ ${so(it)} bộ` : 'Chưa đủ bộ'}</span></div>
-    <div class="cuon"><table class="bang tp-bo"><thead><tr><th>Tượng lẻ</th><th class="tp-ma">Mã</th><th class="so">SL / bộ</th>${CN.map((c) => `<th class="so tp-kho" title="${esc(c.ten)}">${esc(tenKhoNgan(c.ten))}</th>`).join('')}<th class="so">Tổng</th><th class="so">Đủ cho</th></tr></thead><tbody>
+    <div class="cuon"><table class="bang tp-bo"><thead><tr><th>Tượng lẻ</th><th class="tp-ma">Mã</th><th class="so">SL / bộ</th><th class="so">Tổng tồn</th>${CN.map((c) => `<th class="so tp-kho" title="${esc(c.ten)}">${esc(tenKhoNgan(c.ten))}</th>`).join('')}<th class="so">Đủ cho</th></tr></thead><tbody>
     ${ds.map((r) => { const d = duBo(r, ''), lop = d < 1 ? ' tp-thieu' : d === it && lech ? ' tp-han' : '';
-      return `<tr class="click${lop}" onclick="moChiTiet(${r.tp_mau_id})" title="${esc(r.tp_ten_day || r.tp_ten || '')}${r.tp_dang_ban ? '' : ' (ngừng KD)'}"><td><b>${esc(ng[r.tp_id])}</b></td><td class="tp-ma">${esc(r.tp_ma)}</td><td class="so">${so(r.sl)}</td>`
+      return `<tr class="click${lop}" onclick="moChiTiet(${r.tp_mau_id})" title="${esc(r.tp_ten_day || r.tp_ten || '')}${r.tp_dang_ban ? '' : ' (ngừng KD)'}"><td><b>${esc(ng[r.tp_id])}</b></td><td class="tp-ma">${esc(r.tp_ma)}</td><td class="so">${so(r.sl)}</td><td class="so"><b>${so(tonTp(r, ''))}</b></td>`
         + CN.map((c) => { const t = tonTp(r, String(c.id)); return `<td class="so tp-kho">${t ? so(t) : '<span style="color:#d4d4d8">0</span>'}</td>`; }).join('')
-        + `<td class="so"><b>${so(tonTp(r, ''))}</b></td><td class="so">${d < 1 ? '<span class="chu-het">Thiếu</span>' : so(d) + ' bộ'}</td></tr>`; }).join('')}
+        + `<td class="so">${d < 1 ? '<span class="chu-het">Thiếu</span>' : so(d) + ' bộ'}</td></tr>`; }).join('')}
     </tbody></table></div></div>`;
 }
 function denNhom(id) { history.back(); chonNhom(id); }   // bấm nhóm trên đường dẫn trang chi tiết
@@ -1245,10 +1286,13 @@ function veCt() {
   const nhom = NHOM[(m.nhom_duong || []).slice(-1)[0]] || null;
   const { ks, vs } = thuocTinh();
   const hop = bt.filter((b) => khop(b, CT.chon));
+  const dsMau = vt ? bt : hop;   // đã chọn đúng 1 mẫu -> vẫn hiện đủ bảng, tô dòng đang chọn (trước lọc còn 1 dòng "(1 khớp)" khó hiểu — chị 16/12)
+  const tenMau = (b) => tts(b).filter((a) => vs[a.k].length > 1).map((a) => a.v).join(' · ') || nhanBt(b);   // trong bảng: bỏ thuộc tính mẫu nào cũng giống nhau
+  const soTon = (t, lop) => Number(t) ? `<b${lop ? ` class="${lop}"` : ''}>${so(t)}</b>` : '<span style="color:#d4d4d8">0</span>';
   const an = new Set(tc.anh_an || []);
   const u = CT.anh[CT.i];
   const cnTen = (id) => (CN.find((c) => String(c.id) === String(id)) || {}).ten || id;
-  const giaMin = Math.min(...hop.filter((b) => b.gia > 0).map((b) => b.gia)), giaMax = Math.max(...hop.map((b) => b.gia));
+  const bangKhac = vt ? Object.entries(vt.gia_dl || {}).filter(([k]) => !laBangSi(k)) : [];   // bảng giá ngoài giá sỉ chung (đại lý chiến lược…) vẫn bấm Xem
   const tonVt = (b) => CN.map((c) => { const x = (b.ton || {})[c.id] || {}; return { c, t: x.t || 0 }; });
   const html = `
   <div class="hop-dau"><button class="dong" onclick="history.back()" title="Quay lại (Esc)">‹</button>
@@ -1286,31 +1330,32 @@ function veCt() {
       ${CT.rieng ? '<div class="khoi"><div class="khoi-tieu">Giá</div><div class="gia-to"><span class="chua">Liên hệ</span></div></div>' : `<div class="khoi">
         ${vt ? `
           <div class="khoi-tieu">Giá & tồn kho<span class="gian"></span>${vt.dang_ban ? '' : '<span class="badge">Ngừng KD</span>'}</div>
-          ${CT.kh ? giaKhHtml([vt]) : `<div class="gia-to">${vt.gia > 0 ? tien(vt.gia) : '<span class="chua">Chưa có giá</span>'}</div>`}
+          ${CT.kh ? giaKhHtml([vt]) : giaNvHtml([vt])}
           <div class="luoi-tt">
             <span class="k">Mã hàng</span><span class="v">${esc(vt.ma)}${vt.don_vi ? ' · ' + esc(vt.don_vi) : ''}</span>
             ${(vt.thuoc_tinh || []).map((a) => `<span class="k">${esc(a.k.charAt(0) + a.k.slice(1).toLowerCase())}</span><span class="v">${esc(a.v)}</span>`).join('')}
-            ${Object.keys(vt.gia_dl || {}).length ? (CT.moGiaDl ? Object.entries(vt.gia_dl).map(([k, v]) => `<span class="k">${esc(k.replace(/^Bảng giá /i, 'Giá '))}</span><span class="v">${tien(v)}</span>`).join('')
-              : `<span class="k">Giá đại lý</span><span class="v"><button class="nut nho" onclick="CT.moGiaDl=true;veCt()">Xem</button></span>`) : ''}
+            ${bangKhac.length ? (CT.moGiaDl ? bangKhac.map(([k, v]) => `<span class="k">${esc(k.replace(/^Bảng giá (.)/i, (_, c) => c.toUpperCase()))}</span><span class="v">${tien(v)}</span>`).join('')
+              : `<span class="k">Bảng giá khác</span><span class="v"><button class="nut nho" onclick="CT.moGiaDl=true;veCt()">Xem</button></span>`) : ''}
             ${CT.von[vt.id] != null ? `<span class="k">Giá vốn</span><span class="v">${tien(Math.round(CT.von[vt.id]))}</span>` : ''}
           </div>
-          ${CT.kh ? `<div style="margin-top:10px"><span class="badge ${vt.con_hang ? 'xanh' : 'het'}" style="height:28px;font-size:13px;padding:0 12px">${vt.con_hang ? (vt.ton_kb != null ? `Còn ${so(vt.ton_kb)} ${esc(vt.don_vi || '')} (tổng các kho)` : 'Còn hàng') : 'Hết hàng — liên hệ để đặt'}</span></div>`
+          ${CT.kh ? `<div style="margin-top:10px"><span class="badge ${vt.con_hang ? 'xanh' : 'het'}" style="height:28px;font-size:13px;padding:0 12px">${vt.con_hang ? 'Còn hàng' : 'Hết hàng — liên hệ để đặt'}</span></div>`
           : `<table class="bang" style="margin-top:10px"><thead><tr><th>Kho</th><th class="so">Tồn</th></tr></thead><tbody>
+            <tr><td><b>Tổng tồn</b>${vt.loai === 1 ? ' <span class="badge">bộ ghép từ cả 3 kho</span>' : ''}</td><td class="so">${Number(vt.ton_tong) > 0 ? `<span class="chu-con">${so(vt.ton_tong)}</span>` : '<span class="chu-het">Hết</span>'}</td></tr>
             ${tonVt(vt).map((x) => `<tr><td>${esc(x.c.ten)}</td><td class="so">${x.t > 0 ? `<span class="chu-con">${so(x.t)}</span>` : '<span class="chu-het">Hết</span>'}</td></tr>`).join('')}
-            ${vt.loai === 1 ? `<tr><td><b>Gộp 3 kho</b> <span class="badge">combo</span></td><td class="so">${Number(vt.ton_tong) > 0 ? `<span class="chu-con">${so(vt.ton_tong)}</span>` : '<span class="chu-het">Hết</span>'}</td></tr>` : ''}
           </tbody></table>`}`
         : `<div class="khoi-tieu">Giá & tồn kho<span class="gian"></span><span class="badge cam">Chọn ${esc(ks.filter((k) => !CT.chon[k] && vs[k].length > 1).join(', ').toLowerCase() || 'mẫu')} để xem</span></div>
-          ${CT.kh ? giaKhHtml(hop) : `<div class="gia-to">${hop.some((b) => b.gia > 0) ? (giaMin === giaMax ? tien(giaMin) : tien(giaMin) + ' – ' + tien(giaMax)) : '<span class="chua">Chưa có giá</span>'}</div>`}`}
+          ${CT.kh ? giaKhHtml(hop) : giaNvHtml(hop)}`}
         <div class="hang-nut"${CT.kh ? ' hidden' : ''}>
           <button class="nut nho" id="nutKiemTon" onclick="kiemTonNgay()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Kiểm tồn ngay trên Kiot</button>
           <span style="color:var(--nhat);font-size:12px;align-self:center">Số liệu lúc ${gioVN(bt.reduce((a, b) => b.cap_nhat > a ? b.cap_nhat : a, ''))}</span>
         </div>
       </div>`}
       ${khungTp()}
-      ${bt.length > 1 ? `<div class="khoi"><div class="khoi-tieu">Tất cả mẫu${Object.keys(CT.chon).length ? ` (${hop.length} khớp)` : ''}<span class="gian"></span>${Object.keys(CT.chon).length ? `<button class="nut nho" onclick="CT.chon={};CT.vt=null;dungAnh();veCt()">Bỏ chọn</button>` : ''}</div>
-        <div class="cuon"><table class="bang"><thead><tr><th>Mẫu</th><th>Mã</th>${CT.kh && !laKhachTk() ? '' : `<th class="so">${laKhachTk() ? 'Giá của bạn' : 'Giá'}</th>`}${CT.kh ? `<th class="so">Tình trạng</th>` : ''}${(CT.kh ? [] : CN).map((c) => `<th class="so" title="${esc(c.ten)}">${esc(tenKhoNgan(c.ten))}</th>`).join('')}</tr></thead><tbody>
-        ${hop.map((b) => `<tr class="click${vt && vt.id === b.id ? ' bat' : ''}${b.dang_ban ? '' : ' ngung'}" onclick="chonBienThe(${b.id})"><td>${esc(nhanBt(b))}${b.dang_ban ? '' : ' <span class="badge">Ngừng KD</span>'}</td><td>${esc(b.ma)}</td>${CT.kh && !laKhachTk() ? '' : `<td class="so">${b.gia > 0 ? tien(b.gia) : (CT.kh ? 'Liên hệ' : '—')}</td>`}${CT.kh ? `<td class="so">${b.con_hang ? `<span class="chu-con">${b.ton_kb != null ? 'Còn ' + so(b.ton_kb) : 'Còn hàng'}</span>` : '<span class="chu-het">Hết hàng</span>'}</td>` : ''}
-          ${(CT.kh ? [] : CN).map((c) => { const x = (b.ton || {})[c.id] || {}; return `<td class="so">${x.t ? `<b>${so(x.t)}</b>` : '<span style="color:#d4d4d8">0</span>'}</td>`; }).join('')}</tr>`).join('')}
+      ${bt.length > 1 ? `<div class="khoi"><div class="khoi-tieu">${dsMau.length < bt.length ? 'Các mẫu theo lựa chọn' : 'Tất cả mẫu'}<span class="badge">${dsMau.length < bt.length ? `${dsMau.length} / ${bt.length}` : bt.length} mẫu</span><span class="gian"></span>${dsMau.length < bt.length ? `<button class="nut nho" onclick="CT.chon={};CT.vt=null;dungAnh();veCt()">Xem tất cả mẫu</button>` : ''}</div>
+        <div class="cuon"><table class="bang bang-mau"><thead><tr><th>Mẫu</th>${CT.kh ? (laKhachTk() ? '<th class="so">Giá của bạn</th>' : '') + '<th class="so">Tình trạng</th>' : '<th class="so">Giá lẻ</th><th class="so">Giá sỉ</th><th class="so">Tổng tồn</th>'}${(CT.kh ? [] : CN).map((c) => `<th class="so" title="${esc(c.ten)}">${esc(tenKhoNgan(c.ten))}</th>`).join('')}</tr></thead><tbody>
+        ${dsMau.map((b) => `<tr class="click${vt && vt.id === b.id ? ' bat' : ''}${b.dang_ban ? '' : ' ngung'}" onclick="chonBienThe(${b.id})"><td title="${esc(nhanBt(b))}">${esc(tenMau(b))}${b.dang_ban ? '' : ' <span class="badge">Ngừng KD</span>'}<small>${esc(b.ma)}</small></td>${CT.kh
+          ? (laKhachTk() ? `<td class="so">${b.gia > 0 ? tien(b.gia) : 'Liên hệ'}</td>` : '') + `<td class="so">${b.con_hang ? '<span class="chu-con">Còn hàng</span>' : '<span class="chu-het">Hết hàng</span>'}</td>`
+          : `<td class="so">${b.gia > 0 ? tien(b.gia) : '—'}</td><td class="so">${giaSi(b) > 0 ? tien(giaSi(b)) : '—'}</td><td class="so">${soTon(b.ton_tong, 'chu-con')}</td>` + CN.map((c) => `<td class="so">${soTon(((b.ton || {})[c.id] || {}).t)}</td>`).join('')}</tr>`).join('')}
         </tbody></table></div></div>` : ''}
       ${laQuanTri() && CT.ncc ? `<div class="khoi"><div class="khoi-tieu">Nhà cung cấp (theo phiếu nhập Kiot)</div>
         ${CT.ncc.length ? `<table class="bang"><thead><tr><th>NCC</th><th class="so">Số phiếu</th><th class="so">SL nhập</th><th class="so">Nhập cuối</th></tr></thead><tbody>
@@ -1327,6 +1372,11 @@ function veCt() {
     ${CT.rieng ? `<div class="mo-ta tho">${linkTho(bt[0].mo_ta)}</div>` : `<div class="mo-ta">${sachHtml(((vt && vt.mo_ta) ? vt : bt.find((b) => b.mo_ta)).mo_ta)}</div>`}</div>` : ''}`;
   $('hopCt').innerHTML = html;
   vuot($('galChinh'));
+}
+// giá với NHÂN VIÊN / QUẢN LÝ (chị 16/12): giá lẻ + giá sỉ cùng lúc, không phải bấm "Xem"
+function giaNvHtml(ds) {
+  const kh = (g) => { g = g.filter((x) => x > 0); if (!g.length) return '<span class="chua">Chưa có giá</span>'; const a = Math.min(...g), b = Math.max(...g); return a === b ? tien(a) : tien(a) + ' – ' + tien(b); };
+  return `<div class="gia-kh gia-nv"><span class="k">Giá lẻ</span><span class="v do">${kh(ds.map((b) => Number(b.gia)))}</span><span class="k">Giá sỉ</span><span class="v si">${kh(ds.map(giaSi))}</span></div>`;
 }
 // giá với KHÁCH (chị số 7–8): chưa đăng nhập -> mời đăng nhập; có tài khoản -> giá nhóm mình + khoảng giá lẻ khuyến nghị (không phải giá lẻ chính xác)
 function giaKhHtml(ds) {
@@ -1402,7 +1452,7 @@ function chepThongTin() {
     const hop = ban.filter((b) => khop(b, CT.chon));
     (hop.length ? hop : ban).slice(0, 40).forEach((b) => { t += `- ${nhanBt(b)}: ${tien(b.gia)}\n`; });
   }
-  navigator.clipboard.writeText(t.trim()).then(() => { toast('Đã chép thông tin (không kèm tồn / giá đại lý)'); ghiLuot('chep_tt', { mau_id: m.mau_id }); }, () => toast('Không chép được'));
+  navigator.clipboard.writeText(t.trim()).then(() => { toast('Đã chép thông tin (không kèm tồn / giá sỉ)'); ghiLuot('chep_tt', { mau_id: m.mau_id }); }, () => toast('Không chép được'));
 }
 function chepLink() {   // link mở thẳng sản phẩm ở trang KHÁCH (máy khách không có mã -> chỉ thấy ảnh / thông số / giá bán / còn hàng)
   const u = location.origin + location.pathname + '#sp=' + CT.mau.mau_id;
@@ -1602,7 +1652,7 @@ function veNhomTab() {
       catch (err) { toast('Lỗi: ' + err.message); k.disabled = false; } return; }
     if (sua) { QN.sua = +sua.dataset.suaNhom; veNhomTab(); $('lopQl').scrollTop = 0; $('nnTen').focus(); return; }
     if (xoa) { const n = NHOM[+xoa.dataset.xoaNhom]; if (!confirm(`Xoá nhóm "${n.ten}"?`)) return; xoa.disabled = true;
-      try { await api('/rest/v1/rpc/sp_nhom_rieng_xoa', { method: 'POST', body: { p_id: n.id } }); toast('Đã xoá nhóm'); QN.sua = null; if (S.nhom === n.id) S.nhom = null; await taiNen(); veNhomTab(); taiLai(); }
+      try { await api('/rest/v1/rpc/sp_nhom_rieng_xoa', { method: 'POST', body: { p_id: n.id } }); toast('Đã xoá nhóm'); QN.sua = null; if (S.nhom === n.id) { S.nhom = null; ttTheoNhom(); } await taiNen(); veNhomTab(); taiLai(); }
       catch (err) { toast('Lỗi: ' + err.message); xoa.disabled = false; } return; }
     const m = e.target.closest('[data-mo]'); if (!m) return; const id = +m.dataset.mo; QN.dong.has(id) ? QN.dong.delete(id) : QN.dong.add(id); veNhomQl(); };
   $('qlNhom').onchange = async (e) => {

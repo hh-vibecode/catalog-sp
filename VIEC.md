@@ -83,7 +83,7 @@ KHÔNG dùng tài khoản app MKT / Edge `dang-nhap` nữa. Không tạo user Su
 Mã vào + mật khẩu KHÔNG ghi ở repo (public): nằm ở `sp-keys.local.txt` máy anh (`SP_MA_VAO`, `SP_MK_<TÊN ĐN>`).
 - Đổi mã vào: sửa `SP_MA_VAO` trong sp-keys rồi `scripts/tai-khoan.js ma-vao` (máy đang dùng mã cũ tự bị đẩy ra màn nhập mã).
 - Tạo / đặt lại tài khoản: `scripts/tai-khoan.js tao <ten_dn> "<Tên>" <admin|sua>` (sinh mật khẩu ngẫu nhiên vào sp-keys). (Không còn chỗ tự đổi mật khẩu trên trang — anh bỏ 17/12.)
-- Tài khoản đang có: `hoanghai` (Hoàng Hải, admin) · `haiadmin` (Hải Admin, admin — anh nhờ tạo 17/12; mật khẩu ở `tai-khoan-admin.local.txt` trên máy Mac của anh, gitignore).
+- Tài khoản đang có: `hoanghai` (Hoàng Hải, admin) · `admin` (Admin, admin — anh nhờ tạo 17/12; mật khẩu ở `tai-khoan-admin.local.txt` trên máy Mac của anh, gitignore).
 
 **3 chế độ trang:** KHÁCH (không mã: view `sp_kh_mau` / `sp_kh_hang` / `sp_kh_nhom` + rpc `sp_kh_dem`, file `supabase-schema-sp-khach.sql`)
 · NHÂN VIÊN (mã vào: đủ tồn, giá ĐL, kiểm tồn, "Chép link cho khách xem") · QUẢN LÝ (tài khoản: sửa, Chọn nhiều → Ẩn / Hiện / Nổi bật
@@ -382,3 +382,4 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 17/12/2026 ~09:05 (phiên Catalog trên máy Mac, Monsieur Claude): v24 — nút con mắt hiện / ẩn chữ ở cả 7 ô mật khẩu (3 màn vào + 4 ô đổi mật khẩu; gửi form / đổi màn tự ẩn lại). Tạo tài khoản admin `haiadmin` theo lời anh:
   mật khẩu ngẫu nhiên sinh trên máy anh, chỉ gửi bản băm bcrypt lên CSDL. Kiểm Chrome không giao diện: bấm mắt hiện / ẩn đúng, không mất con trỏ, không lỗi JS.
 - 17/12/2026 ~09:15 (phiên Catalog trên máy Mac, Monsieur Claude): v25 — bỏ khung Đổi mật khẩu (quản lý + khách); con mắt còn ở 3 màn đăng nhập. Chỉ đổi giao diện.
+- 17/12/2026 (phiên Catalog trên máy Mac, Monsieur Claude): đổi tên tài khoản `haiadmin` → `admin` theo lời anh (mật khẩu giữ nguyên).

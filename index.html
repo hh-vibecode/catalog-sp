@@ -64,7 +64,7 @@ select.chon{height:34px;border:1px solid var(--vien);border-radius:6px;backgroun
 #dangNhap label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
 #dangNhap input{width:100%;height:40px;border:1px solid var(--vien);border-radius:6px;padding:0 12px}
 #dangNhap input:focus{outline:none;border-color:var(--cam)}
-#dangNhap .o-mk input,.sua .o-mk .o-nhap{padding-right:44px}
+#dangNhap .o-mk input{padding-right:44px}
 .o-mk{position:relative;display:block}
 .o-mk .mat{position:absolute;right:0;top:0;bottom:0;width:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--nhat);cursor:pointer;padding:0}
 .o-mk .mat:hover,.o-mk .mat.hien{color:var(--cam)}
@@ -579,7 +579,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 24, APP_VERSION = '17/12 09:02';
+const APP_BAN = 25, APP_VERSION = '17/12 09:04';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -1820,20 +1820,11 @@ async function xoaRieng(id, nut) {
   } catch (e) { toast('Lỗi: ' + e.message); nut.disabled = false; }
 }
 
-// ── tab Tài khoản (mật khẩu của mình) ──
+// ── tab Tài khoản (bỏ đổi mật khẩu — anh Hải 17/12) ──
 function veTaiKhoanQl() {
   const tk = taiKhoan() || {};
   $('qlThan').innerHTML = `<div class="ql-luoi hai">${khung('Tài khoản của tôi', `<div class="ql-dong"><span>Tên</span><b>${esc(tk.ten || '')}</b></div>
-      <div class="ql-dong"><span>Tên đăng nhập</span><b>${esc(tk.ten_dn || '')}</b></div><div class="ql-dong"><span>Quyền</span><b>${tk.vai_tro === 'admin' ? 'Admin' : 'Quản lý'}</b></div>`)}
-    ${khung('Đổi mật khẩu', `<div class="sua"><label for="mkCu">Mật khẩu hiện tại</label><span class="o-mk"><input id="mkCu" autocapitalize="none" spellcheck="false" type="password" autocomplete="current-password" class="o-nhap"><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
-      <label for="mkMoi">Mật khẩu mới</label><span class="o-mk"><input id="mkMoi" autocapitalize="none" spellcheck="false" type="password" autocomplete="new-password" class="o-nhap" placeholder="ít nhất 6 ký tự"><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
-      <div class="hang-nut"><button class="nut chinh" id="mkLuu">Đổi mật khẩu</button></div></div>`)}</div>`;
-  $('mkLuu').onclick = async () => {
-    const nut = $('mkLuu'); nut.disabled = true;
-    try { await api('/rest/v1/rpc/sp_doi_mat_khau', { method: 'POST', body: { p_cu: $('mkCu').value, p_moi: $('mkMoi').value } });
-      $('mkCu').value = $('mkMoi').value = ''; toast('Đã đổi mật khẩu'); }
-    catch (e) { toast('Lỗi: ' + e.message); } finally { nut.disabled = false; }
-  };
+      <div class="ql-dong"><span>Tên đăng nhập</span><b>${esc(tk.ten_dn || '')}</b></div><div class="ql-dong"><span>Quyền</span><b>${tk.vai_tro === 'admin' ? 'Admin' : 'Quản lý'}</b></div>`)}</div>`;
 }
 
 // ── tab Khách hàng (chị số 7–8): nhóm khách (bảng giá Kiot + % khoảng giá lẻ) + cấp / quản lý tài khoản ──
@@ -1985,7 +1976,7 @@ async function veNhatKy() {
   ganKy();
   $('qlThan').querySelectorAll('[data-sp]').forEach((r) => { if (r.dataset.sp) r.onclick = () => { dongQl(); moChiTiet(+r.dataset.sp); }; });
 }
-// khách tự đổi mật khẩu: bấm tên mình ở thanh trên
+// khách xem tài khoản của mình: bấm tên ở thanh trên (bỏ đổi mật khẩu — anh Hải 17/12; quên thì quản lý đặt lại ở tab Khách hàng)
 $('tenNguoi').style.cursor = 'pointer';
 $('tenNguoi').onclick = () => {
   if (!laKhachTk() || xemNhu()) return;
@@ -1994,15 +1985,7 @@ $('tenNguoi').onclick = () => {
   $('hopQl').innerHTML = `<div class="ql-dau"><button class="dong" onclick="dongQl()" title="Quay lại">‹</button><b>Tài khoản của bạn</b></div>
     <div class="ql-than"><div class="ql-luoi hai">${khung('Thông tin', `<div class="ql-dong"><span>Tên</span><b>${esc(k.ten)}</b></div>
       <div class="ql-dong"><span>Tên đăng nhập</span><b>${esc(k.ten_dn || '')}</b></div><div class="ql-dong"><span>Nhóm</span><b>${esc(k.loai_ten || '')}</b></div>
-      <div class="hang-nut"><button class="nut" onclick="khachThoat()">Đăng xuất</button></div>`)}
-      ${khung('Đổi mật khẩu', `<div class="sua"><label for="kmCu">Mật khẩu hiện tại</label><span class="o-mk"><input id="kmCu" autocapitalize="none" spellcheck="false" type="password" autocomplete="current-password" class="o-nhap"><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
-      <label for="kmMoi">Mật khẩu mới</label><span class="o-mk"><input id="kmMoi" autocapitalize="none" spellcheck="false" type="password" autocomplete="new-password" class="o-nhap" placeholder="ít nhất 6 ký tự"><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
-      <div class="hang-nut"><button class="nut chinh" id="kmLuu">Đổi mật khẩu</button></div></div>`)}</div></div>`;
-  $('kmLuu').onclick = async () => {
-    const nut = $('kmLuu'); nut.disabled = true;
-    try { await api('/rest/v1/rpc/sp_kh_doi_mat_khau', { method: 'POST', body: { p_cu: $('kmCu').value, p_moi: $('kmMoi').value } }); toast('Đã đổi mật khẩu'); dongQl(); }
-    catch (e) { toast('Lỗi: ' + e.message); nut.disabled = false; }
-  };
+      <div class="hang-nut"><button class="nut" onclick="khachThoat()">Đăng xuất</button></div>`)}</div></div>`;
 };
 
 // ── KHỞI ĐỘNG ──

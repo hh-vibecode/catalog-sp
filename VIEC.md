@@ -82,7 +82,7 @@ tài khoản RIÊNG của Catalog (`sp_tai_khoan`, bcrypt; `sp_dang_nhap()` cấ
 KHÔNG dùng tài khoản app MKT / Edge `dang-nhap` nữa. Không tạo user Supabase Auth (project dùng chung: user Auth đọc được bảng app khác).
 Mã vào + mật khẩu KHÔNG ghi ở repo (public): nằm ở `sp-keys.local.txt` máy anh (`SP_MA_VAO`, `SP_MK_<TÊN ĐN>`).
 - Đổi mã vào: sửa `SP_MA_VAO` trong sp-keys rồi `scripts/tai-khoan.js ma-vao` (máy đang dùng mã cũ tự bị đẩy ra màn nhập mã).
-- Tạo / đặt lại tài khoản: `scripts/tai-khoan.js tao <ten_dn> "<Tên>" <admin|sua>` (sinh mật khẩu ngẫu nhiên vào sp-keys). Tự đổi mật khẩu: Quản lý → Tài khoản.
+- Tạo / đặt lại tài khoản: `scripts/tai-khoan.js tao <ten_dn> "<Tên>" <admin|sua>` (sinh mật khẩu ngẫu nhiên vào sp-keys). (Không còn chỗ tự đổi mật khẩu trên trang — anh bỏ 17/12.)
 - Tài khoản đang có: `hoanghai` (Hoàng Hải, admin) · `haiadmin` (Hải Admin, admin — anh nhờ tạo 17/12; mật khẩu ở `tai-khoan-admin.local.txt` trên máy Mac của anh, gitignore).
 
 **3 chế độ trang:** KHÁCH (không mã: view `sp_kh_mau` / `sp_kh_hang` / `sp_kh_nhom` + rpc `sp_kh_dem`, file `supabase-schema-sp-khach.sql`)
@@ -94,7 +94,7 @@ mỗi lần dựng sp_mau; cột `sp_tuy_chinh.cho_duyet`).
 tự che cột theo thẻ (`sp_kh_ctx()`): chưa đăng nhập → gia_min / gia_max / gia / le_* / ton_kb = null; có tài khoản → giá nhóm mình (sp_mau.gia_bang
 {bảng giá: [min,max]}), khoảng giá lẻ (`sp_tron`: < 20.000đ tròn trăm, còn lại tròn nghìn), tồn tổng (không trừ khách đặt, 14/12). Thẻ khách KHÔNG đọc được bảng gốc
 (đã thử). Quản lý (admin / sua) cấp / khoá / đặt lại mật khẩu (`sp_kh_tk_luu`, `sp_kh_tk_dat_mk`, mật khẩu ngẫu nhiên 8 ký tự hiện 1 lần);
-nhóm (bảng giá, %) chỉ admin (`sp_kh_loai_luu`). Khách tự đổi mật khẩu: bấm tên mình ở thanh trên.
+nhóm (bảng giá, %) chỉ admin (`sp_kh_loai_luu`). Khách bấm tên mình ở thanh trên để xem tài khoản (không còn tự đổi mật khẩu — anh bỏ 17/12; quên thì quản lý đặt lại).
 **NCC (11/12, `supabase-schema-sp-ncc.sql`):** hàng hoá Kiot KHÔNG có trường NCC → lấy từ phiếu nhập (`purchaseorders`, trạng thái 3 đã nhập,
 4 huỷ = bỏ, 1 tạm = tính). `sp_ncc`, `sp_nhap` (phiếu × mã, có giá nhập, chỉ service_role), `sp_mau_ncc` (dựng bằng `sp_lam_moi_ncc()`),
 view sp_mau_v thêm `ncc_ids` (RLS: từ 11/12 chiều CHỈ ADMIN thấy — `supabase-schema-sp-ncc-admin.sql`, còn lại ra rỗng) + `co_the_ban`. Edge: `{kieu:'ncc'}` quét toàn bộ phiếu (30 trang / lượt,
@@ -252,6 +252,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   nút theo quyền gốc (luôn thoát được), giữ qua F5, cả nút sửa / tab cũng theo vai đang xem; khác app MKT: chuẩn ở CSDL bằng thẻ phiên thật, không chỉ lọc ở trang.
 - 16/12/2026 17:46 (chị, anh Hải chuyển 17/12): nhân viên xem CẢ giá lẻ + giá sỉ; KHÁCH + mọi ĐẠI LÝ không thấy số tồn, chỉ Còn hàng / Hết hàng (thay luật 11/12 "khách thấy tồn tổng");
   lọc kích thước chạy theo từng nhóm hàng, không xổ hết; bảng mẫu có cột Tổng tồn trước rồi tới từng cơ sở; chữ "(1 khớp)" khó hiểu → bỏ. Claude chọn: bảng giá đại lý chiến lược vẫn ẩn sau nút "Xem".
+- 17/12/2026 (anh Hải): BỎ phần đổi mật khẩu trên trang ("không cần thiết") — Claude bỏ ở cả tab Tài khoản của quản lý lẫn trang tài khoản của khách; hàm CSDL giữ nguyên để cần thì bật lại.
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -380,3 +381,4 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   CHƯA kiểm: mã vào thật, thẻ đại lý thật, điện thoại thật.
 - 17/12/2026 ~09:05 (phiên Catalog trên máy Mac, Monsieur Claude): v24 — nút con mắt hiện / ẩn chữ ở cả 7 ô mật khẩu (3 màn vào + 4 ô đổi mật khẩu; gửi form / đổi màn tự ẩn lại). Tạo tài khoản admin `haiadmin` theo lời anh:
   mật khẩu ngẫu nhiên sinh trên máy anh, chỉ gửi bản băm bcrypt lên CSDL. Kiểm Chrome không giao diện: bấm mắt hiện / ẩn đúng, không mất con trỏ, không lỗi JS.
+- 17/12/2026 ~09:15 (phiên Catalog trên máy Mac, Monsieur Claude): v25 — bỏ khung Đổi mật khẩu (quản lý + khách); con mắt còn ở 3 màn đăng nhập. Chỉ đổi giao diện.

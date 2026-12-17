@@ -83,7 +83,7 @@ KHÔNG dùng tài khoản app MKT / Edge `dang-nhap` nữa. Không tạo user Su
 Mã vào + mật khẩu KHÔNG ghi ở repo (public): nằm ở `sp-keys.local.txt` máy anh (`SP_MA_VAO`, `SP_MK_<TÊN ĐN>`).
 - Đổi mã vào: sửa `SP_MA_VAO` trong sp-keys rồi `scripts/tai-khoan.js ma-vao` (máy đang dùng mã cũ tự bị đẩy ra màn nhập mã).
 - Tạo / đặt lại tài khoản: `scripts/tai-khoan.js tao <ten_dn> "<Tên>" <admin|sua>` (sinh mật khẩu ngẫu nhiên vào sp-keys). Tự đổi mật khẩu: Quản lý → Tài khoản.
-- Tài khoản đang có: `hoanghai` (Hoàng Hải, admin).
+- Tài khoản đang có: `hoanghai` (Hoàng Hải, admin) · `haiadmin` (Hải Admin, admin — anh nhờ tạo 17/12; mật khẩu ở `tai-khoan-admin.local.txt` trên máy Mac của anh, gitignore).
 
 **3 chế độ trang:** KHÁCH (không mã: view `sp_kh_mau` / `sp_kh_hang` / `sp_kh_nhom` + rpc `sp_kh_dem`, file `supabase-schema-sp-khach.sql`)
 · NHÂN VIÊN (mã vào: đủ tồn, giá ĐL, kiểm tồn, "Chép link cho khách xem") · QUẢN LÝ (tài khoản: sửa, Chọn nhiều → Ẩn / Hiện / Nổi bật
@@ -378,3 +378,5 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   Lộ ra 3 bộ không phải combo có tồn lẻ phần + 24 mã giá sỉ > giá lẻ (mục 5). Kiểm khoá công khai: ton_kb rỗng ở mọi sp, khách đọc sp_mau_v / sp_hang / sp_dem_tt_nhom → 0 dòng. Chrome không giao diện máy tính 1366 + điện thoại 390:
   khách dữ liệu thật, nhân viên dữ liệu thật qua máy chủ giả (máy này không có mã vào) — không lỗi JS, không ghi lượt xem. Tự sửa trong lúc thử: bảng 8 cột che mất 2 kho → đưa mã xuống dưới tên mẫu; giá điện thoại rớt 2 dòng.
   CHƯA kiểm: mã vào thật, thẻ đại lý thật, điện thoại thật.
+- 17/12/2026 ~09:05 (phiên Catalog trên máy Mac, Monsieur Claude): v24 — nút con mắt hiện / ẩn chữ ở cả 7 ô mật khẩu (3 màn vào + 4 ô đổi mật khẩu; gửi form / đổi màn tự ẩn lại). Tạo tài khoản admin `haiadmin` theo lời anh:
+  mật khẩu ngẫu nhiên sinh trên máy anh, chỉ gửi bản băm bcrypt lên CSDL. Kiểm Chrome không giao diện: bấm mắt hiện / ẩn đúng, không mất con trỏ, không lỗi JS.

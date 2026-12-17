@@ -64,6 +64,14 @@ select.chon{height:34px;border:1px solid var(--vien);border-radius:6px;backgroun
 #dangNhap label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
 #dangNhap input{width:100%;height:40px;border:1px solid var(--vien);border-radius:6px;padding:0 12px}
 #dangNhap input:focus{outline:none;border-color:var(--cam)}
+#dangNhap .o-mk input,.sua .o-mk .o-nhap{padding-right:44px}
+.o-mk{position:relative;display:block}
+.o-mk .mat{position:absolute;right:0;top:0;bottom:0;width:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--nhat);cursor:pointer;padding:0}
+.o-mk .mat:hover,.o-mk .mat.hien{color:var(--cam)}
+.o-mk .mat svg{width:20px;height:20px}
+.o-mk .mat .dong-m,.o-mk .mat.hien .mo{display:none}
+.o-mk .mat.hien .dong-m{display:block}
+.o-mk input::-ms-reveal{display:none}
 #dangNhap .nut{width:100%;justify-content:center;height:42px;margin-top:20px}
 #dangNhap .loi{color:var(--do);font-size:13px;min-height:18px;margin-top:10px}
 #dangNhap .lien{display:block;width:100%;border:0;background:none;color:var(--phu);font-weight:600;font-size:13px;margin-top:6px;padding:6px;text-decoration:underline}
@@ -488,7 +496,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
     <h1>Khách hàng đăng nhập</h1>
     <p class="phu"><span class="badge cam">Đại lý · CTV xem giá riêng</span></p>
     <label for="khU">Tên đăng nhập</label><input id="khU" name="username" autocomplete="username" autocapitalize="none" required>
-    <label for="khP">Mật khẩu</label><input id="khP" name="password" type="password" autocomplete="current-password" required>
+    <label for="khP">Mật khẩu</label><span class="o-mk"><input id="khP" autocapitalize="none" spellcheck="false" name="password" type="password" autocomplete="current-password" required><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
     <button class="nut chinh" type="submit" id="khNut">Đăng nhập</button>
     <div class="loi" id="khLoi"></div>
     <button type="button" class="lien" id="khSangNv">Nhân viên công ty</button>
@@ -497,7 +505,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
   <form id="fMa" autocomplete="on">
     <h1>Nhân viên</h1>
     <input name="username" value="catalog" autocomplete="username" hidden>
-    <label for="maVao">Mã nhân viên</label><input id="maVao" type="password" autocomplete="current-password" required autofocus>
+    <label for="maVao">Mã nhân viên</label><span class="o-mk"><input id="maVao" autocapitalize="none" spellcheck="false" type="password" autocomplete="current-password" required autofocus><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
     <button class="nut chinh" type="submit" id="maNut">Vào xem</button>
     <div class="loi" id="maLoi"></div>
     <button type="button" class="lien" id="moDn">Đăng nhập quản lý</button>
@@ -507,7 +515,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
     <h1>Đăng nhập quản lý</h1>
     <p class="phu"><span class="badge">Tài khoản riêng của Catalog</span></p>
     <label for="dnU">Tên đăng nhập</label><input id="dnU" name="username" autocomplete="username" autocapitalize="none" required>
-    <label for="dnP">Mật khẩu</label><input id="dnP" name="password" type="password" autocomplete="current-password" required>
+    <label for="dnP">Mật khẩu</label><span class="o-mk"><input id="dnP" autocapitalize="none" spellcheck="false" name="password" type="password" autocomplete="current-password" required><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
     <button class="nut chinh" type="submit" id="dnNut">Đăng nhập</button>
     <div class="loi" id="dnLoi"></div>
     <button type="button" class="lien" id="veMa">← Quay lại</button>
@@ -571,7 +579,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 23, APP_VERSION = '17/12 08:53';
+const APP_BAN = 24, APP_VERSION = '17/12 09:02';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -654,8 +662,17 @@ const laKhach = () => !taiKhoan() && !maVao();   // không mã, không tài kho�
 const laKhachTk = () => laKhach() && !!khachTk();   // khách có tài khoản: thấy giá nhóm mình
 function laQuanLy() { const t = taiKhoan(); return !!(t && (t.vai_tro === 'admin' || t.vai_tro === 'sua')); }
 function laQuanTri() { const t = taiKhoan(); return !!(t && t.vai_tro === 'admin'); }
+// con mắt ở ô mật khẩu (anh Hải 17/12): bấm hiện / ẩn chữ. Gửi form hoặc đổi màn vào -> tự ẩn lại.
+function hienMk(nut, hien) {
+  const i = nut.parentElement.querySelector('input'); i.type = hien ? 'text' : 'password'; nut.classList.toggle('hien', hien);
+  nut.title = hien ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'; nut.setAttribute('aria-label', nut.title);
+}
+const anMk = () => document.querySelectorAll('.o-mk .mat.hien').forEach((n) => hienMk(n, false));
+document.addEventListener('mousedown', (e) => { if (e.target.closest('.o-mk .mat')) e.preventDefault(); });   // giữ con trỏ trong ô, bàn phím điện thoại không tụt
+document.addEventListener('click', (e) => { const n = e.target.closest('.o-mk .mat'); if (n) hienMk(n, !n.classList.contains('hien')); });
+document.addEventListener('submit', anMk, true);
 function hienCong(dn) {   // màn vào: dn = true -> form đăng nhập quản lý · 'kh' -> form khách hàng · false -> mã nhân viên
-  const kieu = dn === 'kh' ? 'kh' : dn ? 'dn' : 'ma';
+  const kieu = dn === 'kh' ? 'kh' : dn ? 'dn' : 'ma'; anMk();
   $('app').hidden = true; $('dangNhap').hidden = false; $('lopCt').hidden = true; $('lopQl').hidden = true; document.body.style.overflow = '';
   $('fKh').hidden = kieu !== 'kh'; $('fMa').hidden = kieu !== 'ma'; $('fDn').hidden = kieu !== 'dn';
   setTimeout(() => $({ kh: 'khU', dn: 'dnU', ma: 'maVao' }[kieu]).focus(), 0);
@@ -1808,8 +1825,8 @@ function veTaiKhoanQl() {
   const tk = taiKhoan() || {};
   $('qlThan').innerHTML = `<div class="ql-luoi hai">${khung('Tài khoản của tôi', `<div class="ql-dong"><span>Tên</span><b>${esc(tk.ten || '')}</b></div>
       <div class="ql-dong"><span>Tên đăng nhập</span><b>${esc(tk.ten_dn || '')}</b></div><div class="ql-dong"><span>Quyền</span><b>${tk.vai_tro === 'admin' ? 'Admin' : 'Quản lý'}</b></div>`)}
-    ${khung('Đổi mật khẩu', `<div class="sua"><label for="mkCu">Mật khẩu hiện tại</label><input id="mkCu" type="password" autocomplete="current-password" class="o-nhap">
-      <label for="mkMoi">Mật khẩu mới</label><input id="mkMoi" type="password" autocomplete="new-password" class="o-nhap" placeholder="ít nhất 6 ký tự">
+    ${khung('Đổi mật khẩu', `<div class="sua"><label for="mkCu">Mật khẩu hiện tại</label><span class="o-mk"><input id="mkCu" autocapitalize="none" spellcheck="false" type="password" autocomplete="current-password" class="o-nhap"><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
+      <label for="mkMoi">Mật khẩu mới</label><span class="o-mk"><input id="mkMoi" autocapitalize="none" spellcheck="false" type="password" autocomplete="new-password" class="o-nhap" placeholder="ít nhất 6 ký tự"><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
       <div class="hang-nut"><button class="nut chinh" id="mkLuu">Đổi mật khẩu</button></div></div>`)}</div>`;
   $('mkLuu').onclick = async () => {
     const nut = $('mkLuu'); nut.disabled = true;
@@ -1978,8 +1995,8 @@ $('tenNguoi').onclick = () => {
     <div class="ql-than"><div class="ql-luoi hai">${khung('Thông tin', `<div class="ql-dong"><span>Tên</span><b>${esc(k.ten)}</b></div>
       <div class="ql-dong"><span>Tên đăng nhập</span><b>${esc(k.ten_dn || '')}</b></div><div class="ql-dong"><span>Nhóm</span><b>${esc(k.loai_ten || '')}</b></div>
       <div class="hang-nut"><button class="nut" onclick="khachThoat()">Đăng xuất</button></div>`)}
-      ${khung('Đổi mật khẩu', `<div class="sua"><label for="kmCu">Mật khẩu hiện tại</label><input id="kmCu" type="password" autocomplete="current-password" class="o-nhap">
-      <label for="kmMoi">Mật khẩu mới</label><input id="kmMoi" type="password" autocomplete="new-password" class="o-nhap" placeholder="ít nhất 6 ký tự">
+      ${khung('Đổi mật khẩu', `<div class="sua"><label for="kmCu">Mật khẩu hiện tại</label><span class="o-mk"><input id="kmCu" autocapitalize="none" spellcheck="false" type="password" autocomplete="current-password" class="o-nhap"><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
+      <label for="kmMoi">Mật khẩu mới</label><span class="o-mk"><input id="kmMoi" autocapitalize="none" spellcheck="false" type="password" autocomplete="new-password" class="o-nhap" placeholder="ít nhất 6 ký tự"><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
       <div class="hang-nut"><button class="nut chinh" id="kmLuu">Đổi mật khẩu</button></div></div>`)}</div></div>`;
   $('kmLuu').onclick = async () => {
     const nut = $('kmLuu'); nut.disabled = true;

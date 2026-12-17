@@ -57,10 +57,12 @@ select.chon{height:34px;border:1px solid var(--vien);border-radius:6px;backgroun
 .badge.den{background:var(--cam);color:#fff}
 
 /* đăng nhập */
-#dangNhap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-#dangNhap form{width:100%;max-width:340px;background:#fff;border:1px solid var(--vien);border-top:4px solid var(--cam);border-radius:10px;padding:28px;box-shadow:var(--bong)}
-#dangNhap h1{margin:0 0 4px;font-size:20px;color:var(--dam)}
-#dangNhap .phu{color:var(--phu);margin:0 0 20px;font-size:13px}
+#dangNhap{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:min(14vh,120px) 16px 20px}   /* neo trên: đổi tab không nhảy khung */
+.hop-dn{width:100%;max-width:380px;background:#fff;border:1px solid var(--vien);border-top:4px solid var(--cam);border-radius:10px;padding:28px;box-shadow:var(--bong)}
+#dangNhap h1{margin:0 0 16px;font-size:20px;color:var(--dam)}
+.tab-dn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:8px;background:#f1f2f4;margin-bottom:18px}
+.tab-dn button{height:38px;border:0;border-radius:6px;background:none;color:var(--phu);font:inherit;font-weight:600;font-size:13px;white-space:nowrap;padding:0;cursor:pointer}
+.tab-dn button.bat{background:#fff;color:var(--cam);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 #dangNhap label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
 #dangNhap input{width:100%;height:40px;border:1px solid var(--vien);border-radius:6px;padding:0 12px}
 #dangNhap input:focus{outline:none;border-color:var(--cam)}
@@ -491,36 +493,29 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 </head>
 <body>
 
-<div id="dangNhap" hidden>
+<div id="dangNhap" hidden><div class="hop-dn">
+  <h1>Đăng nhập</h1>
+  <div class="tab-dn" role="tablist"><button type="button" role="tab" data-cong="kh">Khách / Đại lý</button><button type="button" role="tab" data-cong="ma">Nhân viên</button><button type="button" role="tab" data-cong="dn">Quản lý</button></div>
   <form id="fKh" autocomplete="on" hidden>
-    <h1>Khách hàng đăng nhập</h1>
-    <p class="phu"><span class="badge cam">Đại lý · CTV xem giá riêng</span></p>
     <label for="khU">Tên đăng nhập</label><input id="khU" name="username" autocomplete="username" autocapitalize="none" required>
     <label for="khP">Mật khẩu</label><span class="o-mk"><input id="khP" autocapitalize="none" spellcheck="false" name="password" type="password" autocomplete="current-password" required><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
     <button class="nut chinh" type="submit" id="khNut">Đăng nhập</button>
     <div class="loi" id="khLoi"></div>
-    <button type="button" class="lien" id="khSangNv">Nhân viên công ty</button>
-    <button type="button" class="lien" id="khVe">← Xem catalog</button>
   </form>
   <form id="fMa" autocomplete="on">
-    <h1>Nhân viên</h1>
     <input name="username" value="catalog" autocomplete="username" hidden>
     <label for="maVao">Mã nhân viên</label><span class="o-mk"><input id="maVao" autocapitalize="none" spellcheck="false" type="password" autocomplete="current-password" required autofocus><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
     <button class="nut chinh" type="submit" id="maNut">Vào xem</button>
     <div class="loi" id="maLoi"></div>
-    <button type="button" class="lien" id="moDn">Đăng nhập quản lý</button>
-    <button type="button" class="lien" id="veKhach">← Xem catalog (khách)</button>
   </form>
   <form id="fDn" autocomplete="on" hidden>
-    <h1>Đăng nhập quản lý</h1>
-    <p class="phu"><span class="badge">Tài khoản riêng của Catalog</span></p>
     <label for="dnU">Tên đăng nhập</label><input id="dnU" name="username" autocomplete="username" autocapitalize="none" required>
     <label for="dnP">Mật khẩu</label><span class="o-mk"><input id="dnP" autocapitalize="none" spellcheck="false" name="password" type="password" autocomplete="current-password" required><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
     <button class="nut chinh" type="submit" id="dnNut">Đăng nhập</button>
     <div class="loi" id="dnLoi"></div>
-    <button type="button" class="lien" id="veMa">← Quay lại</button>
   </form>
-</div>
+  <button type="button" class="lien" id="dnVe">← Xem catalog</button>
+</div></div>
 
 <div id="app" hidden>
   <header class="top">
@@ -579,7 +574,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 25, APP_VERSION = '17/12 09:04';
+const APP_BAN = 26, APP_VERSION = '17/12 09:15';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -671,23 +666,23 @@ const anMk = () => document.querySelectorAll('.o-mk .mat.hien').forEach((n) => h
 document.addEventListener('mousedown', (e) => { if (e.target.closest('.o-mk .mat')) e.preventDefault(); });   // giữ con trỏ trong ô, bàn phím điện thoại không tụt
 document.addEventListener('click', (e) => { const n = e.target.closest('.o-mk .mat'); if (n) hienMk(n, !n.classList.contains('hien')); });
 document.addEventListener('submit', anMk, true);
-function hienCong(dn) {   // màn vào: dn = true -> form đăng nhập quản lý · 'kh' -> form khách hàng · false -> mã nhân viên
-  const kieu = dn === 'kh' ? 'kh' : dn ? 'dn' : 'ma'; anMk();
+// màn vào 1 trang 3 tab (anh Hải 17/12: trước phải chuyển 3 màn mới tới đăng nhập quản lý): true / 'dn' -> Quản lý · 'kh' -> Khách / Đại lý · false / 'ma' -> Nhân viên
+function hienCong(dn) {
+  const kieu = dn === true ? 'dn' : dn || 'ma'; anMk();
   $('app').hidden = true; $('dangNhap').hidden = false; $('lopCt').hidden = true; $('lopQl').hidden = true; document.body.style.overflow = '';
   $('fKh').hidden = kieu !== 'kh'; $('fMa').hidden = kieu !== 'ma'; $('fDn').hidden = kieu !== 'dn';
-  setTimeout(() => $({ kh: 'khU', dn: 'dnU', ma: 'maVao' }[kieu]).focus(), 0);
+  document.querySelectorAll('.tab-dn button').forEach((b) => { const bat = b.dataset.cong === kieu; b.classList.toggle('bat', bat); b.setAttribute('aria-selected', bat); });
+  $({ kh: 'khU', dn: 'dnU', ma: 'maVao' }[kieu]).focus();
 }
-$('moDn').onclick = () => hienCong(true);
-$('veMa').onclick = () => { if (maVao() || taiKhoan()) batDau(); else hienCong(false); };
-$('veKhach').onclick = () => batDau();
-$('khSangNv').onclick = () => hienCong(false);
-$('khVe').onclick = () => batDau();
+document.querySelector('.tab-dn').addEventListener('click', (e) => { const b = e.target.closest('[data-cong]'); if (b) hienCong(b.dataset.cong); });
+$('dnVe').onclick = () => batDau();
+const nhoCong = (k) => localStorage.setItem('spCong', k);   // tab đăng nhập thành công lần trước -> lần sau mở sẵn tab này
 $('fKh').addEventListener('submit', async (e) => {
   e.preventDefault(); const nut = $('khNut'); nut.disabled = true; $('khLoi').textContent = '';
   try {
     const j = await api('/rest/v1/rpc/sp_kh_dang_nhap', { method: 'POST', body: { p_ten_dn: $('khU').value.trim(), p_mat_khau: $('khP').value } });
     if (!j || j.loi || !j.the) { $('khLoi').textContent = (j && j.loi) || 'Sai tên đăng nhập hoặc mật khẩu'; return; }   // sai: CSDL trả {loi} (để lưu vết lần sai)
-    localStorage.setItem('spKh', JSON.stringify(j)); $('khP').value = ''; batDau();
+    localStorage.setItem('spKh', JSON.stringify(j)); nhoCong('kh'); $('khP').value = ''; batDau();
   } catch (err) { $('khLoi').textContent = /sai/i.test(err.message) ? 'Sai tên đăng nhập hoặc mật khẩu' : 'Lỗi: ' + err.message; } finally { nut.disabled = false; }
 });
 async function khachThoat() {
@@ -700,7 +695,7 @@ $('fMa').addEventListener('submit', async (e) => {
     const r = await fetch(SB + '/rest/v1/sp_chi_nhanh?select=id&limit=1', { headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'x-sp-mk': ma } });
     const d = r.ok ? await r.json() : [];
     if (!d.length) { $('maLoi').textContent = 'Mã vào không đúng'; return; }
-    localStorage.setItem('spMk', ma); $('maVao').value = ''; batDau();
+    localStorage.setItem('spMk', ma); nhoCong('ma'); $('maVao').value = ''; batDau();
   } catch (err) { $('maLoi').textContent = 'Lỗi mạng: ' + err.message; } finally { nut.disabled = false; }
 });
 $('fDn').addEventListener('submit', async (e) => {
@@ -708,14 +703,14 @@ $('fDn').addEventListener('submit', async (e) => {
   try {
     const j = await api('/rest/v1/rpc/sp_dang_nhap', { method: 'POST', body: { p_ten_dn: $('dnU').value.trim(), p_mat_khau: $('dnP').value } });
     if (!j || j.loi || !j.the) { $('dnLoi').textContent = (j && j.loi) || 'Sai tên đăng nhập hoặc mật khẩu'; return; }
-    localStorage.setItem('spThe', JSON.stringify(j)); $('dnP').value = ''; batDau();
+    localStorage.setItem('spThe', JSON.stringify(j)); nhoCong('dn'); $('dnP').value = ''; batDau();
   } catch (err) { $('dnLoi').textContent = /sai/i.test(err.message) ? 'Sai tên đăng nhập hoặc mật khẩu' : 'Lỗi: ' + err.message; } finally { nut.disabled = false; }
 });
 async function dangXuat() {   // thoát tài khoản quản lý; còn mã vào thì vẫn xem tiếp
   try { await api('/rest/v1/rpc/sp_dang_xuat', { method: 'POST', body: {} }); } catch (e) {}
   localStorage.removeItem('spThe'); location.hash = ''; location.reload();
 }
-$('nutDn').onclick = () => hienCong(laKhach() ? 'kh' : true);   // khách -> đăng nhập khách hàng (có link sang nhân viên); nhân viên -> đăng nhập quản lý
+$('nutDn').onclick = () => { const n = localStorage.getItem('spCong'); hienCong(laKhach() ? (['kh', 'ma', 'dn'].includes(n) ? n : 'kh') : 'dn'); };   // đang là nhân viên -> tab Quản lý; còn lại -> tab lần trước
 $('nutThoat').onclick = () => {
   if (laKhachTk()) { if (confirm('Đăng xuất tài khoản khách hàng?')) khachThoat(); }
   else if (taiKhoan()) { if (confirm('Thoát tài khoản quản lý?')) dangXuat(); }

@@ -253,6 +253,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 16/12/2026 17:46 (chị, anh Hải chuyển 17/12): nhân viên xem CẢ giá lẻ + giá sỉ; KHÁCH + mọi ĐẠI LÝ không thấy số tồn, chỉ Còn hàng / Hết hàng (thay luật 11/12 "khách thấy tồn tổng");
   lọc kích thước chạy theo từng nhóm hàng, không xổ hết; bảng mẫu có cột Tổng tồn trước rồi tới từng cơ sở; chữ "(1 khớp)" khó hiểu → bỏ. Claude chọn: bảng giá đại lý chiến lược vẫn ẩn sau nút "Xem".
 - 17/12/2026 (anh Hải): BỎ phần đổi mật khẩu trên trang ("không cần thiết") — Claude bỏ ở cả tab Tài khoản của quản lý lẫn trang tài khoản của khách; hàm CSDL giữ nguyên để cần thì bật lại.
+- 17/12/2026 (anh Hải): đăng nhập phải nhanh, không chuyển 3 màn mới tới quản lý → 1 màn 3 tab Khách / Đại lý · Nhân viên · Quản lý, nhớ tab đăng nhập thành công lần trước (localStorage `spCong`).
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -383,3 +384,4 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   mật khẩu ngẫu nhiên sinh trên máy anh, chỉ gửi bản băm bcrypt lên CSDL. Kiểm Chrome không giao diện: bấm mắt hiện / ẩn đúng, không mất con trỏ, không lỗi JS.
 - 17/12/2026 ~09:15 (phiên Catalog trên máy Mac, Monsieur Claude): v25 — bỏ khung Đổi mật khẩu (quản lý + khách); con mắt còn ở 3 màn đăng nhập. Chỉ đổi giao diện.
 - 17/12/2026 (phiên Catalog trên máy Mac, Monsieur Claude): đổi tên tài khoản `haiadmin` → `admin` theo lời anh (mật khẩu giữ nguyên).
+- 17/12/2026 (phiên Catalog trên máy Mac, Monsieur Claude): v26 — màn đăng nhập 1 trang 3 tab. Kiểm Chrome không giao diện 390 + 1366 (đăng nhập qua máy chủ giả): đổi tab, sai / đúng mật khẩu, nhớ tab, Xem catalog — không lỗi JS. CHƯA kiểm điện thoại thật.

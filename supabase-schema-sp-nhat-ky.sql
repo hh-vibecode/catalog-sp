@@ -5,7 +5,7 @@
 -- • sp_nhat_ky: 1 dòng / thao tác. nguon = 'nguoi' (thao tác trong app: ai làm, làm gì, trên cái gì) · 'kiot' (dữ liệu Kiot đổi, bắt ở trigger
 --   sp_hang khi đồng bộ — Kiot KHÔNG cho biết ai sửa trên Kiot) · 'he_thong'. muc: thuong / chu_y / nguy (tự gắn theo luật ở dưới).
 -- • Ghi ở chính hàm sửa (không tin trang tự khai). Hàm dưới đây THAY định nghĩa trong -khach.sql, -xem.sql, -khach-tk.sql (giữ nguyên logic cũ + ghi vết).
--- • Đăng nhập sai: hàm đăng nhập TRẢ {loi} thay vì báo lỗi (báo lỗi thì CSDL huỷ luôn dòng nhật ký) · sai ≥ 5 lần / 15 phút cùng tên -> tạm khoá 15 phút.
+-- • Đăng nhập sai: hàm đăng nhập TRẢ {loi} thay vì báo lỗi (báo lỗi thì CSDL huỷ luôn dòng nhật ký) · sai ≥ 10 lần / 15 phút cùng tên -> tạm khoá 15 phút.
 -- • Lưu lượng: thêm 'an' = khách thường CHƯA đăng nhập — chỉ đếm tổng (vào / xem), không gắn người.
 -- • Chỉ admin xem (sp_quan_tri). Giữ nhật ký 2 năm, lượt truy cập 1 năm (lịch sp-don-luot).
 -- Chạy SAU supabase-schema-sp-thong-ke.sql. Chạy lại được.
@@ -193,10 +193,10 @@ begin
     case when cu.bang_gia is distinct from nullif(btrim(p_bang_gia), '') then 'nguy' else 'chu_y' end);   -- đổi bảng giá = cả nhóm thấy giá khác
 end $$;
 
--- 3) Đăng nhập / mật khẩu: sai -> trả {loi} (để dòng nhật ký không bị huỷ), sai ≥ 5 lần / 15 phút -> tạm khoá ──────────
+-- 3) Đăng nhập / mật khẩu: sai -> trả {loi} (để dòng nhật ký không bị huỷ), sai ≥ 10 lần / 15 phút -> tạm khoá ──────────
 create or replace function public.sp_dn_bi_khoa(p_ten text) returns boolean
 language sql stable security definer set search_path = public as $$
-  select (select count(*) from public.sp_nhat_ky where hanh_dong = 'Đăng nhập sai' and doi_tuong = p_ten and luc > now() - interval '15 minutes') >= 5;
+  select (select count(*) from public.sp_nhat_ky where hanh_dong = 'Đăng nhập sai' and doi_tuong = p_ten and luc > now() - interval '15 minutes') >= 10;
 $$;
 create or replace function public.sp_dn_sai(p_ten text, p_kieu text) returns json
 language plpgsql volatile security definer set search_path = public as $$
@@ -206,7 +206,7 @@ begin
   insert into public.sp_nhat_ky (nguon, ai_loai, ai_ten, hanh_dong, doi_tuong, chi_tiet, muc)
   values ('nguoi', 'an', 'Chưa đăng nhập', 'Đăng nhập sai', p_ten, jsonb_build_object('kieu', p_kieu), 'thuong');
   select count(*) into n from public.sp_nhat_ky where hanh_dong = 'Đăng nhập sai' and doi_tuong = p_ten and luc > now() - interval '15 minutes';
-  if n = 5 then
+  if n = 10 then
     insert into public.sp_nhat_ky (nguon, ai_loai, ai_ten, hanh_dong, doi_tuong, chi_tiet, muc)
     values ('nguoi', 'an', 'Chưa đăng nhập', 'Đăng nhập sai liên tục — tạm khoá 15 phút', p_ten, jsonb_build_object('kieu', p_kieu, 'so_lan', n), 'nguy');
   end if;
@@ -218,7 +218,7 @@ create or replace function public.sp_dang_nhap(p_ten_dn text, p_mat_khau text) r
 language plpgsql volatile security definer set search_path = public as $$
 declare k public.sp_tai_khoan; the text; dn text := lower(btrim(coalesce(p_ten_dn, '')));
 begin
-  if public.sp_dn_bi_khoa(dn) then return json_build_object('loi', 'Sai quá 5 lần — thử lại sau 15 phút'); end if;
+  if public.sp_dn_bi_khoa(dn) then return json_build_object('loi', 'Sai quá 10 lần — thử lại sau 15 phút'); end if;
   select * into k from public.sp_tai_khoan where ten_dn = dn and hoat_dong;
   if k.id is null or k.mat_khau <> extensions.crypt(coalesce(p_mat_khau, ''), k.mat_khau) then return public.sp_dn_sai(dn, 'quản lý'); end if;
   the := encode(extensions.gen_random_bytes(32), 'hex');
@@ -232,7 +232,7 @@ create or replace function public.sp_kh_dang_nhap(p_ten_dn text, p_mat_khau text
 language plpgsql volatile security definer set search_path = public as $$
 declare k public.sp_kh_tk; l public.sp_kh_loai; the text; dn text := lower(regexp_replace(btrim(coalesce(p_ten_dn, '')), '\s+', '', 'g'));
 begin
-  if public.sp_dn_bi_khoa(dn) then return json_build_object('loi', 'Sai quá 5 lần — thử lại sau 15 phút'); end if;
+  if public.sp_dn_bi_khoa(dn) then return json_build_object('loi', 'Sai quá 10 lần — thử lại sau 15 phút'); end if;
   select * into k from public.sp_kh_tk where ten_dn = dn and hoat_dong;
   if k.id is null or k.mat_khau <> extensions.crypt(coalesce(p_mat_khau, ''), k.mat_khau) then return public.sp_dn_sai(dn, 'khách'); end if;
   select * into l from public.sp_kh_loai where ma = k.loai;

@@ -112,7 +112,7 @@ Trang gom lô 5 giây gửi `sp_ghi_luot`. `sp_thong_ke(ngày)` (chỉ admin): t
 theo tài khoản (bấm dòng → SP đã xem, từ đã tìm), SP xem nhiều, tìm không ra. Giữ 365 ngày (lịch `sp-don-luot` 19:20 UTC = 2h20 VN).
 **Nhật ký & cảnh báo (11/12, `supabase-schema-sp-nhat-ky.sql`):** `sp_nhat_ky` (nguon nguoi / kiot / he_thong, muc thuong / chu_y / nguy), giữ 730 ngày.
 Ghi trong các hàm sửa (ẩn / hiện / nổi bật, hàng loạt — ≥ 50 sp = chú ý, nhóm — nhóm ≥ 100 sp = chú ý, tắt tự ẩn hàng mới = chú ý, nhóm khách / đổi bảng giá = NGUY,
-tài khoản khách, mật khẩu, đăng nhập quản lý). Đăng nhập sai (quản lý + khách) ghi lại, chậm 0,8 giây; 5 lần / 15 phút cùng tên → tạm khoá 15 phút + dòng NGUY.
+tài khoản khách, mật khẩu, đăng nhập quản lý). Đăng nhập sai (quản lý + khách) ghi lại, chậm 0,8 giây; 10 lần / 15 phút cùng tên → tạm khoá 15 phút + dòng NGUY.
 Trigger `sp_hang_theo_doi` trên sp_hang ghi thay đổi từ Kiot: giá (lệch ≥ 30% / về 0 = chú ý), giá ĐL (mất = chú ý), tên, bớt ảnh (về 0 = chú ý), ngừng bán, mô tả, xoá mã.
 `sp_nhat_ky_xem(ngày)` (chỉ admin) + luật tự phát hiện: 1 tài khoản khách ≥ 4 máy, khách xem ≥ 150 sp / ngày (nghi chép dữ liệu), lỗi trang lặp ≥ 3 lần.
 **Tồn:** mỗi lượt (2 tiếng / lần) quét LẠI TOÀN BỘ productOnHands (78 trang, ~9 giây) — vì bán / trả / chuyển kho KHÔNG đổi modifiedDate trên Kiot.
@@ -197,7 +197,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   tải trình phát Drive; (2) giữ riêng tư, chép ảnh nhỏ webp về kho riêng (Supabase Storage dùng chung tốn dung lượng + băng thông → R2 hợp hơn), video vẫn phải
   để ngoài; (3) proxy qua Edge — loại (chậm, ăn hạn mức). Chưa thử được bản thu nhỏ trên ảnh thật vì chưa có thư mục shop nào công khai.
 - **Giữ dữ liệu**: Claude tự đặt lượt xem giữ 365 ngày, nhật ký giữ 730 ngày.
-- **Tạm khoá theo TÊN đăng nhập**: ai biết tên `hoanghai` gõ sai 5 lần là khoá admin 15 phút (chống dò mật khẩu nhưng có thể bị phá). Giữ hay đổi sang khoá theo máy?
+- **Tạm khoá theo TÊN đăng nhập**: ai biết tên `hoanghai` / `admin` gõ sai 10 lần là khoá tài khoản đó 15 phút (chống dò mật khẩu nhưng có thể bị phá). Giữ hay đổi sang khoá theo máy?
 - **Phương án bậc 1** (trang phương án): làm trước khi gửi link rộng cho khách / đại lý?
 - (Đã xong: "Trang khách hiện giá lẻ?" → chị chốt chưa đăng nhập KHÔNG thấy giá; "Bật tự ẩn hàng mới?" → chị đã bật 11/12 13:05.)
 
@@ -254,6 +254,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   lọc kích thước chạy theo từng nhóm hàng, không xổ hết; bảng mẫu có cột Tổng tồn trước rồi tới từng cơ sở; chữ "(1 khớp)" khó hiểu → bỏ. Claude chọn: bảng giá đại lý chiến lược vẫn ẩn sau nút "Xem".
 - 17/12/2026 (anh Hải): BỎ phần đổi mật khẩu trên trang ("không cần thiết") — Claude bỏ ở cả tab Tài khoản của quản lý lẫn trang tài khoản của khách; hàm CSDL giữ nguyên để cần thì bật lại.
 - 17/12/2026 (anh Hải): đăng nhập phải nhanh, không chuyển 3 màn mới tới quản lý → 1 màn 3 tab Khách / Đại lý · Nhân viên · Quản lý, nhớ tab đăng nhập thành công lần trước (localStorage `spCong`).
+- 17/12/2026 (anh Hải): đăng nhập sai 10 LẦN mới khoá 15 phút (trước là 5), áp cho cả quản lý lẫn khách.
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -385,3 +386,5 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 17/12/2026 ~09:15 (phiên Catalog trên máy Mac, Monsieur Claude): v25 — bỏ khung Đổi mật khẩu (quản lý + khách); con mắt còn ở 3 màn đăng nhập. Chỉ đổi giao diện.
 - 17/12/2026 (phiên Catalog trên máy Mac, Monsieur Claude): đổi tên tài khoản `haiadmin` → `admin` theo lời anh (mật khẩu giữ nguyên).
 - 17/12/2026 (phiên Catalog trên máy Mac, Monsieur Claude): v26 — màn đăng nhập 1 trang 3 tab. Kiểm Chrome không giao diện 390 + 1366 (đăng nhập qua máy chủ giả): đổi tab, sai / đúng mật khẩu, nhớ tab, Xem catalog — không lỗi JS. CHƯA kiểm điện thoại thật.
+- 17/12/2026 (phiên Catalog trên máy Mac, Monsieur Claude): nới khoá đăng nhập 5 → 10 lần (migration `sp_dang_nhap_sai_10_lan`, đã sửa theo trong `supabase-schema-sp-nhat-ky.sql`). Thử bằng tên giả trong giao dịch tự huỷ, không để lại nhật ký.
+  Theo lời anh: xoá 6 dòng nhật ký "Đăng nhập sai" của tên `admin` (17/12 09:09–09:15, id 7401–7404, 7406, 7407 — anh gõ nhầm tài khoản admin vào ô khách). Các dòng khác giữ nguyên.

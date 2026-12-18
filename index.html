@@ -629,7 +629,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 30, APP_VERSION = '18/12 14:57';
+const APP_BAN = 31, APP_VERSION = '18/12 15:30';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -1407,11 +1407,8 @@ function veCt() {
 </div>
       ${bt.length > 1 && CT.anhMau ? `<div class="anh-cua" style="margin:8px 0 -2px">Ảnh của mẫu: <b>${esc(nhanBt(CT.anhMau))}</b></div>` : ''}
       ${u ? `<div class="gal-nut">
-        <button class="nut nho" onclick="chepAnh(CT.anh[CT.i])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Sao chép ảnh</button>
-        <button class="nut nho" onclick="taiAnh([CT.anh[CT.i]])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Tải về</button>
-        ${navigator.share ? `<button class="nut nho" onclick="chiaSe([CT.anh[CT.i]])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Chia sẻ</button>` : ''}
-        ${CT.anh.length > 1 ? `<button class="nut nho" onclick="chonTatAnh()">${CT.chonAnh.size === CT.anh.length ? 'Bỏ chọn' : 'Chọn tất cả ảnh'}</button>` : ''}
-        ${CT.chonAnh.size ? `${window.showDirectoryPicker ? `<button class="nut nho chinh" onclick="luuAnhCt(this)">Lưu ${CT.chonAnh.size} ảnh vào thư mục</button>` : `<button class="nut nho chinh" onclick="taiAnh([...CT.chonAnh])">Tải ${CT.chonAnh.size} ảnh</button>`}${navigator.share && !window.showDirectoryPicker ?`<button class="nut nho chinh" onclick="chiaSe([...CT.chonAnh])">Chia sẻ ${CT.chonAnh.size} ảnh</button>` : ''}` : ''}      </div>` : ''}
+        ${CT.anh.length > 1 ? `<button class="nut nho" onclick="chonTatAnh()">${CT.chonAnh.size === CT.anh.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả ảnh'}</button>` : ''}
+        <button class="nut nho chinh" onclick="luuAnhCt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>${nhanLuuCt()}</button>      </div>` : ''}
       ${CT.anh.length > 1 ? `<div class="gal-nho">${CT.anh.map((x, i) => `<div class="o${i === CT.i ? ' bat' : ''}${an.has(x) ? ' da-an' : ''}" onclick="denAnh(${i})">
           <img loading="lazy" src="${esc(thumb(x, 140))}" data-goc="${esc(x)}" onerror="anhLoi(this)" alt="">
           <span class="tick${CT.chonAnh.has(x) ? ' co' : ''}" onclick="event.stopPropagation();chonAnh(${i})">${CT.chonAnh.has(x) ? '✓' : ''}</span></div>`).join('')}</div>` : ''}
@@ -1654,14 +1651,16 @@ async function anhNhieu(nut) {
     await guiAnhHoacCho(files, khoa, veThanhChon);
   } catch (e) { toast('Lỗi ảnh: ' + e.message); veThanhChon(); }
 }
-async function luuAnhCt(nut) {   // trang chi tiết: các ảnh đã tích -> thư mục cố định
-  const ds = [...CT.chonAnh].map((u) => ({ u, ten: `catalog-${String((CT.vt ? CT.vt.ma : CT.mau.ma) || 'anh').replace(/[^\w-]/g, '')}-${String(CT.anh.indexOf(u) + 1).padStart(2, '0')}` }));
+// trang chi tiết chỉ còn 2 nút ảnh (anh Hải 18/12): Chọn tất cả ảnh + Lưu vào thư mục (điện thoại: Chia sẻ). Chưa tích ảnh nào = lưu ảnh đang xem
+function nhanLuuCt() { const n = CT.chonAnh.size, v = viecAnh(); const V = v.charAt(0).toUpperCase() + v.slice(1); return (n ? `${V} ${n} ảnh` : `${V} ảnh này`) + (v === 'lưu' ? ' vào thư mục' : ''); }
+async function luuAnhCt(nut) {   // trang chi tiết: các ảnh đã tích (chưa tích = ảnh đang xem) -> thư mục cố định / chia sẻ / tải
+  const ds = (CT.chonAnh.size ? [...CT.chonAnh] : [CT.anh[CT.i]]).map((u) => ({ u, ten: `catalog-${String((CT.vt ? CT.vt.ma : CT.mau.ma) || 'anh').replace(/[^\w-]/g, '')}-${String(CT.anh.indexOf(u) + 1).padStart(2, '0')}` }));
   const khoa = 'ct|' + ds.map((x) => x.u).join(',');
   if (ANH_SAN && ANH_SAN.khoa === khoa) return guiAnhHoacCho(ANH_SAN.files, khoa, () => { if (CT) veAnhChinh(); });
   nut.disabled = true; nut.textContent = 'Đang lấy ảnh…';
   const files = await tepAnh(ds);
   if (!files.length) { toast('Không tải được ảnh'); return veAnhChinh(); }
-  await guiAnhHoacCho(files, khoa, () => { if (CT) { veAnhChinh(); const n = document.querySelector('[onclick="luuAnhCt(this)"]'); if (n && ANH_SAN && ANH_SAN.khoa === khoa) n.textContent = `Bấm để lưu ${files.length} ảnh`; } });
+  await guiAnhHoacCho(files, khoa, () => { if (CT) { veAnhChinh(); const n = document.querySelector('[onclick="luuAnhCt(this)"]'); if (n && ANH_SAN && ANH_SAN.khoa === khoa) n.textContent = `Bấm để ${viecAnh()} ${files.length} ảnh`; } });
 }
 
 // ── BÁO GIÁ (anh Hải chốt 18/12): xuất 1 ẢNH (chép dán Zalo) + Lưu PDF; chọn giá lẻ / sỉ khi tạo; số lượng + thành tiền + tổng + ghi chú;

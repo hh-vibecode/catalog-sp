@@ -429,3 +429,6 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   Kiểm (Chrome không giao diện, mã nhân viên thật): thanh chọn nhiều máy tính + khung 390, khung báo giá máy tính + 390 (lúc đầu ảnh xem trước làm tràn ngang + ô đơn giá
   hẹp — đã sửa), ảnh báo giá 4 dòng (tổng 61.300.000đ đúng), chữ chép (nhiều mẫu + giá sỉ), nút mới trang chi tiết — không lỗi JS. CHƯA kiểm: dán thật vào Zalo, hộp chọn
   thư mục, Chia sẻ trên điện thoại thật, Lưu PDF thật (headless không mở được bộ nhớ tạm / hộp thoại).
+- 18/12/2026 15:30 (phiên Catalog, Windows, Monsieur Claude): v31 — anh: dưới ảnh trang chi tiết chỉ để "Chọn tất cả ảnh" + "Lưu … ảnh vào thư mục", bỏ các nút khác
+  (Sao chép ảnh, Tải về, Chia sẻ, Tải / Chia sẻ N ảnh). Chưa tích ảnh nào = lưu ảnh đang xem; điện thoại (không có thư mục) nút là "Chia sẻ … ảnh".
+  Sai đã tự sửa trước khi đẩy: chữ nút ra "lưu" thường (dùng nhầm hàm hoaDau). Kiểm: Chrome không giao diện — "Chọn tất cả ảnh ; Lưu ảnh này vào thư mục", tích 2 ảnh → "Lưu 2 ảnh vào thư mục", không lỗi JS.

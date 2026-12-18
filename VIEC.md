@@ -440,3 +440,9 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 18/12/2026 15:36 (phiên Catalog, Windows, Monsieur Claude): v33 — anh: báo giá đang dở hiện 1 góc như GIỎ HÀNG web, icon báo giá bấm vào mở nhanh.
   Bỏ nút tròn nổi góc dưới; thêm icon báo giá trên thanh cam góc phải (máy tính: icon + chữ "Báo giá"; điện thoại: chỉ icon) + số đỏ góc trên = số dòng
   (ẩn khi 0), nảy nhẹ mỗi lần thêm. Chỉ nhân viên / quản lý. Kiểm: Chrome không giao diện máy tính 1366 + khung 390 — hiện đúng, không lỗi JS.
+- 18/12/2026 16:19 (phiên Catalog, Windows, Monsieur Claude): v34 — anh: "báo giá chỉ có giá lẻ, giá sỉ thì sao; chép giá muốn chỉ chép sỉ".
+  Kiểm: báo giá VỐN có nút Giá lẻ / Giá sỉ và giá sỉ lên đúng (SP007125 lẻ 8.800.000 → sỉ 5.150.000) — lỗi là nút khó thấy. Sửa: nhãn "Báo giá theo", tiêu đề
+  ghi "· giá sỉ / giá lẻ", mỗi dòng + mỗi kết quả tìm hiện CẢ lẻ lẫn sỉ (giá đang dùng in đậm). Chép thông tin: ô "Kèm giá sỉ" → 3 nút "Chép giá: Lẻ · Sỉ · Lẻ + sỉ"
+  (nhớ theo máy, localStorage spGiaChep; máy đã tích "Kèm giá sỉ" tự thành Lẻ + sỉ), ở trang sản phẩm + thanh Chọn nhiều; "Sỉ" chỉ ghi "Giá sỉ: …".
+  Kiểm: chữ chép đủ 3 kiểu (1 mẫu + nhiều mẫu), khung báo giá máy tính + 390, nút trang chi tiết — không lỗi JS. Ghi nhận: vài mã không có giá ở "Bảng giá sỉ chung"
+  trên Kiot (vd SP008117, SP007859) → báo giá sỉ ra "Liên hệ" — sửa trên Kiot.

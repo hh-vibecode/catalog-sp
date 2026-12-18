@@ -177,9 +177,13 @@ main{flex:1;min-width:0;padding:16px 16px 60px}
 #thanhChon[hidden]{display:none}
 #thanhChon .gian{flex:1}
 /* GỬI KHÁCH + BÁO GIÁ (anh Hải chuyển tin Zalo 18/12 14:40) */
-.kem-si{display:inline-flex;align-items:center;gap:6px;height:42px;font-size:13px;font-weight:600;color:var(--chu);cursor:pointer;user-select:none}
-.kem-si.nho{height:30px;font-size:12.5px}
-.kem-si input{width:16px;height:16px;margin:0;accent-color:var(--cam)}
+/* chép giá: Lẻ / Sỉ / Lẻ + sỉ (anh Hải 18/12: có lúc chỉ muốn chép giá sỉ) */
+.chon-gia{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--phu);white-space:nowrap}
+.chon-gia button{height:30px;padding:0 10px;border:1px solid var(--vien);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:var(--chu);cursor:pointer}
+.chon-gia button.bat{background:var(--cam);border-color:var(--cam);color:#fff}
+.bg-dong .gia2{font-size:12px;color:var(--phu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-dong .gia2 b{color:var(--dam)}
+.bg-kq-dong .gia small{display:block;font-size:11.5px;font-weight:500;color:var(--phu)}
 .hang-nut .gian{flex:1}
 #nutBg[hidden],#nutBg b[hidden]{display:none}
 /* icon báo giá trên thanh cam (anh Hải 18/12: như giỏ hàng web bán hàng) — số đỏ góc trên = số dòng */
@@ -649,7 +653,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 33, APP_VERSION = '18/12 15:36';
+const APP_BAN = 34, APP_VERSION = '18/12 16:19';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -1085,7 +1089,7 @@ function veThanhChon() {
     <button class="nut nho" onclick="chonCaTrang()">Chọn ${so(S.ds.length)} đang hiện</button>
     <span class="gian"></span>
     <button class="nut nho" ${d} onclick="chepNhieu(this)">Chép thông tin</button>
-    <label class="kem-si nho"><input type="checkbox" ${kemSi() ? 'checked' : ''} onchange="doiKemSi(this)">Kèm giá sỉ</label>
+    ${chonGiaHtml()}
     <button class="nut nho${ANH_SAN && ANH_SAN.khoa === khoaAnh() ? ' chinh' : ''}" ${d} onclick="anhNhieu(this)">${nhanAnh}</button>
     <button class="nut nho cam-nhat" ${d} onclick="bgNhieu(this)">Thêm vào báo giá</button>
     ${ql ? `<button class="nut nho" ${d} onclick="luuNhieu({an:true},this)">Ẩn</button>
@@ -1479,7 +1483,7 @@ function veCt() {
         </tbody></table>` : '<span style="color:var(--phu);font-size:13px">Chưa có phiếu nhập nào cho sản phẩm này trên Kiot</span>'}</div>` : ''}
       ${CT.kh ? '' : `<div class="hang-nut">
         <button class="nut chinh to" onclick="chepThongTin()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Chép thông tin gửi khách</button>
-        <label class="kem-si"><input type="checkbox" ${kemSi() ? 'checked' : ''} onchange="doiKemSi(this)">Kèm giá sỉ</label>
+        ${chonGiaHtml()}
       </div>
       <div class="hang-nut" style="margin-top:8px">
         <button class="nut cam-nhat to" onclick="themBgCt()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg>Thêm vào báo giá</button>
@@ -1562,22 +1566,25 @@ async function chiaSe(ds) {
   } catch (e) { if (e.name !== 'AbortError') toast(e.message || 'Không chia sẻ được'); }
 }
 // ── GỬI KHÁCH (anh Hải chuyển tin Zalo 18/12 14:40): chép thông tin + MÃ SP (+ giá sỉ nếu tích), ảnh nhiều sản phẩm, BÁO GIÁ. Chỉ nhân viên / quản lý. ──
-const kemSi = () => localStorage.getItem('spKemSi') === '1';   // ô "Kèm giá sỉ" nhớ theo máy
-function doiKemSi(el) { localStorage.setItem('spKemSi', el.checked ? '1' : '0'); document.querySelectorAll('.kem-si input').forEach((x) => { x.checked = el.checked; }); }
+// chép giá nào: 'le' lẻ · 'si' CHỈ sỉ · 'ca' lẻ + sỉ — nhớ theo máy (bản trước là ô "Kèm giá sỉ" = 'ca')
+const giaChep = () => { const g = localStorage.getItem('spGiaChep'); return ['le', 'si', 'ca'].includes(g) ? g : localStorage.getItem('spKemSi') === '1' ? 'ca' : 'le'; };
+const chonGiaHtml = () => `<span class="chon-gia">Chép giá ${[['le', 'Lẻ'], ['si', 'Sỉ'], ['ca', 'Lẻ + sỉ']].map(([k, t]) => `<button type="button" data-g="${k}" class="${giaChep() === k ? 'bat' : ''}" onclick="doiGiaChep('${k}')">${t}</button>`).join('')}</span>`;
+function doiGiaChep(g) { localStorage.setItem('spGiaChep', g); document.querySelectorAll('.chon-gia button').forEach((b) => b.classList.toggle('bat', b.dataset.g === g)); }
+const nhanGiaChep = (g) => ({ le: 'giá lẻ', si: 'giá sỉ', ca: 'giá lẻ + sỉ' }[g]);
 const hoaDau = (k) => String(k).charAt(0) + String(k).slice(1).toLowerCase();
 const ttChu = (b) => (b.thuoc_tinh || []).map((a) => a.v).filter(Boolean).join(' · ');
 // 1 sản phẩm thành chữ: 1 mẫu -> từng dòng (Mã, thuộc tính, Giá); nhiều mẫu -> mỗi mẫu 1 dòng "- SP007125 · 16inch 40cm: 8.800.000đ (sỉ …)"
-function chuTt(m, ds, si) {
-  const gia = (b) => (Number(b.gia) > 0 ? tien(b.gia) : 'liên hệ'), giaS = (b) => (giaSi(b) > 0 ? tien(giaSi(b)) : 'chưa có');
+function chuTt(m, ds, g) {   // g = 'le' | 'si' | 'ca'
+  const gia = (b) => (Number(b.gia) > 0 ? tien(b.gia) : 'liên hệ'), giaS = (b) => (giaSi(b) > 0 ? tien(giaSi(b)) : g === 'si' ? 'liên hệ' : 'chưa có');
   if (!ds.length) return m.ten;
   if (ds.length === 1) {
     const b = ds[0], t = [m.ten];
     if (b.ma) t.push('Mã: ' + b.ma);
     (b.thuoc_tinh || []).forEach((a) => { if (a.v) t.push(`${hoaDau(a.k)}: ${a.v}`); });
-    t.push('Giá: ' + gia(b)); if (si && b.ma) t.push('Giá sỉ: ' + giaS(b));
+    if (g !== 'si' || !b.ma) t.push('Giá: ' + gia(b)); if (g !== 'le' && b.ma) t.push('Giá sỉ: ' + giaS(b));
     return t.join('\n');
   }
-  return m.ten + '\n' + ds.map((b) => `- ${[b.ma, ttChu(b)].filter(Boolean).join(' · ')}: ${gia(b)}${si ? ` (sỉ ${giaS(b)})` : ''}`).join('\n');
+  return m.ten + '\n' + ds.map((b) => `- ${[b.ma, ttChu(b)].filter(Boolean).join(' · ')}: ${g === 'si' ? 'giá sỉ ' + giaS(b) : gia(b) + (g === 'ca' ? ` (sỉ ${giaS(b)})` : '')}`).join('\n');
 }
 // chép chữ khi nội dung còn phải tải: Safari đòi gọi bộ nhớ tạm NGAY trong lượt bấm -> đưa Promise vào ClipboardItem
 function chepChu(p) {
@@ -1589,10 +1596,10 @@ function chepChu(p) {
   return p.then((t) => navigator.clipboard.writeText(t));
 }
 function chepThongTin() {
-  const { mau: m, bt, vt } = CT, si = kemSi();
-  const ban = bt.filter((b) => b.dang_ban && (b.gia > 0 || CT.rieng)), hop = ban.filter((b) => khop(b, CT.chon));
+  const { mau: m, bt, vt } = CT, g = giaChep();
+  const ban = bt.filter((b) => b.dang_ban && (b.gia > 0 || giaSi(b) > 0 || CT.rieng)), hop = ban.filter((b) => khop(b, CT.chon));
   const ds = vt ? [vt] : (hop.length ? hop : ban).slice(0, 40);
-  chepChu(chuTt(m, ds, si)).then(() => { toast(si ? 'Đã chép thông tin + mã + giá sỉ' : 'Đã chép thông tin + mã (không kèm giá sỉ)'); ghiLuot('chep_tt', { mau_id: m.mau_id }); }, () => toast('Không chép được'));
+  chepChu(chuTt(m, ds, g)).then(() => { toast(`Đã chép thông tin + mã + ${nhanGiaChep(g)}`); ghiLuot('chep_tt', { mau_id: m.mau_id }); }, () => toast('Không chép được'));
 }
 // các mẫu (sp_hang) của nhiều sản phẩm; đang lọc kích thước / chất liệu -> chỉ mẫu khớp
 async function btCuaMau(ids) {
@@ -1609,9 +1616,9 @@ const MAX_CHON = 60;
 const idsChon = () => { const ids = [...S.daChon]; if (ids.length > MAX_CHON) toast(`Chỉ lấy ${MAX_CHON} sản phẩm đầu`); return ids.slice(0, MAX_CHON); };
 function chepNhieu(nut) {
   const ids = idsChon(); if (!ids.length) return;
-  const si = kemSi(); nut.disabled = true;
-  const p = btCuaMau(ids).then((kq) => ids.map((id, i) => { const m = MAU[id] || { ten: '' }; return `${i + 1}. ${chuTt(m, kq.get(id) || [], si)}`; }).join('\n\n'));
-  chepChu(p).then(() => { toast(`Đã chép thông tin ${ids.length} sản phẩm${si ? ' + giá sỉ' : ''}`); ghiLuot('chep_tt', { so: ids.length }); }, (e) => toast('Không chép được: ' + (e.message || e)))
+  const g = giaChep(); nut.disabled = true;
+  const p = btCuaMau(ids).then((kq) => ids.map((id, i) => { const m = MAU[id] || { ten: '' }; return `${i + 1}. ${chuTt(m, kq.get(id) || [], g)}`; }).join('\n\n'));
+  chepChu(p).then(() => { toast(`Đã chép thông tin ${ids.length} sản phẩm (${nhanGiaChep(g)})`); ghiLuot('chep_tt', { so: ids.length }); }, (e) => toast('Không chép được: ' + (e.message || e)))
     .finally(() => { nut.disabled = false; });
 }
 
@@ -1728,18 +1735,18 @@ function moBg() {
 const dongBgHtml = (r, i) => `<div class="bg-dong">
   <span class="stt">${i + 1}</span>
   ${r.anh ? `<img class="anh" src="${esc(thumb(r.anh, 120))}" data-goc="${esc(r.anh)}" onerror="anhLoi(this)" alt="">` : '<span class="anh"></span>'}
-  <div class="ten-o"><div class="ten" title="${esc(r.ten)}">${esc(r.ten)}</div><div class="phu" title="${esc([r.ma, r.tt].filter(Boolean).join(' · '))}">${esc([r.ma, r.tt].filter(Boolean).join(' · ')) || '&nbsp;'}</div></div>
+  <div class="ten-o"><div class="ten" title="${esc(r.ten)}">${esc(r.ten)}</div><div class="phu" title="${esc([r.ma, r.tt].filter(Boolean).join(' · '))}">${esc([r.ma, r.tt].filter(Boolean).join(' · ')) || '&nbsp;'}</div><div class="gia2">${[['le', 'Lẻ', r.le], ['si', 'Sỉ', r.si]].map(([k, t, v]) => BG.gia === k ? `<b>${t} ${v > 0 ? tien(v) : '—'}</b>` : `${t} ${v > 0 ? tien(v) : '—'}`).join(' · ')}</div></div>
   <label class="dg-o"><span>Đơn giá</span><input inputmode="numeric" value="${dgBg(r) > 0 ? so(dgBg(r)) : ''}" placeholder="Liên hệ" onchange="suaBg(${i},'dg',this)"></label>
   <label class="sl-o"><span>SL</span><input type="number" min="1" inputmode="numeric" value="${r.sl}" oninput="suaBg(${i},'sl',this)"></label>
   <span class="tt" id="bgTt${i}">${dgBg(r) > 0 ? tien(dgBg(r) * r.sl) : ''}</span>
   <button class="x" title="Bỏ dòng này" onclick="boDongBg(${i})">✕</button></div>`;
 function veBg() {
   const n = BG.dong.length;
-  $('hopQl').innerHTML = `<div class="ql-dau"><button class="dong" onclick="dongQl()" title="Quay lại">‹</button><b>Báo giá</b><span class="badge">${n} dòng</span></div>
+  $('hopQl').innerHTML = `<div class="ql-dau"><button class="dong" onclick="dongQl()" title="Quay lại">‹</button><b>Báo giá</b><span class="badge">${n} dòng · ${BG.gia === 'si' ? 'giá sỉ' : 'giá lẻ'}</span></div>
   <div class="ql-than">
     <div class="ql-khung">
       <div class="bg-o">
-        <div class="ql-o">Giá trên báo giá<div class="hang-chip"><button class="chip${BG.gia === 'le' ? ' bat' : ''}" onclick="doiGiaBg('le')">Giá lẻ</button><button class="chip${BG.gia === 'si' ? ' bat' : ''}" onclick="doiGiaBg('si')">Giá sỉ</button></div></div>
+        <div class="ql-o">Báo giá theo<div class="hang-chip"><button class="chip${BG.gia === 'le' ? ' bat' : ''}" onclick="doiGiaBg('le')">Giá lẻ</button><button class="chip${BG.gia === 'si' ? ' bat' : ''}" onclick="doiGiaBg('si')">Giá sỉ</button></div></div>
         <label class="ql-o">Khách hàng<input value="${esc(BG.kh)}" maxlength="80" placeholder="Tên khách (không bắt buộc)" oninput="BG.kh=this.value;luuBg();xemBgSau()"></label>
         <label class="ql-o">Người báo giá<input value="${esc(BG.nguoi)}" maxlength="60" placeholder="Tên Sale" oninput="BG.nguoi=this.value;luuBg();xemBgSau()"></label>
       </div>
@@ -1786,7 +1793,7 @@ function veKqBg() {
   o.innerHTML = !BG_TIM.q.trim() ? '' : !BG_TIM.kq.length ? '<div class="bg-kq-trong">Không thấy sản phẩm nào khớp</div>'
     : BG_TIM.kq.map((r, i) => `<div class="bg-kq-dong">${r.anh ? `<img class="anh" src="${esc(thumb(r.anh, 80))}" data-goc="${esc(r.anh)}" onerror="anhLoi(this)" alt="">` : '<span class="anh"></span>'}
       <div class="ten-o"><div class="ten" title="${esc(r.ten)}">${esc(r.ten)}</div><div class="phu">${esc([r.ma, r.tt].filter(Boolean).join(' · '))}${co.has(r.id) ? ` · <b style="color:var(--xanh)">đã có ${co.get(r.id)} trong báo giá</b>` : ''}</div></div>
-      <span class="gia">${dgBg(r) > 0 ? tien(dgBg(r)) : 'Liên hệ'}</span>
+      <span class="gia">${dgBg(r) > 0 ? tien(dgBg(r)) : 'Liên hệ'}<small>${BG.gia === 'si' ? 'Lẻ ' + (r.le > 0 ? tien(r.le) : '—') : 'Sỉ ' + (r.si > 0 ? tien(r.si) : '—')}</small></span>
       <button class="nut nho ${co.has(r.id) ? '' : 'cam-nhat'}" onclick="themKqBg(${i})">${co.has(r.id) ? 'SL + 1' : 'Thêm'}</button></div>`).join('');
 }
 function themKqBg(i) {

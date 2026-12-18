@@ -181,9 +181,12 @@ main{flex:1;min-width:0;padding:16px 16px 60px}
 .kem-si.nho{height:30px;font-size:12.5px}
 .kem-si input{width:16px;height:16px;margin:0;accent-color:var(--cam)}
 .hang-nut .gian{flex:1}
-#nutBg{position:fixed;right:16px;bottom:16px;z-index:39;height:44px;padding:0 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.22);font-size:14px}
 #nutBg[hidden],#nutBg b[hidden]{display:none}
-#nutBg b{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#fff;color:var(--cam);font-size:12px}
+/* icon báo giá trên thanh cam (anh Hải 18/12: như giỏ hàng web bán hàng) — số đỏ góc trên = số dòng */
+.top .nut.nut-bg{position:relative}
+.nut-bg b{position:absolute;top:-8px;right:-8px;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border:2px solid var(--cam);border-radius:999px;background:var(--do);color:#fff;font-size:11px;font-weight:700;line-height:1}
+.nut-bg.nay b{animation:bgNay .45s ease}
+@keyframes bgNay{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 .bg-o{display:grid;grid-template-columns:150px repeat(2,minmax(0,1fr));gap:14px}
 .bg-o .ql-o{margin-bottom:0}
 .bg-o .hang-chip{display:flex;gap:6px}
@@ -238,7 +241,7 @@ main{flex:1;min-width:0;padding:16px 16px 60px}
   .bg-dong .dg-o span,.bg-dong .sl-o span{display:block;font-size:11px;color:var(--phu);font-weight:600}
   .bg-dong .tt{align-self:end;line-height:36px}
   .bg-tong{padding-right:0}
-  #nutBg{right:12px;bottom:12px}
+  .nut-bg .chu{display:none}
 }
 #cuoi{height:40px;display:flex;align-items:center;justify-content:center;color:var(--phu);font-size:13px;margin-top:16px}
 .trong{padding:60px 20px;text-align:center;color:var(--phu)}
@@ -600,6 +603,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
     <div class="phai">
       <button class="nut" id="nutQl" hidden title="Quản lý catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Quản lý</span></button>
       <button class="nut" id="nutXemNhu" hidden title="Xem như khách / đại lý / nhân viên"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Xem như</span></button>
+      <button class="nut nut-bg" id="nutBg" hidden onclick="moBg()" title="Báo giá đang làm — bấm để mở"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="chu">Báo giá</span><b hidden>0</b></button>
       <span class="nguoi" id="tenNguoi"></span>
       <button class="nut nho" id="nutDn" hidden>Đăng nhập</button>
       <button class="nut nho" id="nutThoat">Thoát</button>
@@ -640,13 +644,12 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 </div>
 
 <div id="thanhChon" hidden></div>
-<button class="nut chinh" id="nutBg" hidden onclick="moBg()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Báo giá <b>0</b></button>
 <div class="lop" id="lopCt" hidden><div class="hop" id="hopCt"></div></div>
 <div class="lop" id="lopQl" hidden><div class="hop" id="hopQl"></div></div>
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 32, APP_VERSION = '18/12 15:34';
+const APP_BAN = 33, APP_VERSION = '18/12 15:36';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -1684,7 +1687,8 @@ async function luuAnhCt(nut) {   // trang chi tiết: các ảnh đã tích (ch�
 //    đầu báo giá KHÔNG ghi tên cửa hàng (chỉ "BÁO GIÁ", ngày, tên Sale). Lưu ở máy (localStorage spBg), không ghi CSDL.
 const BG = (() => { const g = { gia: 'le', kh: '', ghi: '', nguoi: '', dong: [] }; try { return Object.assign(g, JSON.parse(localStorage.getItem('spBg') || '{}')); } catch (e) { return g; } })();
 function luuBg() { try { localStorage.setItem('spBg', JSON.stringify(BG)); } catch (e) {} veNutBg(); }
-function veNutBg() { const n = BG.dong.length, b = $('nutBg'); b.hidden = laKhach() || S.chonNhieu; b.querySelector('b').textContent = n; b.querySelector('b').hidden = !n; }   // luôn hiện cho nhân viên (18/12: tìm thêm ngay trong báo giá)
+function veNutBg(nay) { const n = BG.dong.length, b = $('nutBg'); b.hidden = laKhach(); b.querySelector('b').textContent = n; b.querySelector('b').hidden = !n;
+  if (nay && n) { b.classList.remove('nay'); void b.offsetWidth; b.classList.add('nay'); } }   // luôn hiện cho nhân viên (18/12: tìm thêm ngay trong báo giá)
 const dongBg = (m, b) => ({ id: b.id, mau_id: m.mau_id, ten: m.ten, ma: b.ma || '', tt: ttChu(b), anh: (b.anh || [])[0] || m.anh || '', le: Number(b.gia) || 0, si: giaSi(b), sl: 1, dg: null });
 const dgBg = (r) => (r.dg != null ? r.dg : BG.gia === 'si' ? r.si : r.le);
 const tongBg = () => BG.dong.reduce((s, r) => s + (dgBg(r) > 0 ? dgBg(r) * r.sl : 0), 0);
@@ -1692,7 +1696,7 @@ const tongBg = () => BG.dong.reduce((s, r) => s + (dgBg(r) > 0 ? dgBg(r) * r.sl 
 function bgThem(ds) {
   let moi = 0, tang = 0;
   ds.forEach((r) => { const c = BG.dong.find((x) => x.id === r.id); if (c) { c.sl = Math.min(9999, c.sl + 1); tang++; } else { BG.dong.push(r); moi++; } });
-  luuBg();
+  luuBg(); veNutBg(true);
   toast([moi && `Đã thêm ${moi} dòng vào báo giá`, tang && `${tang} dòng đã có → tăng số lượng`].filter(Boolean).join(' · ') + ` — báo giá đang có ${BG.dong.length} dòng`, 3500);
 }
 function themBgCt() {

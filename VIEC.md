@@ -437,3 +437,6 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   (a) ô tìm trên danh sách dòng: tìm sp_hang theo `tim` (như ô tìm chính), mỗi kết quả là 1 MẪU (size / chất liệu) + giá theo lẻ / sỉ đang chọn, ≤ 25; bỏ hàng đang ẩn
   (quản lý vẫn thấy); nút Thêm / "SL + 1", ô tìm giữ nguyên để thêm tiếp. Nút tròn "Báo giá" giờ LUÔN hiện cho nhân viên (mở báo giá trống rồi tìm). Không tìm được sản phẩm tự thêm.
   Kiểm: Chrome không giao diện, máy tính + khung 390: tìm "dai the chi 16inch" ra mẫu 16inch, Thêm 2 mẫu + thêm lại mẫu đầu → SL 2, tổng đúng, không lỗi JS.
+- 18/12/2026 15:36 (phiên Catalog, Windows, Monsieur Claude): v33 — anh: báo giá đang dở hiện 1 góc như GIỎ HÀNG web, icon báo giá bấm vào mở nhanh.
+  Bỏ nút tròn nổi góc dưới; thêm icon báo giá trên thanh cam góc phải (máy tính: icon + chữ "Báo giá"; điện thoại: chỉ icon) + số đỏ góc trên = số dòng
+  (ẩn khi 0), nảy nhẹ mỗi lần thêm. Chỉ nhân viên / quản lý. Kiểm: Chrome không giao diện máy tính 1366 + khung 390 — hiện đúng, không lỗi JS.

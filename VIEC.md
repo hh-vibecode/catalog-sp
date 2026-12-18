@@ -185,10 +185,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 
 8. **Chị thử v27 trên máy thật bằng tài khoản admin**: kéo thả nhóm (máy tính + điện thoại), thêm nhóm con trong nhóm tự thêm, thêm 1 sản phẩm chỉ có link thư mục Drive (thư mục phải mở "Bất kỳ ai có đường liên kết").
 
-9. **(18/12 14:40, anh chuyển tin nhắn Zalo) 4 việc gửi khách** — Claude hỏi anh cách làm báo giá trong chat 18/12, chờ trả lời rồi làm:
-   (1) chọn nhiều SẢN PHẨM 1 lúc + sao chép luôn ảnh chất lượng cao gửi khách (trình duyệt máy tính chỉ chép 1 ảnh / lần vào bộ nhớ tạm — Claude đề xuất
-   điện thoại: Chia sẻ N ảnh -> Zalo; máy tính: lưu vào 1 thư mục cố định, tự xoá ảnh cũ); (2) sao chép thông tin + mã SP gửi khách; (3) sao chép kèm giá sỉ;
-   (4) chọn nhiều sản phẩm -> tạo BÁO GIÁ gửi khách.
+9. **(18/12) Anh / Sale thử v30 trên máy thật** (Chrome không giao diện KHÔNG thử được): Chép ảnh báo giá → dán Zalo PC; Lưu ảnh vào thư mục (lần đầu chọn
+   thư mục) → Zalo Gửi ảnh → Ctrl+A; Chia sẻ N ảnh trên điện thoại; Lưu PDF (hộp in → Lưu thành PDF); Chép thông tin nhiều sản phẩm → dán Zalo.
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
   Đúng nhất: tạo lại thành combo từ mã lẻ trên Kiot. Hoặc anh cho Claude làm tròn xuống với đơn vị "bộ".
@@ -268,6 +266,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 17/12/2026 (anh Hải): BỎ phần đổi mật khẩu trên trang ("không cần thiết") — Claude bỏ ở cả tab Tài khoản của quản lý lẫn trang tài khoản của khách; hàm CSDL giữ nguyên để cần thì bật lại.
 - 17/12/2026 (anh Hải): đăng nhập phải nhanh, không chuyển 3 màn mới tới quản lý → 1 màn 3 tab Khách / Đại lý · Nhân viên · Quản lý, nhớ tab đăng nhập thành công lần trước (localStorage `spCong`).
 - 17/12/2026 (anh Hải): đăng nhập sai 10 LẦN mới khoá 15 phút (trước là 5), áp cho cả quản lý lẫn khách.
+- 18/12/2026 (anh Hải, trả lời câu hỏi việc 4 "báo giá gửi khách"): báo giá xuất 1 ẢNH (chép dán Zalo) + nút Lưu PDF; giá CHỌN KHI TẠO (lẻ / sỉ);
+  có số lượng + thành tiền + tổng cộng (+ ô ghi chú); đầu báo giá KHÔNG ghi tên cửa hàng (chỉ "BÁO GIÁ", ngày, tên Sale).
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -417,3 +417,15 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   tự chọn sẵn size / chất liệu đang lọc; Kiểm tồn ngay cập nhật số theo lọc. Kiểm: API thật (nhân viên + khách, theo kho, khoá có ngoặc / dấu phẩy / dấu " / *),
   Chrome không giao diện bằng mã thật: SP007124 lọc 16inch ra Tồn 4 · 8.800.000đ · sỉ 5.150.000đ (trước: tồn 11, giá từ 6.600.000đ), lọc Hết hàng 101 sp, chi tiết chọn sẵn
   16inch — không lỗi JS. CHƯA kiểm giao diện khách (chỉ kiểm API); số đếm cạnh ô lọc (sp_dem_tt) vẫn đếm theo sản phẩm, có thể lệch nhẹ khi lọc CẢ kt lẫn cl.
+- 18/12/2026 ~14:57 (phiên Catalog, Windows, Monsieur Claude): v30 — 4 việc gửi khách (anh chuyển tin Zalo 14:40) + anh chốt báo giá (mục 5b).
+  (1) Nút "Chọn nhiều" mở cho NHÂN VIÊN (trước chỉ quản lý): thanh dưới có Chép thông tin · Kèm giá sỉ · Lưu ảnh vào thư mục (điện thoại: Chia sẻ ảnh) ·
+  Thêm vào báo giá (+ Ẩn / Hiện / Nổi bật cho quản lý). Ảnh = ảnh gốc của từng sản phẩm (đang lọc size → ảnh đúng mẫu đó), ≤ 40. Máy tính Chrome / Edge:
+  ghi vào 1 thư mục chọn 1 lần (nhớ trong IndexedDB), mỗi lần tự xoá ảnh cũ tên "catalog-*" (không đụng tệp khác); trình duyệt đòi bấm lại thì nút đổi "Bấm để lưu N ảnh".
+  Trang chi tiết: "Tải N ảnh" → "Lưu N ảnh vào thư mục" trên máy tính. (2)(3) Chép thông tin giờ kèm MÃ SP + ô "Kèm giá sỉ" (nhớ theo máy, localStorage spKemSi).
+  (4) BÁO GIÁ: nút tròn "Báo giá N" góc dưới phải + "Thêm vào báo giá" / "Xem báo giá" trong trang sản phẩm; khung Báo giá: chọn giá lẻ / sỉ, khách hàng,
+  người báo giá, sửa đơn giá + SL từng dòng, tổng, ghi chú, xem trước; Chép ảnh báo giá (canvas PNG, không thư viện ngoài) · Chia sẻ · Lưu ảnh · Lưu PDF (in, ~9 dòng / trang A4).
+  Lưu ở máy (localStorage spBg), mở lại tự lấy giá mới từ Kiot. Không thêm loại lượt mới: thống kê ghi chep_anh / chia_se / tai_anh / chep_tt như cũ.
+  SAI ĐÃ TỰ SỬA: bản v28 chú thích em thêm nuốt mất lệnh đặt chữ nút "Đăng nhập" (vô hại vì HTML có sẵn chữ) — v30 sửa lại.
+  Kiểm (Chrome không giao diện, mã nhân viên thật): thanh chọn nhiều máy tính + khung 390, khung báo giá máy tính + 390 (lúc đầu ảnh xem trước làm tràn ngang + ô đơn giá
+  hẹp — đã sửa), ảnh báo giá 4 dòng (tổng 61.300.000đ đúng), chữ chép (nhiều mẫu + giá sỉ), nút mới trang chi tiết — không lỗi JS. CHƯA kiểm: dán thật vào Zalo, hộp chọn
+  thư mục, Chia sẻ trên điện thoại thật, Lưu PDF thật (headless không mở được bộ nhớ tạm / hộp thoại).

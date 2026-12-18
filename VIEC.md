@@ -187,6 +187,9 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 
 9. **(18/12) Anh / Sale thử v30 trên máy thật** (Chrome không giao diện KHÔNG thử được): Chép ảnh báo giá → dán Zalo PC; Lưu ảnh vào thư mục (lần đầu chọn
    thư mục) → Zalo Gửi ảnh → Ctrl+A; Chia sẻ N ảnh trên điện thoại; Lưu PDF (hộp in → Lưu thành PDF); Chép thông tin nhiều sản phẩm → dán Zalo.
+10. **(18/12 16:40) Làm lại giao diện ẢNH BÁO GIÁ cho chuyên nghiệp, thông tin đầy đủ** (anh: "chưa chuyên nghiệp lắm"). Anh chọn: em dựng theo mẫu
+   báo giá chuẩn; còn các thông tin cần có thì anh GỬI ẢNH — chờ ảnh rồi mới làm (lưu ý: 18/12 anh từng chốt KHÔNG ghi tên cửa hàng, nếu ảnh có thì hỏi lại).
+
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
   Đúng nhất: tạo lại thành combo từ mã lẻ trên Kiot. Hoặc anh cho Claude làm tròn xuống với đơn vị "bộ".

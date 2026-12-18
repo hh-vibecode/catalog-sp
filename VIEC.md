@@ -432,7 +432,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 18/12/2026 15:30 (phiên Catalog, Windows, Monsieur Claude): v31 — anh: dưới ảnh trang chi tiết chỉ để "Chọn tất cả ảnh" + "Lưu … ảnh vào thư mục", bỏ các nút khác
   (Sao chép ảnh, Tải về, Chia sẻ, Tải / Chia sẻ N ảnh). Chưa tích ảnh nào = lưu ảnh đang xem; điện thoại (không có thư mục) nút là "Chia sẻ … ảnh".
   Sai đã tự sửa trước khi đẩy: chữ nút ra "lưu" thường (dùng nhầm hàm hoaDau). Kiểm: Chrome không giao diện — "Chọn tất cả ảnh ; Lưu ảnh này vào thư mục", tích 2 ảnh → "Lưu 2 ảnh vào thư mục", không lỗi JS.
-- 18/12/2026 ~15:50 (phiên Catalog, Windows, Monsieur Claude): v32 — anh: (a) trong báo giá có ô TÌM sản phẩm để thêm ngay trong đó; (b) sang sản phẩm khác bấm thêm
+- 18/12/2026 15:34 (phiên Catalog, Windows, Monsieur Claude): v32 — anh: (a) trong báo giá có ô TÌM sản phẩm để thêm ngay trong đó; (b) sang sản phẩm khác bấm thêm
   thì cộng dồn vào báo giá đang dở. (b) vốn đã vậy (báo giá lưu ở máy tới khi Xoá hết); thêm: thêm lại dòng đã có → SL + 1 (trước là bỏ qua).
   (a) ô tìm trên danh sách dòng: tìm sp_hang theo `tim` (như ô tìm chính), mỗi kết quả là 1 MẪU (size / chất liệu) + giá theo lẻ / sỉ đang chọn, ≤ 25; bỏ hàng đang ẩn
   (quản lý vẫn thấy); nút Thêm / "SL + 1", ô tìm giữ nguyên để thêm tiếp. Nút tròn "Báo giá" giờ LUÔN hiện cho nhân viên (mở báo giá trống rồi tìm). Không tìm được sản phẩm tự thêm.

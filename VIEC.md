@@ -141,12 +141,19 @@ không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừn
 `sp_rieng` (id từ 9.000.000.000.001, ten, nhom_id, anh [url], mo_ta chữ thường, khoa uuid chống tạo trùng) → `sp_rieng_vao_mau()` chép vào `sp_mau` (cột `rieng`), gọi cuối `sp_lam_moi_mau()` nên
 đồng bộ Kiot không làm mất. Nhóm tự thêm = `sp_nhom.rieng` (cùng dải id, nằm riêng hoặc trong nhóm Kiot; chỉ xoá được khi trống). Ghi: `sp_rieng_luu / sp_rieng_xoa / sp_nhom_rieng_luu / sp_nhom_rieng_xoa` (CHỈ ADMIN, có nhật ký; nút Ngang / Vuông thì vai trò sua vẫn bấm được).
 Ảnh: trang tự thu về ≤ 1600 px JPEG → bucket công khai `sp-anh` (tải / xoá chỉ khi `sp_quan_tri()`, qua header x-sp-the). Khách xem qua view `sp_kh_rieng`. Lọc Còn / Hết hàng không gồm hàng tự thêm; không bị "tự ẩn hàng mới".
+**Ảnh Drive cho hàng tự thêm (18/12, `supabase-schema-sp-rieng-drive.sql`):** ô "Link thư mục ảnh Drive" (`sp_rieng.drive`; link dán trong mô tả cũng nhận, ≤ 5 thư mục, hàm `sp_rieng_thu_muc`).
+Bộ quét `sp_drive_can_quet` đọc thêm sp_rieng; lưu xong trang gọi Edge `{kieu:"drive", thu_muc:[…]}` (chỉ admin, ≤ 5 mã) quét NGAY rồi báo số ảnh / video, thư mục chưa mở quyền thì báo chữ hoa.
+Không bắt buộc tải ảnh nếu có link Drive; ô lưới: ảnh bìa = ảnh tải lên đầu, không có thì ảnh Drive đầu (`sp_rieng_vao_mau`); `sp_drive_ghi` quét xong tự làm mới ô lưới hàng tự thêm dùng thư mục đó. Trang chi tiết: ảnh Drive nối sau ảnh tải lên + khối Video như hàng Kiot.
 **Khung ảnh ngang:** `sp_nhom.khung_ngang` (nút Ngang / Vuông ở tab Nhóm hàng) → đang xem đúng nhóm đó thì ô ảnh 4:3 cắt lấp đầy khung; Tất cả / nhóm mẹ giữ ô vuông cho thẳng hàng; trang chi tiết luôn đủ ảnh.
 Đang bật: Tây Phương, Ta Bà, Hoa Nghiêm Tam Thánh (ảnh gốc Kiot là ảnh VUÔNG 600×600; đã xem 108 ảnh cắt 4:3: vài ảnh mất ít hào quang / chân đế).
 
 **Sắp xếp nhóm (16/12, `supabase-schema-sp-xem-nhu.sql`):** admin kéo ☰ ở Quản lý → Nhóm hàng (nhóm mẹ với nhau, nhóm con trong cùng mẹ; chuột + cảm ứng; tắt khi đang gõ ô tìm).
 Thả ra lưu cả dãy cùng cấp `sp_nhom.thu_tu` = 1..n qua `sp_nhom_xep(ids)` (chỉ admin, có nhật ký). Edge đồng bộ không gửi thu_tu nên giữ nguyên. thu_tu 0 = chưa xếp (nhóm mới từ Kiot)
 → xuống CUỐI, giữa chúng theo số sp như cũ (hàm `xepNhom` trên trang). Mọi chế độ cùng thứ tự (view `sp_kh_nhom` có thu_tu).
+**Kéo thả làm lại (18/12, chị báo "không sắp xếp nổi, càng kéo càng nhảy loạn"):** nguyên nhân (1) nhóm con xếp LƯỚI 2 CỘT mà code chỉ tính dọc; (2) thẻ nhóm mẹ cao thấp khác nhau
+(mở / thu gọn) → đổi chỗ qua lại liên tục (nhật ký 18/12 13:14–13:18: ~35 lần lưu vụn). Giờ: nhóm con 1 CỘT; thẻ đang kéo NỔI theo tay, ô viền cam đứt = chỗ thả, tính theo điểm giữa các nhóm còn lại; các nhóm cùng cấp tạm thu gọn;
+thả xong nhóm đứng yên dưới tay. Tab Nhóm hàng vẽ ĐỦ TẦNG (Kiot đã có tầng 3: TƯỢNG PHẬT › TƯỢNG PHẬT THEO BỘ › 3 bộ Tam Thánh — trước không hiện, không ẩn / xếp / đổi khung được).
+Ô "Nằm trong" (thêm nhóm) + ô Nhóm (thêm sản phẩm): dạng CÂY đúng thứ tự đã xếp, thụt theo tầng, nhóm tự thêm ghi "(tự thêm)", chọn được nhóm ở mọi tầng (trước: A–Z lẫn lộn, chỉ nhóm mẹ).
 **Xem như (16/12, cùng file):** nút con mắt trên thanh cam, CHỈ admin gốc thấy: Chính tôi / Quản lý vai sửa / Nhân viên (mã vào) / Khách chưa đăng nhập / Khách từng nhóm (`sp_kh_loai`).
 CHUẨN ở CSDL: trang gọi `sp_xem_nhu(kieu, loai)` bằng thẻ admin THẬT → nhận thẻ phiên thật của vai đó (sống 12 tiếng, mỗi admin 1 thẻ; trang tự xin lại sau 6 tiếng) rồi gửi thẻ này THAY thẻ admin:
 nv / sua = `sp_phien.vai_xem` (`sp_tk()` trả vai_tro = vai_xem → sp_sua_duoc / sp_quan_tri / sp_duoc_xem tự hạ; Edge sp-dong-bo: 'nv' chỉ như mã vào), khách nhóm X = `sp_kh_phien.loai_xem` + `tao_boi`
@@ -175,6 +182,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 6. **Anh thử v21 trên máy thật bằng tài khoản admin**: kéo thả nhóm trên ĐIỆN THOẠI THẬT (máy ảo đã chạy cả chuột lẫn cảm ứng), Xem như từng vai.
 
 7. **Thử thật v23 bằng mã vào nhân viên** (phiên 17/12 ở máy Mac không có mã vào, phần nhân viên chạy dữ liệu thật qua máy chủ giả): giá sỉ trên ô, bảng mẫu, "Kiểm tồn ngay"; thẻ khách đại lý thật.
+
+8. **Chị thử v27 trên máy thật bằng tài khoản admin**: kéo thả nhóm (máy tính + điện thoại), thêm nhóm con trong nhóm tự thêm, thêm 1 sản phẩm chỉ có link thư mục Drive (thư mục phải mở "Bất kỳ ai có đường liên kết").
 
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
@@ -388,3 +397,9 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 17/12/2026 (phiên Catalog trên máy Mac, Monsieur Claude): v26 — màn đăng nhập 1 trang 3 tab. Kiểm Chrome không giao diện 390 + 1366 (đăng nhập qua máy chủ giả): đổi tab, sai / đúng mật khẩu, nhớ tab, Xem catalog — không lỗi JS. CHƯA kiểm điện thoại thật.
 - 17/12/2026 (phiên Catalog trên máy Mac, Monsieur Claude): nới khoá đăng nhập 5 → 10 lần (migration `sp_dang_nhap_sai_10_lan`, đã sửa theo trong `supabase-schema-sp-nhat-ky.sql`). Thử bằng tên giả trong giao dịch tự huỷ, không để lại nhật ký.
   Theo lời anh: xoá 6 dòng nhật ký "Đăng nhập sai" của tên `admin` (17/12 09:09–09:15, id 7401–7404, 7406, 7407 — anh gõ nhầm tài khoản admin vào ô khách). Các dòng khác giữ nguyên.
+
+- 18/12/2026 ~14:00 (phiên Catalog trên máy Windows, thư mục Desktop, Monsieur Claude): v27 — 4 việc chị nhắn (anh chuyển ảnh chat 13:21): kéo thả nhóm làm lại, chọn nhóm cha / nhóm sản phẩm dạng cây có nhóm tự thêm, ô link Drive cho hàng tự thêm (mục 3).
+  SQL `supabase-schema-sp-rieng-drive.sql` đã chạy; Edge sp-dong-bo deploy lại (thêm quét thư mục chỉ định). Kiểm SQL trong khối tự huỷ: hàng thử chỉ có link Drive → ảnh bìa = ảnh Drive đầu, quét lại thì ô lưới tự đổi. Edge thật: thư mục công khai 5 ảnh / 1,8 giây; thư mục giả báo không đọc được (đã xoá dòng giả); không đăng nhập → 401.
+  Chrome không giao diện máy tính 1366 (chuột) + điện thoại 390 (cảm ứng), phiên admin TẠM (tài khoản `admin`, đã xoá), MỌI lệnh ghi bị chặn trong trang (không lưu thứ tự, không ghi lượt xem, 0 dòng nhật ký): kéo nhóm mẹ, nhóm con, tầng 3 → vào đúng chỗ, không lỗi JS;
+  ô Nằm trong 91 mục có "KHÔNG GIAN THỜ TRỌN BỘ (tự thêm)" + 3 nhóm tầng 3; link Drive dạng file bị chặn với lời báo rõ. CHƯA kiểm: điện thoại thật, lưu thật sản phẩm có link Drive bằng tài khoản thật.
+  Ghi nhận: chị tạo "KHÔNG GIAN THỜ PHẬT" 13:19 rồi xoá 13:20 (cha để trống) — khớp lỗi chị báo; Claude không tái hiện được vì sao không chọn được nhóm tự thêm ở bản cũ (bản cũ CÓ liệt kê nhóm tự thêm gốc nhưng lẫn A–Z giữa nhóm Kiot, và không cho chọn nhóm tầng 2).

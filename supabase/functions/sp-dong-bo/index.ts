@@ -248,10 +248,14 @@ async function quetMotThuMuc(goc: string) {
   }
   return { cong_khai: true, tep, loi: null };
 }
-async function quetDrive(soToiDa = 120, gio = 20, hanMs = 70e3) {
+async function quetDrive(soToiDa = 120, gio = 20, hanMs = 70e3, chiDinh: string[] | null = null) {
   const t0 = Date.now();
-  const { data, error } = await sb.rpc('sp_drive_can_quet', { p_so: soToiDa, p_gio: gio }); if (error) throw new Error(error.message);
-  const ids: string[] = (data || []).map((x: any) => (typeof x === 'string' ? x : Object.values(x)[0]) as string);
+  let ids: string[];
+  if (chiDinh) ids = chiDinh;   // 18/12: admin vừa lưu hàng tự thêm có link Drive -> quét ngay đúng thư mục đó
+  else {
+    const { data, error } = await sb.rpc('sp_drive_can_quet', { p_so: soToiDa, p_gio: gio }); if (error) throw new Error(error.message);
+    ids = (data || []).map((x: any) => (typeof x === 'string' ? x : Object.values(x)[0]) as string);
+  }
   let xong = 0, anh = 0, loi = 0;
   async function tho() {
     while (ids.length && Date.now() - t0 < hanMs) {
@@ -434,6 +438,10 @@ Deno.serve(async (req) => {
     }
     if (kieu === 'drive') {   // quét lại danh sách file Drive (gio = 0: quét hết)
       if (!quanTri) return json({ error: 'Chỉ quản trị' }, 403);
+      if (Array.isArray(body.thu_muc)) {   // thư mục chỉ định (tối đa 5, đúng dạng mã thư mục Drive)
+        const tm = [...new Set(body.thu_muc.map(String))].filter((x) => /^[A-Za-z0-9_-]{10,80}$/.test(x)).slice(0, 5);
+        return json(await quetDrive(tm.length, 0, 60e3, tm));
+      }
       return json(await quetDrive(Number(body.so) || 400, body.gio != null ? Number(body.gio) : 20, 120e3));
     }
     if (kieu === 'ncc') {

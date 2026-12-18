@@ -278,10 +278,15 @@ table.bang-mau td{font-size:12.5px}
 .qn-ten small .do{color:var(--do);font-weight:700}
 .qn-tt{width:72px;flex:none;text-align:right;font-size:12px;font-weight:700;color:var(--xanh)}
 .qn-tt.an{color:var(--do)}
-.qn-con{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--vien)}
+/* nhóm con 1 CỘT (18/12: lưới 2 cột làm kéo thả nhảy loạn, thứ tự đọc ngang khó hiểu); tầng 3 thụt thêm 1 nấc */
+.qn-con{border-top:1px solid var(--vien)}
+.qn-con .qn-con{border-top:0}
 .qn-dong{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 42px;border-bottom:1px solid #f1f2f4}
-.qn-con .qn-dong:nth-child(odd){border-right:1px solid #f1f2f4}
+.qn-con .qn-con .qn-dong{padding-left:76px}
+.qn-nhanh:last-child>.qn-dong:last-child{border-bottom:0}
 .qn-ten-con{flex:1;min-width:0;font-size:13.5px;color:var(--chu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qn-ten-con[data-mo]{cursor:pointer}
+.qn-ten-con small{font-size:12px;color:var(--phu)}
 .qn-so{width:48px;flex:none;text-align:right;font-size:12.5px;color:var(--phu);font-variant-numeric:tabular-nums}
 .qn-khung{width:58px;height:26px;flex:none;padding:0;border:1px solid var(--vien);border-radius:4px;background:#fff;color:var(--phu);font-size:12px;font-weight:600}
 .qn-khung.bat{border-color:var(--cam);color:var(--cam);background:var(--cam-nen)}
@@ -290,7 +295,10 @@ table.bang-mau td{font-size:12.5px}
 /* kéo thả sắp xếp nhóm (admin, 16/12) */
 .qn-keo{width:24px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--nhat);font-size:15px;cursor:grab;touch-action:none;user-select:none;border-radius:4px}
 .qn-keo:hover{color:var(--cam);background:var(--cam-nen)}
-.dang-keo{position:relative;z-index:2;opacity:.85;box-shadow:0 0 0 2px var(--cam),0 8px 20px rgba(0,0,0,.15)!important;background:#fff}
+.dang-keo{position:fixed!important;z-index:300;margin:0!important;pointer-events:none;opacity:.96;box-shadow:0 0 0 2px var(--cam),0 10px 24px rgba(0,0,0,.18)!important;background:#fff;border-radius:6px}
+.qn-cho{box-sizing:border-box;border:2px dashed var(--cam);background:var(--cam-nen);border-radius:6px}
+#qlNhom>.qn-cho{margin-bottom:10px;border-radius:var(--bo)}
+.keo-gon>[data-keo]>.qn-con{display:none}   /* đang kéo: thu gọn các nhóm cùng cấp cho đều chiều cao */
 body.keo-nhom,body.keo-nhom *{cursor:grabbing!important;user-select:none!important}
 #qlNhom.dang-luu .qn-keo{opacity:.35;pointer-events:none}
 .nhom-form{display:grid;grid-template-columns:1.4fr 1fr auto auto;gap:12px;align-items:end}
@@ -476,9 +484,8 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
   .thanh select.chon{flex:none}
   .the .xem{height:32px;font-size:13px}
   #hopCt>.hop-dau{padding:8px 10px}
-  .qn-con{grid-template-columns:minmax(0,1fr)}
-  .qn-con .qn-dong:nth-child(odd){border-right:0}
-  .qn-dong{padding:0 10px 0 14px;gap:6px}
+  .qn-dong{padding:0 10px 0 4px;gap:6px}
+  .qn-con .qn-con .qn-dong{padding-left:26px}
   .qn-so{width:30px}
   .qn-khung{width:50px}
   .qn-me{gap:6px;padding:0 10px 0 4px}
@@ -574,7 +581,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 26, APP_VERSION = '17/12 09:15';
+const APP_BAN = 27, APP_VERSION = '18/12 13:58';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -1179,8 +1186,8 @@ async function moChiTiet(id, khongDayLichSu) {
   try {
     const ql = laQuanLy(), kh = laKhach(), rieng = laRieng(id);
     const [bt, tc, mau] = rieng ? await Promise.all([   // sản phẩm tự thêm: 1 dòng sp_rieng, giả làm 1 biến thể không giá / tồn
-      api(`/rest/v1/${kh ? 'sp_kh_rieng' : 'sp_rieng'}?id=eq.${id}&select=id,ten,anh,mo_ta,sua_luc`)
-        .then((d) => (d || []).map((x) => ({ id: x.id, ma: '', ten: x.ten, ten_day: x.ten, thuoc_tinh: [], anh: x.anh || [], gia: 0, dang_ban: true, mo_ta: x.mo_ta, cap_nhat: x.sua_luc }))),
+      api(`/rest/v1/${kh ? 'sp_kh_rieng' : 'sp_rieng'}?id=eq.${id}&select=id,ten,anh,mo_ta,drive,sua_luc`)
+        .then((d) => (d || []).map((x) => ({ id: x.id, ma: '', ten: x.ten, ten_day: x.ten, thuoc_tinh: [], anh: x.anh || [], gia: 0, dang_ban: true, mo_ta: x.mo_ta, drive: x.drive, cap_nhat: x.sua_luc }))),
       kh ? Promise.resolve(null) : api(`/rest/v1/sp_tuy_chinh?mau_id=eq.${id}`),
       MAU[id] ? Promise.resolve([MAU[id]]) : api(`/rest/v1/${kh ? 'sp_kh_mau' : 'sp_mau_v'}?mau_id=eq.${id}`)])
     : kh ? await Promise.all([   // khách: view sp_kh_* (không tồn số, không giá ĐL, không ghi chú, bỏ ảnh đã ẩn)
@@ -1205,7 +1212,7 @@ async function moChiTiet(id, khongDayLichSu) {
     bt.forEach((b) => (b.thuoc_tinh || []).forEach((a) => { const c = (chuan[a.k] = chuan[a.k] || {}), x = String(a.v ?? '').trim().toLowerCase(); c[x] = c[x] || String(a.v ?? '').trim(); }));
     bt.forEach((b) => { b.thuoc_tinh = (b.thuoc_tinh || []).map((a) => ({ k: a.k, v: chuan[a.k][String(a.v ?? '').trim().toLowerCase()] })); });
     CT = { mau: m, bt, tc: ((tcKh || tc) && (tcKh || tc)[0]) || { mau_id: id, anh_an: [] }, von, chon: {}, vt: null, i: 0, chonAnh: new Set(), moGiaDl: false, ql, kh, coDv, rieng,
-      ncc: null, drive: rieng ? [] : thuMucDrive(bt) };
+      ncc: null, drive: thuMucDrive(bt) };
     if (bt.length === 1) { CT.vt = bt[0]; tts(bt[0]).forEach((a) => { CT.chon[a.k] = a.v; }); }
     dungAnh(); veCt();
     ghiLuot('xem', { mau_id: id });
@@ -1264,9 +1271,10 @@ function dungAnh() {
   if (CT.i >= CT.anh.length) CT.i = 0;
 }
 // thư mục Google Drive gắn trong mô tả Kiot (chị số 4: thư viện ảnh / video riêng từng sản phẩm, tự cập nhật theo thư mục)
+// + ô "Link thư mục ảnh Drive" của hàng tự thêm (b.drive, 18/12)
 function thuMucDrive(bt) {
   const ds = [];
-  bt.forEach((b) => String(b.mo_ta || '').replace(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/g, (_, id) => {
+  bt.forEach((b) => ((b.drive || '') + ' ' + (b.mo_ta || '')).replace(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/g, (_, id) => {
     let x = ds.find((y) => y.id === id); if (!x) ds.push((x = { id, cong_khai: null, bt: [] })); if (!x.bt.includes(b.id)) x.bt.push(b.id); }));
   return ds.slice(0, 5);
 }
@@ -1511,65 +1519,83 @@ const chonKy = () => `<div class="ql-ky">${[[1, 'Hôm nay'], [7, '7 ngày'], [30
 const ganKy = () => $('qlThan').querySelectorAll('[data-ky]').forEach((b) => { b.onclick = () => { KY.ngay = +b.dataset.ky; TKE.mo = null; veQl(); }; });
 
 // tab Nhóm hàng: cây nhóm mẹ -> nhóm con, mỗi nhóm 1 công tắc hiện / ẩn (anh Hải 10/12: ẩn được từng nhóm con)
-const QN = { tim: '', dong: new Set(), sua: null };   // dong = nhóm mẹ đang thu gọn
+const QN = { tim: '', dong: new Set(), sua: null };   // dong = nhóm (mọi tầng) đang thu gọn
 function veNhomQl() {
   const el = $('qlNhom'); if (!el) return;
   const con = {}; Object.values(NHOM).forEach((n) => { const k = n.cha_id && NHOM[n.cha_id] ? n.cha_id : 0; (con[k] = con[k] || []).push(n); });
-  const xep = xepNhom;
+  Object.values(con).forEach((ds) => ds.sort(xepNhom));
   const q = boDau(QN.tim.trim()), khop = (n) => !q || boDau(n.ten).includes(q);
+  const coKhop = (n) => khop(n) || (con[n.id] || []).some(coKhop);
   const sw = (n, khoa) => `<label class="cong-tac${khoa ? ' khoa' : ''}" title="${khoa ? 'Nhóm mẹ đang ẩn' : n.an ? 'Đang ẩn' : 'Đang hiện'}"><input type="checkbox" data-hien="${n.id}" ${n.an ? '' : 'checked'} ${khoa ? 'disabled' : ''}><span></span></label>`;
   const kn = (n) => `<button class="qn-khung${n.khung_ngang ? ' bat' : ''}" data-khung="${n.id}" title="Khung ảnh khi xem nhóm này, bấm để đổi">${n.khung_ngang ? 'Ngang' : 'Vuông'}</button>`;
   const nr = (n) => (n.rieng && laQuanTri() ? `<button class="qn-nut" data-sua-nhom="${n.id}" title="Sửa nhóm">✏</button><button class="qn-nut" data-xoa-nhom="${n.id}" title="Xoá nhóm">✕</button>` : '');
   const keo = laQuanTri() && !q;   // kéo thả sắp xếp: chỉ admin, tắt khi đang lọc (danh sách thiếu nhóm thì không xếp được)
-  const tay = (n) => keo ? `<span class="qn-keo" title="Giữ và kéo để đổi thứ tự">☰</span>` : '';
-  const goc = (con[0] || []).sort(xep), tatCa = Object.values(NHOM), soAn = tatCa.filter((n) => n.an).length;
+  const tay = () => keo ? `<span class="qn-keo" title="Giữ và kéo để đổi thứ tự">☰</span>` : '';
+  const muiTen = (n, cs, mo) => `<span class="qn-mo"${cs.length ? ` data-mo="${n.id}"` : ''}>${cs.length ? (mo ? '▼' : '▶') : ''}</span>`;
+  // con của 1 nhóm (mọi tầng — Kiot đã có tầng 3: TƯỢNG PHẬT › THEO BỘ › 3 bộ Tam Thánh). Nhóm khớp ô tìm thì hiện đủ con, không thì chỉ nhánh có khớp.
+  const dsCon = (n) => { const cs = con[n.id] || []; return khop(n) ? cs : cs.filter(coKhop); };
+  const nhanh = (c, meAn) => { const cs = con[c.id] || [], hien = dsCon(c), mo = !!q || !QN.dong.has(c.id), khoa = meAn;
+    return `<div class="qn-nhanh" data-keo="${c.id}"><div class="qn-dong${c.an || meAn ? ' da-an' : ''}">${tay()}${muiTen(c, cs, mo)}
+        <span class="qn-ten-con"${cs.length ? ` data-mo="${c.id}"` : ''} title="${esc(c.ten)}">${esc(c.ten)}${cs.length ? ` <small>· ${cs.length} nhóm</small>` : ''}</span>${nr(c)}<span class="qn-so">${so(DEM[c.id] || 0)}</span>${kn(c)}${sw(c, khoa)}</div>
+      ${mo && hien.length ? `<div class="qn-con">${hien.map((x) => nhanh(x, meAn || c.an)).join('')}</div>` : ''}</div>`; };
+  const goc = con[0] || [], tatCa = Object.values(NHOM), soAn = tatCa.filter((n) => n.an).length;
   $('qnDem').innerHTML = `<span class="badge">${so(goc.length)} nhóm mẹ · ${so(tatCa.length - goc.length)} nhóm con</span> <span class="badge ${soAn ? 'do' : ''}">${so(soAn)} đang ẩn</span>`
     + (laQuanTri() ? ` <span class="badge cam">${q ? 'Xoá ô tìm để kéo sắp xếp' : 'Kéo ☰ để sắp xếp'}</span>` : '');
-  el.innerHTML = goc.map((g) => {
-    const cs = (con[g.id] || []).sort(xep), hien = khop(g) ? cs : cs.filter(khop);
-    if (!khop(g) && !hien.length) return '';
-    const mo = !!q || !QN.dong.has(g.id), conAn = cs.filter((c) => c.an).length;
+  el.innerHTML = goc.filter(coKhop).map((g) => {
+    const cs = con[g.id] || [], hien = dsCon(g), mo = !!q || !QN.dong.has(g.id), conAn = tatCa.filter((c) => c.an && c.id !== g.id && (c.duong || []).includes(g.id)).length;
     return `<div class="qn-the${g.an ? ' da-an' : ''}" data-keo="${g.id}">
-      <div class="qn-me">${tay(g)}
-        <span class="qn-mo"${cs.length ? ` data-mo="${g.id}"` : ''}>${cs.length ? (mo ? '▼' : '▶') : ''}</span>
+      <div class="qn-me">${tay()}${muiTen(g, cs, mo)}
         <div class="qn-ten"${cs.length ? ` data-mo="${g.id}"` : ''}><b>${esc(g.ten)}</b>
           <small>${so(DEM[g.id] || 0)} sản phẩm${cs.length ? ` · ${cs.length} nhóm con` : ''}${conAn && !g.an ? ` · <span class="do">${conAn} con đang ẩn</span>` : ''}</small></div>
         ${nr(g)}${kn(g)}<span class="qn-tt${g.an ? ' an' : ''}">${g.an ? 'Đang ẩn' : 'Đang hiện'}</span>${sw(g)}</div>
-      ${mo && hien.length ? `<div class="qn-con">${hien.map((c) => `<div class="qn-dong${c.an || g.an ? ' da-an' : ''}" data-keo="${c.id}">${tay(c)}
-          <span class="qn-ten-con" title="${esc(c.ten)}">${esc(c.ten)}</span>${nr(c)}<span class="qn-so">${so(DEM[c.id] || 0)}</span>${kn(c)}${sw(c, g.an)}</div>`).join('')}</div>` : ''}
+      ${mo && hien.length ? `<div class="qn-con">${hien.map((c) => nhanh(c, g.an)).join('')}</div>` : ''}
     </div>`;
   }).join('') || trongK('Không có nhóm nào khớp');
   el.onpointerdown = keo ? keoNhom : null;
 }
-// KÉO THẢ NHÓM (anh Hải 16/12, chỉ admin): giữ ☰ kéo — nhóm mẹ đổi chỗ với nhóm mẹ, nhóm con trong cùng nhóm mẹ.
-// Pointer events -> chạy cả chuột lẫn cảm ứng điện thoại; gần mép trên / dưới thì tự cuộn. Thả ra là lưu cả dãy cùng cấp (sp_nhom_xep), lỗi thì vẽ lại thứ tự cũ.
+// KÉO THẢ NHÓM (anh Hải 16/12, chỉ admin; làm lại 18/12 vì chị báo "càng kéo càng nhảy loạn"): giữ ☰ kéo — đổi chỗ trong cùng 1 cấp (nhóm mẹ với nhau,
+// nhóm con trong cùng nhóm mẹ). Thẻ đang kéo NỔI theo tay, chỗ sẽ thả là ô viền cam đứt. Các nhóm cùng cấp tạm thu gọn cho đều chiều cao.
+// Chỗ thả tính theo ĐIỂM GIỮA từng nhóm còn lại (không đổi chỗ qua lại khi thẻ cao thấp khác nhau như bản cũ). Pointer events: chuột + cảm ứng; gần mép thì tự cuộn.
+// Thả ra là lưu cả dãy cùng cấp (sp_nhom_xep); lỗi thì vẽ lại thứ tự cũ.
 function keoNhom(e) {
   const tay = e.target.closest('.qn-keo'); if (!tay || e.button > 0 || $('qlNhom').classList.contains('dang-luu')) return;
   const muc = tay.closest('[data-keo]'), hop = muc.parentElement, cuon = $('lopQl');
-  const dsId = () => [...hop.children].filter((c) => c.dataset.keo).map((c) => +c.dataset.keo);
-  const truoc = dsId().join(',');
+  const cac = () => [...hop.children].filter((c) => c.dataset.keo && c !== muc);
+  const truoc = [...hop.children].filter((c) => c.dataset.keo).map((c) => c.dataset.keo).join(',');
   e.preventDefault();   // KHÔNG setPointerCapture: dời phần tử trong trang làm mất capture -> không nhận lần thả. Nghe trên cửa sổ.
-  muc.classList.add('dang-keo'); document.body.classList.add('keo-nhom');
   let x = e.clientX, y = e.clientY;
+  const lech = y - muc.getBoundingClientRect().top;   // chỗ ngón tay trên thẻ (☰ nằm ở hàng đầu thẻ nên thu gọn không đổi)
+  hop.classList.add('keo-gon'); document.body.classList.add('keo-nhom');
+  const r = muc.getBoundingClientRect(), cho = document.createElement('div');
+  cho.className = 'qn-cho'; cho.style.height = r.height + 'px'; hop.insertBefore(cho, muc);
+  Object.assign(muc.style, { left: r.left + 'px', width: r.width + 'px', top: (y - lech) + 'px' }); muc.classList.add('dang-keo');
+  cuon.scrollTop += cho.getBoundingClientRect().top - (y - lech);   // thu gọn làm dịch trang -> cuộn cho ô trống về đúng dưới tay
   const dich = () => {
-    let d = document.elementFromPoint(x, y); d = d && d.closest('[data-keo]');
-    while (d && d.parentElement !== hop) d = d.parentElement && d.parentElement.closest('[data-keo]');   // nhóm mẹ: bỏ qua dòng con bên trong
-    if (!d || d === muc) return;
-    const ds = [...hop.children]; hop.insertBefore(muc, ds.indexOf(muc) < ds.indexOf(d) ? d.nextSibling : d);
+    muc.style.top = (y - lech) + 'px';
+    const ds = cac().filter((c) => c !== cho), sau = ds.find((c) => { const b = c.getBoundingClientRect(); return y < b.top + b.height / 2; }) || null;
+    let k = cho.nextElementSibling; if (k === muc) k = k.nextElementSibling;
+    if (sau ? k !== sau : k && ds.includes(k)) hop.insertBefore(cho, sau || ds[ds.length - 1].nextSibling);
   };
-  const tuCuon = setInterval(() => { const r = cuon.getBoundingClientRect(), b = y < r.top + 70 ? -14 : y > r.bottom - 70 ? 14 : 0; if (b) { cuon.scrollTop += b; dich(); } }, 30);
+  const tuCuon = setInterval(() => { const b0 = cuon.getBoundingClientRect(), b = y < b0.top + 70 ? -14 : y > b0.bottom - 70 ? 14 : 0; if (b) { cuon.scrollTop += b; dich(); } }, 30);
   const di = (ev) => { if (ev.pointerId !== e.pointerId) return; x = ev.clientX; y = ev.clientY; dich(); };
   const tha = async (ev) => {
     if (ev.pointerId !== e.pointerId) return;
     clearInterval(tuCuon); removeEventListener('pointermove', di); removeEventListener('pointerup', tha); removeEventListener('pointercancel', tha);
-    muc.classList.remove('dang-keo'); document.body.classList.remove('keo-nhom');
-    const ids = dsId(); if (ids.join(',') === truoc) return;
-    const cu = ids.map((id) => NHOM[id].thu_tu);
-    ids.forEach((id, i) => { NHOM[id].thu_tu = i + 1; });
+    const huy = ev.type === 'pointercancel';
+    if (!huy) hop.insertBefore(muc, cho);
+    cho.remove(); muc.classList.remove('dang-keo'); muc.style.left = muc.style.width = muc.style.top = '';
+    const id = muc.dataset.keo, tren = muc.getBoundingClientRect().top;
+    hop.classList.remove('keo-gon'); document.body.classList.remove('keo-nhom');
+    const giuCho = () => { const m = $('qlNhom') && $('qlNhom').querySelector(`[data-keo="${id}"]`); if (m) cuon.scrollTop += m.getBoundingClientRect().top - tren; };   // nhóm vừa thả đứng yên dưới tay
+    const ids = [...hop.children].filter((c) => c.dataset.keo).map((c) => +c.dataset.keo);
+    if (huy || ids.join(',') === truoc) { veNhomQl(); giuCho(); return; }
+    const cu = ids.map((i) => NHOM[i].thu_tu);
+    ids.forEach((i, j) => { NHOM[i].thu_tu = j + 1; });
+    veNhomQl(); giuCho();
     $('qlNhom').classList.add('dang-luu');   // khoá kéo tiếp tới khi lưu xong
     try { await api('/rest/v1/rpc/sp_nhom_xep', { method: 'POST', body: { p_ids: ids } }); toast('Đã lưu thứ tự nhóm'); veNhom(); }
-    catch (err) { ids.forEach((id, i) => { NHOM[id].thu_tu = cu[i]; }); toast('Lỗi: ' + err.message); }
-    finally { if ($('qlNhom')) { $('qlNhom').classList.remove('dang-luu'); veNhomQl(); } }
+    catch (err) { ids.forEach((i, j) => { NHOM[i].thu_tu = cu[j]; }); toast('Lỗi: ' + err.message); veNhomQl(); }
+    finally { if ($('qlNhom')) $('qlNhom').classList.remove('dang-luu'); }
   };
   addEventListener('pointermove', di); addEventListener('pointerup', tha); addEventListener('pointercancel', tha);
 }
@@ -1656,7 +1682,7 @@ function veNhomTab() {
   if ($('nnBo')) $('nnBo').onclick = () => { QN.sua = null; veNhomTab(); };
   $('qnTim').oninput = (e) => { QN.tim = e.target.value; veNhomQl(); };
   $('qnMo').onclick = () => { QN.dong.clear(); veNhomQl(); };
-  $('qnThu').onclick = () => { Object.values(NHOM).forEach((n) => { if (!n.cha_id || !NHOM[n.cha_id]) QN.dong.add(n.id); }); veNhomQl(); };
+  $('qnThu').onclick = () => { Object.values(NHOM).forEach((n) => { if (n.cha_id && NHOM[n.cha_id]) QN.dong.add(n.cha_id); }); veNhomQl(); };
   $('qlNhom').onclick = async (e) => {
     const k = e.target.closest('[data-khung]'), sua = e.target.closest('[data-sua-nhom]'), xoa = e.target.closest('[data-xoa-nhom]');
     if (k) { const n = NHOM[+k.dataset.khung], ngang = !n.khung_ngang; k.disabled = true;
@@ -1680,9 +1706,16 @@ function veNhomTab() {
 const RG = { ds: [], an: {}, tim: '', sua: null };   // sua = {id, khoa, ten, nhom_id, mo_ta, nhomMoi, chaMoi, anh: [{url} | {blob, xem}], xoa: [url], doi, dangLuu}
 const ANH_GOC = SB + '/storage/v1/object/public/sp-anh/';
 const luuNhomRieng = (p) => api('/rest/v1/rpc/sp_nhom_rieng_luu', { method: 'POST', body: { p } });
-const nhomXep = () => Object.values(NHOM).sort((a, b) => (a.duong_ten || a.ten).localeCompare(b.duong_ten || b.ten, 'vi'));
-const nhomOpt = (chon) => nhomXep().map((n) => `<option value="${n.id}" ${n.id === chon ? 'selected' : ''}>${esc(n.duong_ten || n.ten)}</option>`).join('');
-const chaOpt = (chon, tru) => `<option value="">Không, là nhóm chính</option>` + nhomXep().filter((n) => !(n.cha_id && NHOM[n.cha_id]) && n.id !== tru).map((n) => `<option value="${n.id}" ${n.id === chon ? 'selected' : ''}>${esc(n.ten)}</option>`).join('');
+// ô chọn nhóm / "Nằm trong" (18/12, chị: "chỉ chọn được nhóm cha đã có trên Kiot"): bản cũ xếp A–Z, nhóm tự thêm lẫn giữa nhóm Kiot và chỉ cho chọn nhóm mẹ.
+// Giờ: dạng CÂY đúng thứ tự đã kéo xếp (như cột Danh mục), thụt theo tầng, nhóm tự thêm ghi "(tự thêm)", chọn được nhóm ở mọi tầng.
+function cayNhom() {
+  const con = {}; Object.values(NHOM).forEach((n) => { const k = n.cha_id && NHOM[n.cha_id] ? n.cha_id : 0; (con[k] = con[k] || []).push(n); });
+  const kq = [], di = (k, cap) => (con[k] || []).sort(xepNhom).forEach((n) => { kq.push({ n, cap }); di(n.id, cap + 1); }); di(0, 0); return kq;
+}
+const tenCay = ({ n, cap }) => '\u00a0\u00a0\u00a0\u00a0'.repeat(cap) + (cap ? '› ' : '') + esc(n.ten) + (n.rieng ? ' (tự thêm)' : '');
+const nhomOpt = (chon) => cayNhom().map((x) => `<option value="${x.n.id}" ${x.n.id === chon ? 'selected' : ''}>${tenCay(x)}</option>`).join('');
+const chaOpt = (chon, tru) => `<option value="">Không, là nhóm chính</option>` + cayNhom().filter((x) => !tru || !(x.n.duong || [x.n.id]).includes(tru))   // bỏ chính nó + nhóm con của nó
+  .map((x) => `<option value="${x.n.id}" ${x.n.id === chon ? 'selected' : ''}>${tenCay(x)}</option>`).join('');
 const khoaMoi = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
 function boSuaRieng() {   // rời ô đang sửa: hỏi nếu chưa lưu. false = ở lại
   const r = RG.sua; if (!r) return true;
@@ -1695,16 +1728,16 @@ async function moRieng(id) {   // null = thêm mới (chọn sẵn nhóm đang x
   try {
     let d = null;
     if (id) { d = (await api(`/rest/v1/sp_rieng?id=eq.${id}`) || [])[0]; if (!d) { toast('Sản phẩm này đã bị xoá'); return; } }
-    RG.sua = d ? { id, khoa: d.khoa, ten: d.ten, nhom_id: d.nhom_id, mo_ta: d.mo_ta || '', anh: d.anh.map((url) => ({ url })) }
-      : { id: null, khoa: khoaMoi(), ten: '', nhom_id: S.nhom || null, mo_ta: '', anh: [] };
+    RG.sua = d ? { id, khoa: d.khoa, ten: d.ten, nhom_id: d.nhom_id, mo_ta: d.mo_ta || '', drive: d.drive || '', anh: d.anh.map((url) => ({ url })) }
+      : { id: null, khoa: khoaMoi(), ten: '', nhom_id: S.nhom || null, mo_ta: '', drive: '', anh: [] };
     Object.assign(RG.sua, { xoa: [], nhomMoi: '', chaMoi: '', doi: false, dangLuu: false });
     QL_TAB = 'rieng'; $('lopQl').hidden = false; document.body.style.overflow = 'hidden'; veQl();
   } catch (e) { toast('Lỗi: ' + e.message); }
 }
 async function veRiengQl() {
   if (RG.sua) { veRiengSua(); return; }
-  const [ds, tt] = await Promise.all([api('/rest/v1/sp_rieng?select=id,ten,nhom_id,anh,sua_luc,sua_boi&order=sua_luc.desc&limit=1000'), api('/rest/v1/sp_mau_v?select=mau_id,an,nhom_an&rieng=is.true&limit=1000')]);
-  RG.ds = ds || []; RG.an = {}; (tt || []).forEach((x) => { RG.an[x.mau_id] = x.an || x.nhom_an; });
+  const [ds, tt] = await Promise.all([api('/rest/v1/sp_rieng?select=id,ten,nhom_id,anh,drive,sua_luc,sua_boi&order=sua_luc.desc&limit=1000'), api('/rest/v1/sp_mau_v?select=mau_id,an,nhom_an,anh,so_anh&rieng=is.true&limit=1000')]);
+  RG.ds = ds || []; RG.an = {}; RG.mau = {}; (tt || []).forEach((x) => { RG.an[x.mau_id] = x.an || x.nhom_an; RG.mau[x.mau_id] = x; });
   $('qlThan').innerHTML = khung('Sản phẩm tự thêm', `<div class="qn-dau"><input id="rgTim" class="o-nhap" type="search" placeholder="Tìm sản phẩm…" autocomplete="off" value="${esc(RG.tim)}">
       <span class="badge">${so(RG.ds.length)} sản phẩm</span><span class="gian"></span><button class="nut chinh" id="rgThem">Thêm sản phẩm</button></div><div id="rgDs"></div>`, 'rong');
   $('rgThem').onclick = () => moRieng(null);
@@ -1714,19 +1747,20 @@ async function veRiengQl() {
 }
 function veRiengDs() {
   const q = boDau(RG.tim.trim()), tenN = (r) => (NHOM[r.nhom_id] || {}).duong_ten || '';
-  const ds = RG.ds.filter((r) => !q || boDau(r.ten + ' ' + tenN(r)).includes(q));
-  $('rgDs').innerHTML = ds.length ? `<div class="rg-luoi">${ds.map((r) => `<div class="rg-o" data-rg="${r.id}"><img class="h" loading="lazy" alt="" src="${esc(thumb(r.anh[0], 120))}" data-goc="${esc(r.anh[0] || '')}" onerror="anhLoi(this)">
-      <div class="t"><b title="${esc(r.ten)}">${esc(r.ten)}</b><small>${esc(tenN(r))}</small><small>${so(r.anh.length)} ảnh · ${gioVN(r.sua_luc)}${RG.an[r.id] ? ' · <span class="chu-loi">Đang ẩn</span>' : ''}</small></div>
+  const ds = RG.ds.filter((r) => !q || boDau(r.ten + ' ' + tenN(r)).includes(q)), bia = (r) => r.anh[0] || (RG.mau[r.id] || {}).anh || '';
+  $('rgDs').innerHTML = ds.length ? `<div class="rg-luoi">${ds.map((r) => `<div class="rg-o" data-rg="${r.id}"><img class="h" loading="lazy" alt="" src="${esc(thumb(bia(r), 120))}" data-goc="${esc(bia(r))}" onerror="anhLoi(this)">
+      <div class="t"><b title="${esc(r.ten)}">${esc(r.ten)}</b><small>${esc(tenN(r))}</small><small>${so(r.anh.length)} ảnh${r.drive ? ` + Drive ${so(Math.max(0, ((RG.mau[r.id] || {}).so_anh || 0) - r.anh.length))}` : ''} · ${gioVN(r.sua_luc)}${RG.an[r.id] ? ' · <span class="chu-loi">Đang ẩn</span>' : ''}</small></div>
       <button class="qn-nut" title="Sửa">✏</button><button class="qn-nut" data-rg-xoa="${r.id}" title="Xoá">✕</button></div>`).join('')}</div>` : trongK(RG.ds.length ? 'Không có sản phẩm nào khớp' : 'Chưa có sản phẩm tự thêm');
 }
 function veRiengSua() {
   const r = RG.sua;
   $('qlThan').innerHTML = khung(r.id ? 'Sửa sản phẩm tự thêm' : 'Thêm sản phẩm', `<div class="rg-form">
-      <div class="ql-o">Ảnh<div class="rg-anh" id="rgAnh"></div></div>
+      <div class="ql-o">Ảnh tải lên<div class="rg-anh" id="rgAnh"></div></div>
       <div class="ql-hai"><label class="ql-o">Tên sản phẩm<input id="rgTen" maxlength="200" autocomplete="off" value="${esc(r.ten)}"></label>
         <label class="ql-o">Nhóm<select id="rgNhom"><option value="">Chọn nhóm</option><option value="moi">Tạo nhóm mới…</option>${nhomOpt(r.nhom_id)}</select></label></div>
       <div class="ql-hai" id="rgNhomMoi" hidden><label class="ql-o">Tên nhóm mới<input id="rgNmTen" maxlength="120" autocomplete="off"></label>
         <label class="ql-o">Nằm trong<select id="rgNmCha">${chaOpt(null)}</select></label></div>
+      <label class="ql-o">Link thư mục ảnh Drive (không bắt buộc)<input id="rgDrive" maxlength="2000" autocomplete="off" inputmode="url" placeholder="https://drive.google.com/drive/folders/… — tự lấy hết ảnh / video trong thư mục" value="${esc(r.drive)}"></label>
       <label class="ql-o">Mô tả (không bắt buộc)<textarea id="rgMo" maxlength="10000">${esc(r.mo_ta)}</textarea></label>
       <div class="hang-nut"><button class="nut chinh" id="rgLuu">${r.id ? 'Lưu' : 'Thêm vào catalog'}</button><button class="nut" id="rgBo">Bỏ</button>
         <span style="flex:1"></span>${r.id ? '<button class="nut" id="rgXoa">Xoá sản phẩm</button>' : ''}</div></div>`, 'rong');
@@ -1781,10 +1815,12 @@ async function xoaTepAnh(ds) {   // xoá tệp không còn dùng; lỗi thì th�
 }
 async function luuRieng() {
   const r = RG.sua, nut = $('rgLuu'); if (!r || r.dangLuu) return;
-  const ten = $('rgTen').value.trim(), nhom = $('rgNhom').value, nmTen = $('rgNmTen').value.trim();
-  const thieu = !r.anh.length ? 'Chưa có ảnh' : !ten ? 'Chưa nhập tên sản phẩm' : !nhom ? 'Chưa chọn nhóm' : nhom === 'moi' && !nmTen ? 'Chưa nhập tên nhóm mới' : '';
-  if (thieu) { toast(thieu); return; }
-  r.ten = ten; r.mo_ta = $('rgMo').value; r.dangLuu = true; nut.disabled = true;
+  const ten = $('rgTen').value.trim(), nhom = $('rgNhom').value, nmTen = $('rgNmTen').value.trim(), drive = $('rgDrive').value.trim();
+  const tm = thuMucDrive([{ drive, mo_ta: $('rgMo').value }]).map((x) => x.id);   // thư mục Drive: ô Drive + link dán trong mô tả
+  const thieu = drive && !thuMucDrive([{ drive }]).length ? 'Link Drive phải là link THƯ MỤC (drive.google.com/drive/folders/…)'
+    : !r.anh.length && !tm.length ? 'Chưa có ảnh: tải ảnh lên hoặc dán link thư mục Drive' : !ten ? 'Chưa nhập tên sản phẩm' : !nhom ? 'Chưa chọn nhóm' : nhom === 'moi' && !nmTen ? 'Chưa nhập tên nhóm mới' : '';
+  if (thieu) { toast(thieu, 4000); return; }
+  r.ten = ten; r.mo_ta = $('rgMo').value; r.drive = drive; r.dangLuu = true; nut.disabled = true;
   const o = $('qlThan').querySelectorAll('input,select,textarea,button'); o.forEach((x) => { x.disabled = true; });
   let xong = false;
   try {
@@ -1793,9 +1829,19 @@ async function luuRieng() {
     nut.innerHTML = '<span class="xoay"></span> Đang lưu…';
     if (nhom === 'moi') { r.nhom_id = await luuNhomRieng({ ten: nmTen, cha_id: +$('rgNmCha').value || null }); await taiNen(); $('rgNhom').insertAdjacentHTML('beforeend', `<option value="${r.nhom_id}">${esc(nmTen)}</option>`); $('rgNhom').value = r.nhom_id; $('rgNhomMoi').hidden = true; }
     else r.nhom_id = +nhom;
-    const id = await api('/rest/v1/rpc/sp_rieng_luu', { method: 'POST', body: { p: { id: r.id, khoa: r.khoa, ten, nhom_id: r.nhom_id, mo_ta: r.mo_ta, anh: r.anh.map((a) => a.url) } } });
-    xong = true; xoaTepAnh(r.xoa); r.dangLuu = false; r.doi = false; boSuaRieng(); delete MAU[id];
-    toast(r.id ? 'Đã lưu sản phẩm' : 'Đã thêm vào catalog');
+    const id = await api('/rest/v1/rpc/sp_rieng_luu', { method: 'POST', body: { p: { id: r.id, khoa: r.khoa, ten, nhom_id: r.nhom_id, mo_ta: r.mo_ta, drive: r.drive, anh: r.anh.map((a) => a.url) } } });
+    xong = true; xoaTepAnh(r.xoa);
+    let bao = r.id ? 'Đã lưu sản phẩm' : 'Đã thêm vào catalog';
+    if (tm.length) {   // quét NGAY thư mục Drive (không đợi lượt 2 tiếng): CSDL tự lấy ảnh Drive đầu làm ảnh bìa nếu không tải ảnh
+      nut.innerHTML = '<span class="xoay"></span> Đang lấy ảnh từ Drive…';
+      try { const j = await goiEdge({ kieu: 'drive', thu_muc: tm });
+        const kd = await api(`/rest/v1/sp_drive?id=in.(${tm.map((x) => `"${x}"`).join(',')})&select=id,cong_khai,so_anh,so_video`) || [];
+        const anh = kd.reduce((t, x) => t + (x.so_anh || 0), 0), vid = kd.reduce((t, x) => t + (x.so_video || 0), 0), kin = kd.filter((x) => x.cong_khai === false).length + (j.khong_doc_duoc && !kd.length ? 1 : 0);
+        bao += ` · Drive: ${so(anh)} ảnh${vid ? `, ${so(vid)} video` : ''}` + (kin ? ' · THƯ MỤC CHƯA MỞ QUYỀN XEM BẰNG LINK' : ''); }
+      catch (e) { bao += ' · Chưa lấy được ảnh Drive (' + e.message + '), lượt đồng bộ sau sẽ lấy'; }
+    }
+    r.dangLuu = false; r.doi = false; boSuaRieng(); delete MAU[id];
+    toast(bao, tm.length ? 6000 : 2500);
     await taiNen(); taiLai(); await veQl(); if (!$('lopCt').hidden) moChiTiet(id, true);
   } catch (e) {
     toast('Lỗi: ' + e.message, 5000); if (xong) return;

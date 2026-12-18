@@ -581,7 +581,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 28, APP_VERSION = '18/12 14:23';
+const APP_BAN = 29, APP_VERSION = '18/12 14:34';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -852,17 +852,27 @@ $('dsNhom').addEventListener('click', (e) => {
 });
 
 // ── DANH SÁCH ──
+// LỌC KÍCH THƯỚC / CHẤT LIỆU (anh Hải 18/12: "lọc 16inch 40cm đang hiện tồn cả 3 size"): ô sản phẩm gộp mọi mẫu -> khi lọc, tồn / giá / sắp xếp / còn-hết
+// lấy theo CÁC MẪU KHỚP: sp_mau.ton_tt (khách: sp_kh_mau.tt_loc) khoá 'k_<kt>' · 'l_<cl>' · 'kl_<kt>~<cl>' (supabase-schema-sp-ton-loc.sql, CSDL dùng sp_khoa_tt cùng luật)
+const khoaTt = (v) => v.replace(/"/g, "'").replace(/\\/g, '/');
+const khoaLoc = () => S.kt && S.cl ? `kl_${khoaTt(S.kt)}~${khoaTt(S.cl)}` : S.kt ? 'k_' + khoaTt(S.kt) : S.cl ? 'l_' + khoaTt(S.cl) : '';
+const cotLoc = (cot, ...duong) => [cot, encodeURIComponent('"' + khoaLoc() + '"'), ...duong].join('->');
+const chuanTt = (v) => String(v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+const khopLoc = (b) => [['KÍCH THƯỚC', S.kt], ['CHẤT LIỆU', S.cl]].every(([k, v]) => !v
+  || (b.thuoc_tinh || []).some((a) => String(a.k).trim().toUpperCase() === k && chuanTt(a.v) === chuanTt(v)));   // 1 mẫu (sp_hang) khớp bộ lọc
 function locQuery() {
-  const p = [];
+  const p = [], kl = khoaLoc();
   const tu = boDau(S.q).split(/\s+/).map((w) => w.replace(/[^a-z0-9]/g, '')).filter(Boolean).slice(0, 6);
   if (tu.length) p.push('and=(' + tu.map((w) => `tim.ilike.*${w}*`).join(',') + ')');
   if (S.nhom) p.push(`nhom_duong=cs.{${S.nhom}}`);
   const mang = (v) => encodeURIComponent('{"' + v.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"}');   // mảng Postgres 1 phần tử, có dấu cách / dấu câu
   if (S.cl) p.push('chat_lieu=cs.' + mang(S.cl));
   if (S.kt) p.push('kich_thuoc=cs.' + mang(S.kt));
+  if (kl) p.push(cotLoc(laKhach() ? 'tt_loc' : 'ton_tt') + '=not.is.null');   // có ít nhất 1 mẫu khớp CẢ kích thước lẫn chất liệu
   if (laKhach()) {   // view sp_kh_mau đã tự lọc hàng ẩn / ngừng KD
-    if (S.con) p.push(S.con === 'het' ? 'con_hang=is.false' : 'con_hang=is.true', 'rieng=is.false');   // hàng tự thêm không theo dõi tồn
-    p.push('order=' + ({ moi: 'noi_bat.desc,con_hang.desc,sua_kiot.desc.nullslast', ten: 'ten.asc', gia_tang: 'gia_min.asc.nullslast', gia_giam: 'gia_max.desc.nullslast' }[S.sx] || 'noi_bat.desc') + ',mau_id.asc');
+    const con = kl ? cotLoc('tt_loc', 'c') : 'con_hang', g0 = kl ? cotLoc('tt_loc', 'g', '0') : 'gia_min', g1 = kl ? cotLoc('tt_loc', 'g', '1') : 'gia_max';
+    if (S.con) p.push(kl ? `${con}=eq.${S.con !== 'het'}` : S.con === 'het' ? 'con_hang=is.false' : 'con_hang=is.true', 'rieng=is.false');   // hàng tự thêm không theo dõi tồn
+    p.push('order=' + ({ moi: `noi_bat.desc,${con}.desc,sua_kiot.desc.nullslast`, ten: 'ten.asc', gia_tang: g0 + '.asc.nullslast', gia_giam: g1 + '.desc.nullslast' }[S.sx] || 'noi_bat.desc') + ',mau_id.asc');
     return p.join('&');
   }
   // quản lý mặc định chỉ thấy hàng ĐANG HIỆN (chị số 1: ẩn xong biến mất khỏi màn); xem hàng ẩn chọn "Đang ẩn" / "Tất cả"
@@ -873,9 +883,12 @@ function locQuery() {
   else if (S.ql === 'khong_anh') p.push('anh=is.null');
   if (laQuanTri() && S.ncc) p.push(S.ncc === 'khong' ? 'ncc_ids=eq.{}' : `ncc_ids=cs.{${S.ncc}}`);
   // còn hàng = TỒN > 0, đúng số "Tồn N" trên ô, KHÔNG trừ khách đặt (anh Hải 14/12); chọn 1 kho thì theo tồn kho đó
-  if (S.con === 'con') p.push(KHO ? `ton_cn->c${KHO}=gt.0` : 'ton_tong=gt.0');
-  else if (S.con === 'het') p.push(KHO ? `or=(ton_cn->c${KHO}.lte.0,ton_cn->c${KHO}.is.null)` : 'ton_tong=lte.0', 'rieng=is.false');
-  const sx = { moi: 'noi_bat.desc,sua_kiot.desc.nullslast', ten: 'ten.asc', gia_tang: 'gia_min.asc.nullslast', gia_giam: 'gia_max.desc.nullslast', ton: 'ton_tong.desc' }[S.sx];
+  const tonL = kl ? cotLoc('ton_tt', KHO ? 'c' + KHO : 't') : '';   // ton_tt có đủ mọi kho (thiếu = 0) nên không cần nhánh is.null
+  if (S.con === 'con') p.push(kl ? tonL + '=gt.0' : KHO ? `ton_cn->c${KHO}=gt.0` : 'ton_tong=gt.0');
+  else if (S.con === 'het') p.push(kl ? tonL + '=lte.0' : KHO ? `or=(ton_cn->c${KHO}.lte.0,ton_cn->c${KHO}.is.null)` : 'ton_tong=lte.0', 'rieng=is.false');
+  const sx = { moi: 'noi_bat.desc,sua_kiot.desc.nullslast', ten: 'ten.asc',
+    gia_tang: (kl ? cotLoc('ton_tt', 'g', '0') : 'gia_min') + '.asc.nullslast', gia_giam: (kl ? cotLoc('ton_tt', 'g', '1') : 'gia_max') + '.desc.nullslast',
+    ton: (kl ? cotLoc('ton_tt', 't') : 'ton_tong') + '.desc' }[S.sx];
   p.push('order=' + sx + ',mau_id.asc');
   return p.join('&');
 }
@@ -895,7 +908,8 @@ async function taiTiep() {
   try {
     const [bang, sel] = laKhach() ? ['sp_kh_mau', 'mau_id,ten,ma,nhom_duong,so_bien_the,so_anh,anh,gia_min,gia_max,con_hang,noi_bat,rieng']
       : ['sp_mau_v', 'mau_id,ten,ma,nhom,nhom_duong,so_bien_the,so_anh,anh,gia_min,gia_max,ton_tong,ton_cn,dang_ban,an,noi_bat,cho_duyet,nhom_an,rieng,gia_bang'];
-    const { d, tong } = await api(`/rest/v1/${bang}?select=${sel}&${locQuery()}&limit=${MOI_TRANG}&offset=${S.trang * MOI_TRANG}`,
+    const loc = khoaLoc() ? ',loc:' + cotLoc(laKhach() ? 'tt_loc' : 'ton_tt') : '';   // tồn / giá của các mẫu khớp bộ lọc -> m.loc
+    const { d, tong } = await api(`/rest/v1/${bang}?select=${sel}${loc}&${locQuery()}&limit=${MOI_TRANG}&offset=${S.trang * MOI_TRANG}`,
       { headers: S.trang === 0 ? { Prefer: 'count=exact' } : {}, dem: true });
     if (luot !== S.luot) return;
     if (S.trang === 0) { S.tong = tong;   // thống kê tìm kiếm: chỉ ghi từ khoá cuối (gõ dừng 2,5 giây), kèm số kết quả
@@ -912,7 +926,10 @@ async function taiTiep() {
 }
 // khung ảnh ngang theo nhóm đang xem (sp_nhom.khung_ngang). Danh sách lẫn nhiều nhóm (Tất cả, nhóm mẹ) giữ ô vuông cho các hàng thẳng đều
 const khungNgang = () => !!(S.nhom && NHOM[S.nhom] && NHOM[S.nhom].khung_ngang);
-function tonCua(m) { return KHO ? Number((m.ton_cn || {})['c' + KHO] || 0) : Number(m.ton_tong || 0); }
+function tonCua(m) {   // m.loc = đang lọc kích thước / chất liệu -> chỉ tính các mẫu khớp
+  if (m.loc) return Number((KHO ? m.loc['c' + KHO] : m.loc.t) || 0);
+  return KHO ? Number((m.ton_cn || {})['c' + KHO] || 0) : Number(m.ton_tong || 0);
+}
 // ── BỘ COMBO: thiếu tượng lẻ nào (anh Hải 16/12). Số bộ = min(tồn mã lẻ / SL) (CSDL tính sẵn). Chỉ nhân viên / quản lý (rpc sp_combo_tp,
 //    khách gọi ra rỗng). Ô bộ đang hết: "Thiếu: Đại Thế Chí"; chi tiết: khung "Thành phần bộ". Chọn 1 kho thì xét trong kho đó, không thì gộp 3 kho.
 const TP = {};   // mau_id -> dòng sp_combo_tp ([] = không phải combo / chưa có công thức)
@@ -960,13 +977,14 @@ function giaThe(a, b) {   // giá trên ô: máy tính đủ khoảng, điện t
 const laBangSi = (k) => /(sỉ|đại l[íý]) chung/i.test(k);
 const giaSi = (b) => { const e = Object.entries(b.gia_dl || {}).find(([k]) => laBangSi(k)); return e ? Number(e[1]) || 0 : 0; };   // giá sỉ của 1 mẫu, 0 = chưa có
 function giaSiThe(m) {   // dòng giá sỉ trên ô (nhân viên / quản lý) — luôn có dòng này để các ô thẳng hàng
-  const e = Object.entries(m.gia_bang || {}).find(([k]) => laBangSi(k)), [a, b] = e ? e[1].map(Number) : [];
+  const e = Object.entries((m.loc ? m.loc.b : m.gia_bang) || {}).find(([k]) => laBangSi(k)), [a, b] = e ? e[1].map(Number) : [];
   if (m.rieng) return '<div class="gia-si"></div>';
   return `<div class="gia-si">Sỉ: ${!b ? 'chưa có' : a === b ? `<b>${tien(a)}</b>` : `<b><span class="gia-day">${so(a)} – ${tien(b)}</span><span class="gia-ngan">từ ${tien(a)}</span></b>`}</div>`;
 }
 function theHtml(m) {   // ô sản phẩm kiểu web Kiot: ảnh vuông, tên 2 dòng, giá đỏ, nút cam nhạt; HẾT HÀNG = thẻ đỏ góc ảnh (anh Hải 10/12)
   const t = tonCua(m), kh = laKhach(), chon = S.chonNhieu && S.daChon.has(m.mau_id);
-  const het = m.rieng ? false : kh ? !m.con_hang : t <= 0;   // sản phẩm tự thêm: không giá, không tồn
+  const het = m.rieng ? false : kh ? !(m.loc ? m.loc.c : m.con_hang) : t <= 0;   // sản phẩm tự thêm: không giá, không tồn
+  const [g0, g1] = m.loc ? m.loc.g || [] : [m.gia_min, m.gia_max];   // đang lọc kích thước / chất liệu: giá của các mẫu khớp
   const thieu = het && !kh ? thieuCua(m.mau_id, KHO) : [];   // bộ combo đang hết: tượng lẻ nào thiếu (nhân viên / quản lý)
   return `<div class="the${m.dang_ban === false ? ' ngung' : ''}${chon ? ' da-chon' : ''}" data-id="${m.mau_id}">
     <div class="anh">${m.anh ? `<img loading="lazy" alt="" src="${esc(thumb(m.anh))}" data-goc="${esc(m.anh)}" onerror="anhLoi(this)">` : '<span class="khong">Chưa có ảnh</span>'}
@@ -975,7 +993,7 @@ function theHtml(m) {   // ô sản phẩm kiểu web Kiot: ảnh vuông, tên 2
       ${m.so_anh > 1 ? `<span class="so-anh">${m.so_anh} ảnh</span>` : ''}</div>
     <div class="tt"><div class="ten">${esc(m.ten)}</div>
       <div class="ma">${m.rieng && !kh ? 'Tự thêm' : esc(m.ma)}${m.so_bien_the > 1 ? ` · ${m.so_bien_the} mẫu` : ''}</div>
-      <div class="duoi"><div class="gia">${m.rieng ? '<span class="lh">Giá liên hệ</span>' : giaThe(m.gia_min, m.gia_max)}</div>${kh ? '' : giaSiThe(m)}
+      <div class="duoi"><div class="gia">${m.rieng ? '<span class="lh">Giá liên hệ</span>' : giaThe(g0, g1)}</div>${kh ? '' : giaSiThe(m)}
       <div class="ton-nho ${het ? 'het' : 'con'}"${thieu.length ? ` title="Bộ chưa đủ — thiếu: ${esc(thieu.join(', '))}"` : ''}>${m.rieng ? '' : het ? (thieu.length ? 'Thiếu: ' + esc(thieu.join(', ')) : 'Hết hàng') : kh ? 'Còn hàng' : 'Tồn ' + so(t)}</div></div>
       <div class="xem">Xem chi tiết</div></div></div>`;
 }
@@ -1214,6 +1232,13 @@ async function moChiTiet(id, khongDayLichSu) {
     CT = { mau: m, bt, tc: ((tcKh || tc) && (tcKh || tc)[0]) || { mau_id: id, anh_an: [] }, von, chon: {}, vt: null, i: 0, chonAnh: new Set(), moGiaDl: false, ql, kh, coDv, rieng,
       ncc: null, drive: thuMucDrive(bt) };
     if (bt.length === 1) { CT.vt = bt[0]; tts(bt[0]).forEach((a) => { CT.chon[a.k] = a.v; }); }
+    else if (S.kt || S.cl) {   // mở từ danh sách đang lọc kích thước / chất liệu -> chọn sẵn đúng giá trị đó (anh Hải 18/12)
+      const hop = bt.filter(khopLoc);
+      if (hop.length) {
+        tts(hop[0]).forEach((a) => { const K = String(a.k).trim().toUpperCase(); if ((K === 'KÍCH THƯỚC' && S.kt) || (K === 'CHẤT LIỆU' && S.cl)) CT.chon[a.k] = a.v; });
+        const { ks, vs } = thuocTinh(); CT.vt = hop.length === 1 || ks.every((x) => CT.chon[x] || vs[x].length === 1) ? hop[0] : null;
+      }
+    }
     dungAnh(); veCt();
     ghiLuot('xem', { mau_id: id });
     // phần phụ tải sau (không chặn trang): NCC (quản lý) + trạng thái thư mục Drive + thành phần bộ combo
@@ -1488,6 +1513,10 @@ async function kiemTonNgay() {
     const moi = {}; (j.hang || []).forEach((h) => { moi[h.id] = h; });
     CT.bt.forEach((b) => { const h = moi[b.id]; if (h) Object.assign(b, { ton: h.ton, ton_tong: h.ton_tong, gia: h.gia, dang_ban: h.dang_ban, cap_nhat: j.luc }); });
     const mm = MAU[CT.mau.mau_id]; if (mm) { mm.ton_tong = CT.bt.reduce((s, b) => s + Number(b.ton_tong || 0), 0); }
+    if (mm && mm.loc) {   // ô đang hiện tồn theo bộ lọc kích thước / chất liệu -> tính lại từ các mẫu khớp
+      const hop = CT.bt.filter(khopLoc); mm.loc.t = hop.reduce((s, b) => s + Number(b.ton_tong || 0), 0);
+      Object.keys(mm.loc).filter((k) => /^c\d+$/.test(k)).forEach((k) => { mm.loc[k] = hop.reduce((s, b) => s + Number(((b.ton || {})[k.slice(1)] || {}).t || 0), 0); });
+    }
     veCt(); taiTp(CT); toast(`Đã lấy tồn trực tiếp từ Kiot (${j.so_sp} mã)`);
   } catch (e) { toast('Lỗi kiểm tồn: ' + e.message); nut.disabled = false; nut.textContent = 'Kiểm tồn ngay trên Kiot'; }
 }

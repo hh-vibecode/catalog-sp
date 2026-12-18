@@ -185,6 +185,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 
 8. **Chị thử v27 trên máy thật bằng tài khoản admin**: kéo thả nhóm (máy tính + điện thoại), thêm nhóm con trong nhóm tự thêm, thêm 1 sản phẩm chỉ có link thư mục Drive (thư mục phải mở "Bất kỳ ai có đường liên kết").
 
+9. **(18/12, anh hỏi) Chọn nhiều ảnh để SAO CHÉP (dán Zalo) thay vì tải về**: Claude đang trả lời — trình duyệt chỉ chép được 1 ảnh / lần vào clipboard, chờ anh chọn cách.
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
   Đúng nhất: tạo lại thành combo từ mã lẻ trên Kiot. Hoặc anh cho Claude làm tròn xuống với đơn vị "bộ".
@@ -406,3 +407,10 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   anh bảo gửi mã → Claude dán mã vào chat (theo lời anh, trái luật "không dán khoá vào chat") — mã giờ có trong lịch sử chat + Zalo. v28: anh báo vào nhân viên vẫn thấy nút
   "Đăng nhập" góc phải → ẩn nút này ở chế độ nhân viên (chỉ khách chưa đăng nhập thấy), thanh trên hiện chữ "Nhân viên" + Thoát. Nhân viên muốn vào Quản lý: Thoát → tab Quản lý.
   Kiểm: Chrome không giao diện bằng mã thật (390 + 1366) — ra "Nhân viên · Thoát", có giá sỉ + tồn; CHƯA kiểm lại chế độ khách / quản lý trên trình duyệt (chỉ đọc mã: không đổi nhánh đó).
+- 18/12/2026 ~14:40 (phiên Catalog, Windows, Monsieur Claude): v29 — anh báo "lọc 16inch 40cm đang hiện tồn cả 3 size". Nguyên nhân: ô sản phẩm gộp mọi mẫu (tồn / giá
+  cộng cả 3 size), lọc chỉ chọn SẢN PHẨM có size đó. Sửa: `supabase-schema-sp-ton-loc.sql` (ĐÃ CHẠY) thêm `sp_mau.ton_tt` (tồn tổng + từng kho + giá lẻ + giá bảng theo
+  từng kích thước / chất liệu / cặp kt~cl; `sp_lam_moi_tt` dựng, +0,9 giây mỗi lần đồng bộ), view sp_mau_v.ton_tt, sp_kh_mau.tt_loc (khách: chỉ còn / hết + giá nhóm mình).
+  Trang: khi lọc kt / cl thì tồn, Hết hàng, giá, giá sỉ trên ô, lọc Còn / Hết, sắp xếp tồn / giá đều theo các mẫu khớp; chỉ hiện sản phẩm có mẫu khớp CẢ 2 lọc; mở chi tiết
+  tự chọn sẵn size / chất liệu đang lọc; Kiểm tồn ngay cập nhật số theo lọc. Kiểm: API thật (nhân viên + khách, theo kho, khoá có ngoặc / dấu phẩy / dấu " / *),
+  Chrome không giao diện bằng mã thật: SP007124 lọc 16inch ra Tồn 4 · 8.800.000đ · sỉ 5.150.000đ (trước: tồn 11, giá từ 6.600.000đ), lọc Hết hàng 101 sp, chi tiết chọn sẵn
+  16inch — không lỗi JS. CHƯA kiểm giao diện khách (chỉ kiểm API); số đếm cạnh ô lọc (sp_dem_tt) vẫn đếm theo sản phẩm, có thể lệch nhẹ khi lọc CẢ kt lẫn cl.

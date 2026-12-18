@@ -182,12 +182,29 @@ main{flex:1;min-width:0;padding:16px 16px 60px}
 .kem-si input{width:16px;height:16px;margin:0;accent-color:var(--cam)}
 .hang-nut .gian{flex:1}
 #nutBg{position:fixed;right:16px;bottom:16px;z-index:39;height:44px;padding:0 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.22);font-size:14px}
-#nutBg[hidden]{display:none}
+#nutBg[hidden],#nutBg b[hidden]{display:none}
 #nutBg b{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#fff;color:var(--cam);font-size:12px}
 .bg-o{display:grid;grid-template-columns:150px repeat(2,minmax(0,1fr));gap:14px}
 .bg-o .ql-o{margin-bottom:0}
 .bg-o .hang-chip{display:flex;gap:6px}
 .bg-ds{margin-top:16px;border-top:1px solid var(--vien)}
+.bg-tim{margin-top:16px}
+.o-tim-bg{position:relative}
+.o-tim-bg svg{position:absolute;left:12px;top:11px;width:18px;height:18px;color:var(--nhat)}
+.o-tim-bg input{width:100%;height:40px;border:1px solid var(--vien);border-radius:8px;padding:0 12px 0 38px;background:#fff;font:inherit;font-size:14px;color:var(--chu)}
+.o-tim-bg input:focus{outline:none;border-color:var(--cam)}
+.bg-kq{max-height:340px;overflow-y:auto;border-radius:8px}
+.bg-kq:not(:empty){margin-top:6px;border:1px solid var(--vien)}
+.bg-kq-dong{display:grid;grid-template-columns:40px minmax(0,1fr) 120px 76px;grid-template-areas:"anh ten gia nut";align-items:center;column-gap:10px;min-height:54px;padding:6px 10px;border-bottom:1px solid #f1f2f4}
+.bg-kq-dong:last-child{border-bottom:0}
+.bg-kq-dong .anh{grid-area:anh;width:40px;height:40px;object-fit:contain;border:1px solid var(--vien);border-radius:4px;background:#fff}
+.bg-kq-dong .ten-o{grid-area:ten;min-width:0}
+.bg-kq-dong .ten{font-weight:600;color:var(--dam);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-kq-dong .phu{font-size:12px;color:var(--phu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-kq-dong .gia{grid-area:gia;text-align:right;font-weight:700;color:var(--do);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bg-kq-dong .nut{grid-area:nut;justify-self:end}
+.bg-kq-trong{padding:14px;text-align:center;color:var(--phu)}
+@media (max-width:700px){.bg-kq-dong{grid-template-columns:40px minmax(0,1fr) 64px;grid-template-areas:"anh ten nut" "anh gia nut";row-gap:2px;padding:8px 10px}.bg-kq-dong .gia{text-align:left;font-size:13px}}
 .bg-dong{display:grid;grid-template-columns:28px 56px minmax(0,1fr) 130px 64px 124px 32px;grid-template-areas:"stt anh ten dg sl tt x";align-items:center;column-gap:10px;min-height:72px;border-bottom:1px solid #f1f2f4}
 .bg-dong.dau{min-height:36px;font-size:12px;font-weight:700;color:var(--phu);text-transform:uppercase}
 .bg-dong .stt{grid-area:stt;text-align:center;color:var(--phu);font-variant-numeric:tabular-nums}
@@ -629,7 +646,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 31, APP_VERSION = '18/12 15:30';
+const APP_BAN = 32, APP_VERSION = '18/12 15:34';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -1667,14 +1684,16 @@ async function luuAnhCt(nut) {   // trang chi tiết: các ảnh đã tích (ch�
 //    đầu báo giá KHÔNG ghi tên cửa hàng (chỉ "BÁO GIÁ", ngày, tên Sale). Lưu ở máy (localStorage spBg), không ghi CSDL.
 const BG = (() => { const g = { gia: 'le', kh: '', ghi: '', nguoi: '', dong: [] }; try { return Object.assign(g, JSON.parse(localStorage.getItem('spBg') || '{}')); } catch (e) { return g; } })();
 function luuBg() { try { localStorage.setItem('spBg', JSON.stringify(BG)); } catch (e) {} veNutBg(); }
-function veNutBg() { const n = BG.dong.length, b = $('nutBg'); b.hidden = !n || laKhach() || S.chonNhieu; b.querySelector('b').textContent = n; }
+function veNutBg() { const n = BG.dong.length, b = $('nutBg'); b.hidden = laKhach() || S.chonNhieu; b.querySelector('b').textContent = n; b.querySelector('b').hidden = !n; }   // luôn hiện cho nhân viên (18/12: tìm thêm ngay trong báo giá)
 const dongBg = (m, b) => ({ id: b.id, mau_id: m.mau_id, ten: m.ten, ma: b.ma || '', tt: ttChu(b), anh: (b.anh || [])[0] || m.anh || '', le: Number(b.gia) || 0, si: giaSi(b), sl: 1, dg: null });
 const dgBg = (r) => (r.dg != null ? r.dg : BG.gia === 'si' ? r.si : r.le);
 const tongBg = () => BG.dong.reduce((s, r) => s + (dgBg(r) > 0 ? dgBg(r) * r.sl : 0), 0);
+// cộng dồn vào báo giá đang làm (anh Hải 18/12): sang sản phẩm khác bấm thêm là thêm tiếp; thêm lại dòng đã có -> SL + 1
 function bgThem(ds) {
-  const co = new Set(BG.dong.map((r) => r.id)), moi = ds.filter((r) => !co.has(r.id));
-  BG.dong.push(...moi); luuBg();
-  toast(`Đã thêm ${moi.length} dòng vào báo giá${ds.length > moi.length ? ` (${ds.length - moi.length} dòng đã có)` : ''} — tổng ${BG.dong.length} dòng`);
+  let moi = 0, tang = 0;
+  ds.forEach((r) => { const c = BG.dong.find((x) => x.id === r.id); if (c) { c.sl = Math.min(9999, c.sl + 1); tang++; } else { BG.dong.push(r); moi++; } });
+  luuBg();
+  toast([moi && `Đã thêm ${moi} dòng vào báo giá`, tang && `${tang} dòng đã có → tăng số lượng`].filter(Boolean).join(' · ') + ` — báo giá đang có ${BG.dong.length} dòng`, 3500);
 }
 function themBgCt() {
   const { mau: m, bt, vt } = CT;
@@ -1720,8 +1739,9 @@ function veBg() {
         <label class="ql-o">Khách hàng<input value="${esc(BG.kh)}" maxlength="80" placeholder="Tên khách (không bắt buộc)" oninput="BG.kh=this.value;luuBg();xemBgSau()"></label>
         <label class="ql-o">Người báo giá<input value="${esc(BG.nguoi)}" maxlength="60" placeholder="Tên Sale" oninput="BG.nguoi=this.value;luuBg();xemBgSau()"></label>
       </div>
+      <div class="bg-tim"><div class="o-tim-bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bgTim" value="${esc(BG_TIM.q)}" autocomplete="off" placeholder="Tìm sản phẩm để thêm: tên, mã hàng, kích thước…" oninput="timBg(this.value)"></div><div class="bg-kq" id="bgKq"></div></div>
       <div class="bg-ds" id="bgDs">${n ? `<div class="bg-dong dau"><span class="stt">#</span><span class="anh" style="border:0;height:auto"></span><span class="ten-o">Sản phẩm</span><span class="dg-o">Đơn giá</span><span class="sl-o">SL</span><span class="tt">Thành tiền</span><span class="x"></span></div>${BG.dong.map(dongBgHtml).join('')}`
-        : '<div class="trong" style="padding:28px 0">Chưa có sản phẩm. Ở danh sách bấm "Chọn nhiều" → "Thêm vào báo giá", hoặc trong trang sản phẩm bấm "Thêm vào báo giá".</div>'}</div>
+        : '<div class="trong" style="padding:28px 0">Chưa có sản phẩm — tìm ở ô trên, hoặc ở danh sách bấm "Chọn nhiều" → "Thêm vào báo giá", hoặc trong trang sản phẩm bấm "Thêm vào báo giá".</div>'}</div>
       <div class="bg-tong"><span>Tổng cộng</span><b id="bgTong">${tien(tongBg())}</b></div>
       <label class="ql-o">Ghi chú (in cuối báo giá)<textarea rows="2" maxlength="600" placeholder="Vd: Giá chưa gồm vận chuyển · Báo giá có hiệu lực 7 ngày" oninput="BG.ghi=this.value;luuBg();xemBgSau()">${esc(BG.ghi)}</textarea></label>
       <div class="hang-nut">
@@ -1735,7 +1755,40 @@ function veBg() {
     </div>
     ${n ? '<div class="ql-khung"><div class="ql-khung-dau"><h3>Xem trước (đúng ảnh gửi khách)</h3></div><div class="bg-xem" id="bgXem"><span class="xoay"></span></div></div>' : ''}
   </div>`;
+  veKqBg();
   if (n) xemBg();
+}
+// tìm sản phẩm ngay trong báo giá (anh Hải 18/12): mỗi kết quả là 1 MẪU (đúng size / chất liệu), bấm Thêm là vào báo giá, ô tìm giữ nguyên để thêm tiếp
+const BG_TIM = { q: '', kq: [] }; let _bgTimT, _bgTimLuot = 0;
+function timBg(q) { BG_TIM.q = q; clearTimeout(_bgTimT); _bgTimT = setTimeout(timBgNgay, 300); }
+async function timBgNgay() {
+  const luot = ++_bgTimLuot, tu = boDau(BG_TIM.q).split(/\s+/).map((w) => w.replace(/[^a-z0-9]/g, '')).filter(Boolean).slice(0, 6);
+  if (!tu.length) { BG_TIM.kq = []; return veKqBg(); }
+  if ($('bgKq')) $('bgKq').innerHTML = '<div class="bg-kq-trong"><span class="xoay"></span></div>';
+  try {
+    const d = await api(`/rest/v1/sp_hang?and=(${tu.map((w) => `tim.ilike.*${w}*`).join(',')})&da_xoa=is.false&dang_ban=is.true&or=(loai.is.null,loai.neq.3)&select=id,mau_id,ma,ten,thuoc_tinh,anh,gia,gia_dl&order=ma.desc&limit=60`);
+    const ids = [...new Set((d || []).map((b) => b.mau_id))];
+    const mv = ids.length ? await api(`/rest/v1/sp_mau_v?mau_id=in.(${ids.join(',')})&select=mau_id,ten,anh,an,nhom_an`) : [];   // bỏ hàng đang ẩn (quản lý vẫn thấy) + lấy ảnh bìa
+    if (luot !== _bgTimLuot) return;
+    const M = new Map((mv || []).map((m) => [m.mau_id, m]));
+    BG_TIM.kq = (d || []).filter((b) => { const m = M.get(b.mau_id); return m && (laQuanLy() || (!m.an && !m.nhom_an)); }).slice(0, 25)
+      .map((b) => { const m = M.get(b.mau_id); return dongBg({ mau_id: b.mau_id, ten: m.ten || b.ten, anh: m.anh }, b); });
+    veKqBg();
+  } catch (e) { if (luot === _bgTimLuot && $('bgKq')) $('bgKq').innerHTML = `<div class="bg-kq-trong" style="color:var(--do)">Lỗi tìm: ${esc(e.message)}</div>`; }
+}
+function veKqBg() {
+  const o = $('bgKq'); if (!o) return;
+  const co = new Map(BG.dong.map((r) => [r.id, r.sl]));
+  o.innerHTML = !BG_TIM.q.trim() ? '' : !BG_TIM.kq.length ? '<div class="bg-kq-trong">Không thấy sản phẩm nào khớp</div>'
+    : BG_TIM.kq.map((r, i) => `<div class="bg-kq-dong">${r.anh ? `<img class="anh" src="${esc(thumb(r.anh, 80))}" data-goc="${esc(r.anh)}" onerror="anhLoi(this)" alt="">` : '<span class="anh"></span>'}
+      <div class="ten-o"><div class="ten" title="${esc(r.ten)}">${esc(r.ten)}</div><div class="phu">${esc([r.ma, r.tt].filter(Boolean).join(' · '))}${co.has(r.id) ? ` · <b style="color:var(--xanh)">đã có ${co.get(r.id)} trong báo giá</b>` : ''}</div></div>
+      <span class="gia">${dgBg(r) > 0 ? tien(dgBg(r)) : 'Liên hệ'}</span>
+      <button class="nut nho ${co.has(r.id) ? '' : 'cam-nhat'}" onclick="themKqBg(${i})">${co.has(r.id) ? 'SL + 1' : 'Thêm'}</button></div>`).join('');
+}
+function themKqBg(i) {
+  const r = BG_TIM.kq[i]; if (!r) return;
+  const lop = $('lopQl'), sc = lop.scrollTop;
+  bgThem([Object.assign({}, r, { sl: 1, dg: null })]); veBg(); lop.scrollTop = sc;
 }
 function suaBg(i, k, el) {
   const r = BG.dong[i]; if (!r) return;

@@ -268,6 +268,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 17/12/2026 (anh Hải): đăng nhập sai 10 LẦN mới khoá 15 phút (trước là 5), áp cho cả quản lý lẫn khách.
 - 18/12/2026 (anh Hải, trả lời câu hỏi việc 4 "báo giá gửi khách"): báo giá xuất 1 ẢNH (chép dán Zalo) + nút Lưu PDF; giá CHỌN KHI TẠO (lẻ / sỉ);
   có số lượng + thành tiền + tổng cộng (+ ô ghi chú); đầu báo giá KHÔNG ghi tên cửa hàng (chỉ "BÁO GIÁ", ngày, tên Sale).
+- 18/12/2026 (anh Hải): LỊCH SỬ BÁO GIÁ tối đa 10 cái / người; vào bằng MÃ CHUNG thì lưu trên máy, TÀI KHOẢN RIÊNG thì lưu online.
+  Thêm vai NHÂN VIÊN có tài khoản riêng (vai_tro 'nv') — quyền như mã chung (không vào Quản lý), admin cấp ở Quản lý → Tài khoản.
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -446,3 +448,14 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   (nhớ theo máy, localStorage spGiaChep; máy đã tích "Kèm giá sỉ" tự thành Lẻ + sỉ), ở trang sản phẩm + thanh Chọn nhiều; "Sỉ" chỉ ghi "Giá sỉ: …".
   Kiểm: chữ chép đủ 3 kiểu (1 mẫu + nhiều mẫu), khung báo giá máy tính + 390, nút trang chi tiết — không lỗi JS. Ghi nhận: vài mã không có giá ở "Bảng giá sỉ chung"
   trên Kiot (vd SP008117, SP007859) → báo giá sỉ ra "Liên hệ" — sửa trên Kiot.
+- 18/12/2026 16:31 (phiên Catalog, Windows, Monsieur Claude): v35 — anh: lưu lịch sử báo giá (10 cái / người; mã chung lưu máy, tài khoản riêng lưu online) + tạo nick riêng cho nhân viên.
+  CSDL (đã chạy, file lưu trong repo): supabase-schema-sp-bao-gia.sql (bảng sp_bao_gia khoá tk_id+id, RLS khoá, chỉ qua hàm sp_bg_luu / sp_bg_ds / sp_bg_xoa — giữ 10 mới nhất, ≤300 KB);
+  supabase-schema-sp-nv-tk.sql (vai_tro thêm 'nv'; sp_nv_tk_ds / sp_nv_tk_luu / sp_nv_tk_dat_mk chỉ admin, chỉ đụng tài khoản vai nv, mật khẩu ngẫu nhiên trả 1 lần;
+  vá sp_dang_nhap ghi "Đăng nhập nhân viên", sp_thong_ke thêm nhóm "Nhân viên").
+  Web: tab Nhân viên có 2 nút "Mã chung | Tài khoản riêng" (nhớ theo máy, spKieuNv). Báo giá: khung "Lịch sử báo giá" (N / 10, "lưu trên máy này" hoặc "lưu online theo
+  tài khoản"), tự lưu mỗi lần Chép ảnh / Chia sẻ / Lưu ảnh / Lưu PDF, xuất lại cùng báo giá thì cập nhật đúng bản đó; Mở lại / ✕ xoá; nút "Xoá hết" đổi thành "Báo giá mới".
+  Quản lý → Tài khoản (admin): Cấp tài khoản nhân viên (hiện mật khẩu 1 lần + nút chép gửi), bảng nhân viên (số báo giá đã lưu, lần vào gần nhất, Đặt lại MK, Khoá / Mở khoá).
+  Kiểm (Chrome không giao diện + tài khoản tạm, đã xoá): nhân viên đăng nhập qua tab Nhân viên → vai nv, KHÔNG thấy Quản lý; lưu online, xuất lại cùng báo giá chỉ cập nhật;
+  mã chung lưu máy; admin tạo / khoá nhân viên được; người khác không đọc / xoá được báo giá của nhau; anon không đọc được bảng. Không lỗi JS.
+  Còn lại: 8 dòng nhật ký của tài khoản thử (id 7564–7571, tên "Thu BG tam" / "… thử tạm", 16:24–16:31) — lệnh xoá bị chặn nên để nguyên. Chưa thử: trên điện thoại thật.
+  Ghi chú: mã chung lưu theo TỪNG máy / trình duyệt (xoá dữ liệu trình duyệt là mất); nick riêng dùng được nhiều máy.

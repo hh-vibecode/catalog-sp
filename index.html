@@ -63,6 +63,9 @@ select.chon{height:34px;border:1px solid var(--vien);border-radius:6px;backgroun
 .tab-dn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:8px;background:#f1f2f4;margin-bottom:18px}
 .tab-dn button{height:38px;border:0;border-radius:6px;background:none;color:var(--phu);font:inherit;font-weight:600;font-size:13px;white-space:nowrap;padding:0;cursor:pointer}
 .tab-dn button.bat{background:#fff;color:var(--cam);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.kieu-nv{display:flex;gap:6px;margin:-4px 0 6px}
+.kieu-nv button{height:30px;padding:0 12px;border:1px solid var(--vien);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:var(--phu);cursor:pointer}
+.kieu-nv button.bat{background:var(--cam-nen);border-color:var(--cam);color:var(--cam)}
 #dangNhap label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
 #dangNhap input{width:100%;height:40px;border:1px solid var(--vien);border-radius:6px;padding:0 12px}
 #dangNhap input:focus{outline:none;border-color:var(--cam)}
@@ -233,6 +236,17 @@ main{flex:1;min-width:0;padding:16px 16px 60px}
 .ql-o textarea{border:1px solid var(--vien);border-radius:6px;padding:8px 10px;background:#fff;font:inherit;font-size:14px;color:var(--chu);resize:vertical;min-height:58px}
 .ql-o textarea:focus{outline:none;border-color:var(--cam)}
 .bg-xem{min-height:120px;text-align:center;min-width:0}
+.bg-ls{display:grid;grid-template-columns:minmax(0,1fr) auto 84px 30px;align-items:center;column-gap:12px;min-height:56px;padding:0 8px;border-bottom:1px solid #f1f2f4;border-radius:6px}
+.bg-ls:last-child{border-bottom:0}
+.bg-ls.dang{background:var(--cam-nen)}
+.bg-ls .ls-tt{min-width:0}
+.bg-ls .ls-tt b{display:block;color:var(--dam);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-ls .ls-tt span{display:block;font-size:12px;color:var(--phu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-ls .ls-tong{color:var(--do);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.bg-ls .nut,.bg-ls .badge{justify-self:center}
+.bg-ls .x{width:30px;height:30px;border:0;border-radius:6px;background:none;color:var(--nhat);font-size:14px;cursor:pointer}
+.bg-ls .x:hover{background:#fef2f2;color:var(--do)}
+@media (max-width:600px){.bg-ls{grid-template-columns:minmax(0,1fr) 84px 30px;grid-template-areas:"tt nut x" "tong nut x";padding:8px 6px}.bg-ls .ls-tt{grid-area:tt}.bg-ls .ls-tong{grid-area:tong;text-align:left}.bg-ls .nut,.bg-ls .badge{grid-area:nut}.bg-ls .x{grid-area:x}}
 .bg-xem img{display:block;margin:0 auto;max-width:100%;height:auto;border:1px solid var(--vien);box-shadow:var(--bong)}
 #inBg{display:none}
 @media print{body>*:not(#inBg){display:none!important}#inBg{display:block!important}#inBg img{display:block;width:100%;break-after:page}#inBg img:last-child{break-after:auto}@page{size:A4;margin:8mm}}
@@ -454,6 +468,8 @@ nav.ql-tab button.bat{color:var(--cam);border-bottom-color:var(--cam)}
 .ql-hai{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kh-form{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:12px;align-items:end}
 .kh-form .ql-o{margin-bottom:0}
+.kh-form.nv-form{grid-template-columns:1.4fr 1fr auto}
+@media (max-width:800px){.kh-form.nv-form{grid-template-columns:1fr 1fr}.kh-form.nv-form .nut{grid-column:1/-1}}
 .kh-form .nut{height:38px;padding:0 22px}
 .mk-moi{margin:16px 0 0;padding:12px 14px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:8px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .mk-moi code{font-size:15px;font-weight:800;background:#fff;border:1px solid #bbf7d0;border-radius:4px;padding:1px 6px}
@@ -581,8 +597,15 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
     <div class="loi" id="khLoi"></div>
   </form>
   <form id="fMa" autocomplete="on">
+    <div class="kieu-nv"><button type="button" data-kieu="ma">Mã chung</button><button type="button" data-kieu="tk">Tài khoản riêng</button></div>
+    <div id="nvMa">
     <input name="username" value="catalog" autocomplete="username" hidden>
     <label for="maVao">Mã nhân viên</label><span class="o-mk"><input id="maVao" autocapitalize="none" spellcheck="false" type="password" autocomplete="current-password" required autofocus><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
+    </div>
+    <div id="nvTk" hidden>
+    <label for="nvU">Tên đăng nhập</label><input id="nvU" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="nvP">Mật khẩu</label><span class="o-mk"><input id="nvP" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button type="button" class="mat" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="dong-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span>
+    </div>
     <button class="nut chinh" type="submit" id="maNut">Vào xem</button>
     <div class="loi" id="maLoi"></div>
   </form>
@@ -653,7 +676,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 34, APP_VERSION = '18/12 16:19';
+const APP_BAN = 35, APP_VERSION = '18/12 16:31';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -751,8 +774,17 @@ function hienCong(dn) {
   $('app').hidden = true; $('dangNhap').hidden = false; $('lopCt').hidden = true; $('lopQl').hidden = true; document.body.style.overflow = '';
   $('fKh').hidden = kieu !== 'kh'; $('fMa').hidden = kieu !== 'ma'; $('fDn').hidden = kieu !== 'dn';
   document.querySelectorAll('.tab-dn button').forEach((b) => { const bat = b.dataset.cong === kieu; b.classList.toggle('bat', bat); b.setAttribute('aria-selected', bat); });
-  $({ kh: 'khU', dn: 'dnU', ma: 'maVao' }[kieu]).focus();
+  if (kieu === 'ma') doiKieuNv(localStorage.getItem('spKieuNv') === 'tk' ? 'tk' : 'ma');
+  $({ kh: 'khU', dn: 'dnU', ma: localStorage.getItem('spKieuNv') === 'tk' ? 'nvU' : 'maVao' }[kieu]).focus();
 }
+// tab Nhân viên: MÃ CHUNG hoặc TÀI KHOẢN RIÊNG (vai 'nv', admin cấp ở Quản lý → Tài khoản — anh Hải 18/12). Nhớ kiểu lần trước.
+function doiKieuNv(k) {
+  const tk = k === 'tk';
+  $('nvMa').hidden = tk; $('nvTk').hidden = !tk; $('maVao').required = !tk; $('nvU').required = tk; $('nvP').required = tk;
+  document.querySelectorAll('.kieu-nv button').forEach((b) => b.classList.toggle('bat', b.dataset.kieu === k));
+  $('maNut').textContent = tk ? 'Đăng nhập' : 'Vào xem'; $('maLoi').textContent = '';
+}
+document.querySelector('.kieu-nv').addEventListener('click', (e) => { const b = e.target.closest('[data-kieu]'); if (!b) return; localStorage.setItem('spKieuNv', b.dataset.kieu); doiKieuNv(b.dataset.kieu); $(b.dataset.kieu === 'tk' ? 'nvU' : 'maVao').focus(); });
 document.querySelector('.tab-dn').addEventListener('click', (e) => { const b = e.target.closest('[data-cong]'); if (b) hienCong(b.dataset.cong); });
 $('dnVe').onclick = () => batDau();
 const nhoCong = (k) => localStorage.setItem('spCong', k);   // tab đăng nhập thành công lần trước -> lần sau mở sẵn tab này
@@ -770,6 +802,14 @@ async function khachThoat() {
 }
 $('fMa').addEventListener('submit', async (e) => {
   e.preventDefault(); const nut = $('maNut'), ma = $('maVao').value.trim(); nut.disabled = true; $('maLoi').textContent = '';
+  if (!$('nvTk').hidden) {   // tài khoản riêng của nhân viên: cùng hàm đăng nhập với quản lý (CSDL biết vai qua tài khoản)
+    try {
+      const j = await api('/rest/v1/rpc/sp_dang_nhap', { method: 'POST', body: { p_ten_dn: $('nvU').value.trim(), p_mat_khau: $('nvP').value } });
+      if (!j || j.loi || !j.the) { $('maLoi').textContent = (j && j.loi) || 'Sai tên đăng nhập hoặc mật khẩu'; return; }
+      localStorage.setItem('spThe', JSON.stringify(j)); nhoCong('ma'); $('nvP').value = ''; batDau();
+    } catch (err) { $('maLoi').textContent = /sai/i.test(err.message) ? 'Sai tên đăng nhập hoặc mật khẩu' : 'Lỗi: ' + err.message; } finally { nut.disabled = false; }
+    return;
+  }
   try {   // sai mã -> CSDL trả 0 dòng (chi nhánh luôn có)
     const r = await fetch(SB + '/rest/v1/sp_chi_nhanh?select=id&limit=1', { headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'x-sp-mk': ma } });
     const d = r.ok ? await r.json() : [];
@@ -792,7 +832,7 @@ async function dangXuat() {   // thoát tài khoản quản lý; còn mã vào t
 $('nutDn').onclick = () => { const n = localStorage.getItem('spCong'); hienCong(['kh', 'ma', 'dn'].includes(n) ? n : 'kh'); };   // chỉ khách chưa đăng nhập thấy nút này -> mở tab lần trước
 $('nutThoat').onclick = () => {
   if (laKhachTk()) { if (confirm('Đăng xuất tài khoản khách hàng?')) khachThoat(); }
-  else if (taiKhoan()) { if (confirm('Thoát tài khoản quản lý?')) dangXuat(); }
+  else if (taiKhoan()) { if (confirm(taiKhoan().vai_tro === 'nv' ? 'Đăng xuất tài khoản nhân viên?' : 'Thoát tài khoản quản lý?')) dangXuat(); }
   else if (confirm('Thoát chế độ nhân viên? (lần sau phải nhập lại mã)')) { localStorage.removeItem('spMk'); location.hash = ''; location.reload(); }
 };
 
@@ -1725,7 +1765,7 @@ async function bgNhieu(nut) {
   } catch (e) { toast('Lỗi: ' + e.message); } finally { nut.disabled = false; }
 }
 function moBg() {
-  $('lopQl').hidden = false; document.body.style.overflow = 'hidden'; veBg();
+  $('lopQl').hidden = false; document.body.style.overflow = 'hidden'; BG_LS = null; veBg();
   const ids = BG.dong.map((r) => r.id).filter((x) => typeof x === 'number');   // giá có thể đã đổi trên Kiot từ lúc thêm -> lấy lại
   if (ids.length) api(`/rest/v1/sp_hang?id=in.(${ids.slice(0, 200).join(',')})&select=id,gia,gia_dl`).then((d) => {
     let doi = 0; (d || []).forEach((b) => { const r = BG.dong.find((x) => x.id === b.id); if (!r) return; const le = Number(b.gia) || 0, si = giaSi(b); if (r.le !== le || r.si !== si) { r.le = le; r.si = si; doi++; } });
@@ -1761,13 +1801,57 @@ function veBg() {
         <button class="nut to" ${n ? '' : 'disabled'} onclick="taiBg(this)">Lưu ảnh</button>
         <button class="nut to" ${n ? '' : 'disabled'} onclick="pdfBg(this)">Lưu PDF</button>
         <span class="gian"></span>
-        <button class="nut to" ${n ? '' : 'disabled'} onclick="xoaBg()">Xoá hết</button>
+        <button class="nut to" ${n ? '' : 'disabled'} onclick="xoaBg()">Báo giá mới</button>
       </div>
     </div>
+    <div class="ql-khung"><div class="ql-khung-dau"><h3>Lịch sử báo giá</h3><span class="badge" id="bgLsSo"></span><span class="badge">${bgOnline() ? 'lưu online theo tài khoản' : 'lưu trên máy này'}</span></div><div id="bgLs"></div></div>
     ${n ? '<div class="ql-khung"><div class="ql-khung-dau"><h3>Xem trước (đúng ảnh gửi khách)</h3></div><div class="bg-xem" id="bgXem"><span class="xoay"></span></div></div>' : ''}
   </div>`;
   veKqBg();
+  if (BG_LS) veLsBg(); else taiLsBg().then(veLsBg, (e) => { if ($('bgLs')) $('bgLs').innerHTML = `<div class="ql-trong" style="color:var(--do)">Lỗi tải lịch sử: ${esc(e.message)}</div>`; });
   if (n) xemBg();
+}
+// ── LỊCH SỬ BÁO GIÁ (anh Hải 18/12): 10 cái gần nhất / người. Mã chung -> lưu ở máy (localStorage spBgLs);
+//    tài khoản riêng (nhân viên / quản lý) -> lưu online (sp_bao_gia, supabase-schema-sp-bao-gia.sql), đổi máy vẫn thấy.
+//    Tự lưu mỗi lần Chép ảnh / Chia sẻ / Lưu ảnh / Lưu PDF; xuất lại cùng báo giá (cùng BG.id) thì cập nhật, không thêm bản mới.
+let BG_LS = null;
+const bgOnline = () => !!taiKhoan() && !xemNhu();
+const lsMay = () => { try { const x = JSON.parse(localStorage.getItem('spBgLs') || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
+async function taiLsBg() { BG_LS = bgOnline() ? (await api('/rest/v1/rpc/sp_bg_ds', { method: 'POST', body: {} })) || [] : lsMay(); return BG_LS; }
+async function luuLsBg() {
+  if (!BG.dong.length) return;
+  if (!BG.id) { BG.id = Date.now().toString(36); luuBg(); }
+  const x = { gia: BG.gia, kh: BG.kh, ghi: BG.ghi, nguoi: BG.nguoi, dong: BG.dong, tong: tongBg() };
+  try {
+    if (bgOnline()) await api('/rest/v1/rpc/sp_bg_luu', { method: 'POST', body: { p_id: BG.id, p: x } });
+    else { const ls = lsMay().filter((y) => y.id !== BG.id); ls.unshift(Object.assign({ id: BG.id, luc: new Date().toISOString() }, x)); localStorage.setItem('spBgLs', JSON.stringify(ls.slice(0, 10))); }
+    await taiLsBg(); veLsBg();
+  } catch (e) { toast('Chưa lưu được vào lịch sử báo giá: ' + e.message, 4000); }
+}
+function veLsBg() {
+  const o = $('bgLs'); if (!o) return;
+  const ls = BG_LS || []; $('bgLsSo').textContent = `${ls.length} / 10`;
+  o.innerHTML = !ls.length ? '<div class="ql-trong">Chưa có. Báo giá tự lưu vào đây mỗi lần bấm Chép ảnh / Chia sẻ / Lưu ảnh / Lưu PDF (giữ 10 cái gần nhất).</div>'
+    : ls.map((x) => `<div class="bg-ls${x.id === BG.id ? ' dang' : ''}"><div class="ls-tt"><b>${esc(x.kh || 'Không ghi tên khách')}</b><span>${gioVN(x.luc)} · ${(x.dong || []).length} dòng · ${x.gia === 'si' ? 'giá sỉ' : 'giá lẻ'}${x.nguoi ? ' · ' + esc(x.nguoi) : ''}</span></div>
+      <b class="ls-tong">${tien(x.tong || 0)}</b>${x.id === BG.id ? '<span class="badge cam">Đang mở</span>' : `<button class="nut nho" onclick="moLsBg('${esc(x.id)}')">Mở lại</button>`}
+      <button class="x" title="Xoá khỏi lịch sử" onclick="xoaLsBg('${esc(x.id)}')">✕</button></div>`).join('');
+}
+const daLuuBg = () => !!BG.id && (BG_LS || []).some((y) => y.id === BG.id);
+function moLsBg(id) {
+  const x = (BG_LS || []).find((y) => y.id === id); if (!x) return;
+  if (BG.dong.length && !confirm(daLuuBg() ? 'Mở báo giá cũ thay cho báo giá đang làm? (Báo giá đang làm đã có trong lịch sử; phần sửa sau lần chép / lưu cuối sẽ mất.)'
+    : 'Báo giá đang làm CHƯA lưu lịch sử (chưa chép / lưu lần nào) — mở báo giá cũ thì báo giá đang làm sẽ mất. Vẫn mở?')) return;
+  Object.assign(BG, { id: x.id, gia: x.gia === 'si' ? 'si' : 'le', kh: x.kh || '', ghi: x.ghi || '', nguoi: x.nguoi || BG.nguoi, dong: JSON.parse(JSON.stringify(x.dong || [])) });
+  luuBg(); veBg(); $('lopQl').scrollTop = 0; toast('Đã mở lại báo giá — sửa rồi Chép / Lưu là cập nhật vào đúng báo giá này', 3500);
+}
+async function xoaLsBg(id) {
+  if (!confirm('Xoá báo giá này khỏi lịch sử?')) return;
+  try {
+    if (bgOnline()) await api('/rest/v1/rpc/sp_bg_xoa', { method: 'POST', body: { p_id: id } });
+    else localStorage.setItem('spBgLs', JSON.stringify(lsMay().filter((y) => y.id !== id)));
+    if (BG.id === id) { BG.id = null; luuBg(); }
+    await taiLsBg(); veLsBg();
+  } catch (e) { toast('Lỗi: ' + e.message); }
 }
 // tìm sản phẩm ngay trong báo giá (anh Hải 18/12): mỗi kết quả là 1 MẪU (đúng size / chất liệu), bấm Thêm là vào báo giá, ô tìm giữ nguyên để thêm tiếp
 const BG_TIM = { q: '', kq: [] }; let _bgTimT, _bgTimLuot = 0;
@@ -1814,7 +1898,10 @@ function doiGiaBg(g) {
   if (sua && !confirm(`Đổi sang ${g === 'si' ? 'giá sỉ' : 'giá lẻ'} sẽ bỏ ${sua} đơn giá đã sửa tay. Đổi?`)) return;
   BG.gia = g; BG.dong.forEach((r) => { r.dg = null; }); luuBg(); veBg();
 }
-function xoaBg() { if (!confirm('Xoá hết các dòng trong báo giá?')) return; BG.dong = []; BG.kh = ''; BG.ghi = ''; luuBg(); veBg(); }
+function xoaBg() {   // "Báo giá mới": bỏ báo giá đang làm (đã xuất lần nào thì vẫn còn trong lịch sử)
+  if (!confirm(daLuuBg() ? 'Bắt đầu báo giá mới? (Báo giá này đã có trong lịch sử.)' : 'Bắt đầu báo giá mới? Báo giá đang làm CHƯA lưu lịch sử (chưa chép / lưu lần nào) sẽ mất.')) return;
+  BG.dong = []; BG.kh = ''; BG.ghi = ''; BG.id = null; luuBg(); veBg();
+}
 let _bgT; const xemBgSau = () => { clearTimeout(_bgT); _bgT = setTimeout(xemBg, 450); };
 async function xemBg() {
   const o = $('bgXem'); if (!o) return;
@@ -1898,21 +1985,21 @@ async function chepBg(nut) {
   try {
     if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) throw new Error('không hỗ trợ');
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': veAnhBg(BG.dong, true, true, 0).then(pngCua) })]);
-    toast('Đã chép ảnh báo giá — dán vào Zalo (Ctrl+V)'); ghiLuot('chep_anh', { so: BG.dong.length });
+    toast('Đã chép ảnh báo giá — dán vào Zalo (Ctrl+V)'); ghiLuot('chep_anh', { so: BG.dong.length }); luuLsBg();
   } catch (e) { toast(navigator.share ? 'Máy này không chép ảnh được — dùng nút Chia sẻ' : 'Trình duyệt không cho chép ảnh — dùng Lưu ảnh'); }
   finally { nut.disabled = false; }
 }
 async function chiaSeBg(nut) {
   nut.disabled = true;
   try { const f = new File([await pngCua(await veAnhBg(BG.dong, true, true, 0))], tenBg() + '.png', { type: 'image/png' });
-    await navigator.share({ files: [f] }); ghiLuot('chia_se', { so: BG.dong.length }); }
+    await navigator.share({ files: [f] }); ghiLuot('chia_se', { so: BG.dong.length }); luuLsBg(); }
   catch (e) { if (e.name !== 'AbortError') toast(e.name === 'NotAllowedError' ? 'Bấm Chia sẻ lần nữa' : 'Không chia sẻ được: ' + e.message); }
   finally { nut.disabled = false; }
 }
 async function taiBg(nut) {
   nut.disabled = true;
   try { const b = await pngCua(await veAnhBg(BG.dong, true, true, 0)); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = tenBg() + '.png';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); ghiLuot('tai_anh', { so: BG.dong.length }); }
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); ghiLuot('tai_anh', { so: BG.dong.length }); luuLsBg(); }
   catch (e) { toast('Lỗi: ' + e.message); } finally { nut.disabled = false; }
 }
 async function pdfBg(nut) {   // in ra PDF: mỗi trang A4 ~9 dòng (ảnh vẽ y như ảnh gửi khách), hộp in của trình duyệt chọn "Lưu thành PDF"
@@ -1925,7 +2012,7 @@ async function pdfBg(nut) {   // in ra PDF: mỗi trang A4 ~9 dòng (ảnh vẽ 
     await Promise.all([...el.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
     const tieu = document.title; document.title = tenBg();
     window.addEventListener('afterprint', () => { document.title = tieu; el.innerHTML = ''; }, { once: true });
-    window.print(); ghiLuot('tai_anh', { so: BG.dong.length });
+    window.print(); ghiLuot('tai_anh', { so: BG.dong.length }); luuLsBg();
   } catch (e) { toast('Lỗi: ' + e.message); } finally { nut.disabled = false; }
 }
 function chepLink() {   // link mở thẳng sản phẩm ở trang KHÁCH (máy khách không có mã -> chỉ thấy ảnh / thông số / giá bán / còn hàng)
@@ -2073,7 +2160,7 @@ async function veQl() {
     else if (QL_TAB === 'kh') await veKhachQl();
     else if (QL_TAB === 'luu_luong') await veLuuLuong();
     else if (QL_TAB === 'nhat_ky') await veNhatKy();
-    else veTaiKhoanQl();
+    else await veTaiKhoanQl();
   } catch (e) { $('qlThan').innerHTML = `<div class="ql-trong" style="color:var(--do)">Lỗi: ${esc(e.message)}</div>`; }
 }
 
@@ -2320,10 +2407,45 @@ async function xoaRieng(id, nut) {
 }
 
 // ── tab Tài khoản (bỏ đổi mật khẩu — anh Hải 17/12) ──
-function veTaiKhoanQl() {
-  const tk = taiKhoan() || {};
+const NVQ = { moi: null };   // tài khoản nhân viên vừa tạo / đặt lại mật khẩu: hiện mật khẩu 1 lần
+async function veTaiKhoanQl(taiMoi = true) {
+  const tk = taiKhoan() || {}, qt = laQuanTri();
+  if (qt && (taiMoi || !NVQ.ds)) NVQ.ds = await api('/rest/v1/rpc/sp_nv_tk_ds', { method: 'POST', body: {} });
+  const ds = NVQ.ds || [], link = location.origin + location.pathname;
   $('qlThan').innerHTML = `<div class="ql-luoi hai">${khung('Tài khoản của tôi', `<div class="ql-dong"><span>Tên</span><b>${esc(tk.ten || '')}</b></div>
-      <div class="ql-dong"><span>Tên đăng nhập</span><b>${esc(tk.ten_dn || '')}</b></div><div class="ql-dong"><span>Quyền</span><b>${tk.vai_tro === 'admin' ? 'Admin' : 'Quản lý'}</b></div>`)}</div>`;
+      <div class="ql-dong"><span>Tên đăng nhập</span><b>${esc(tk.ten_dn || '')}</b></div><div class="ql-dong"><span>Quyền</span><b>${tk.vai_tro === 'admin' ? 'Admin' : 'Quản lý'}</b></div>`)}</div>
+    ${qt ? khung('Cấp tài khoản nhân viên', `<div class="kh-form nv-form">
+        <label class="ql-o">Tên nhân viên<input id="nvTen" maxlength="60"></label>
+        <label class="ql-o">Tên đăng nhập<input id="nvDn" autocapitalize="none" spellcheck="false" placeholder="vd lan.sale"></label>
+        <button class="nut chinh" id="nvTao">Tạo</button></div>
+        ${NVQ.moi ? `<div class="mk-moi">${esc(NVQ.moi.ten || '')} — <code>${esc(NVQ.moi.ten_dn)}</code> / <code>${esc(NVQ.moi.mat_khau)}</code> <button class="nut nho chinh" id="nvChep">Chép gửi nhân viên</button></div>` : ''}`, 'rong')
+      + khung('Tài khoản nhân viên', `<div class="cuon ql-cuon"><table class="bang ql-bang"><thead><tr><th>Nhân viên</th><th>Tên đăng nhập</th><th class="so">Báo giá đã lưu</th><th class="so">Vào gần nhất</th><th></th></tr></thead><tbody>
+        ${ds.map((k) => `<tr${k.hoat_dong ? '' : ' class="ngung"'}><td>${esc(k.ten)}${k.hoat_dong ? '' : ' <span class="badge do">Đã khoá</span>'}</td><td>${esc(k.ten_dn)}</td>
+          <td class="so">${so(k.so_bao_gia)}</td><td class="so">${k.dang_nhap_luc ? gioVN(k.dang_nhap_luc) : '—'}</td>
+          <td class="so"><button class="nut nho" data-nv-mk="${k.id}" data-ten="${esc(k.ten)}">Đặt lại MK</button> <button class="nut nho" data-nv-khoa="${k.id}" data-hd="${k.hoat_dong ? 1 : 0}">${k.hoat_dong ? 'Khoá' : 'Mở khoá'}</button></td></tr>`).join('')
+          || `<tr><td colspan="5">${trongK('Chưa có tài khoản nhân viên — nhân viên vẫn vào được bằng mã chung')}</td></tr>`}
+        </tbody></table></div>`, 'rong', `<span class="badge">${so(ds.length)}</span>`) : ''}`;
+  if (!qt) return;
+  const th = $('qlThan');
+  if ($('nvChep')) $('nvChep').onclick = () => navigator.clipboard.writeText(`Catalog sản phẩm: ${link}\nVào tab "Nhân viên" → "Tài khoản riêng"\nTên đăng nhập: ${NVQ.moi.ten_dn}\nMật khẩu: ${NVQ.moi.mat_khau}`).then(() => toast('Đã chép — dán gửi nhân viên qua Zalo'), () => toast('Không chép được'));
+  $('nvTao').onclick = async () => {   // khoá nút tới khi ghi xong (chống tạo trùng)
+    const nut = $('nvTao'); nut.disabled = true;
+    try { const p = { ten: $('nvTen').value.trim(), ten_dn: $('nvDn').value.trim() };
+      const r = await api('/rest/v1/rpc/sp_nv_tk_luu', { method: 'POST', body: { p } });
+      NVQ.moi = { ten: p.ten, ten_dn: r.ten_dn, mat_khau: r.mat_khau }; toast('Đã tạo tài khoản nhân viên'); await veTaiKhoanQl(); }
+    catch (e) { toast('Lỗi: ' + e.message); nut.disabled = false; }
+  };
+  th.querySelectorAll('[data-nv-mk]').forEach((b) => { b.onclick = async () => {
+    if (!confirm(`Đặt lại mật khẩu cho ${b.dataset.ten}? (máy đang đăng nhập sẽ phải vào lại)`)) return;
+    b.disabled = true;
+    try { const r = await api('/rest/v1/rpc/sp_nv_tk_dat_mk', { method: 'POST', body: { p_id: +b.dataset.nvMk } });
+      NVQ.moi = { ten: b.dataset.ten, ten_dn: r.ten_dn, mat_khau: r.mat_khau }; await veTaiKhoanQl(); }
+    catch (e) { toast('Lỗi: ' + e.message); b.disabled = false; } }; });
+  th.querySelectorAll('[data-nv-khoa]').forEach((b) => { b.onclick = async () => {
+    const mo = b.dataset.hd !== '1'; if (!mo && !confirm('Khoá tài khoản này? (đăng xuất khỏi mọi máy)')) return;
+    b.disabled = true;
+    try { await api('/rest/v1/rpc/sp_nv_tk_luu', { method: 'POST', body: { p: { id: +b.dataset.nvKhoa, hoat_dong: mo } } }); toast(mo ? 'Đã mở khoá' : 'Đã khoá'); await veTaiKhoanQl(); }
+    catch (e) { toast('Lỗi: ' + e.message); b.disabled = false; } }; });
 }
 
 // ── tab Khách hàng (chị số 7–8): nhóm khách (bảng giá Kiot + % khoảng giá lẻ) + cấp / quản lý tài khoản ──

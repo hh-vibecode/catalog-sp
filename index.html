@@ -676,7 +676,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 35, APP_VERSION = '18/12 16:31';
+const APP_BAN = 36, APP_VERSION = '18/12 17:34';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -1922,61 +1922,97 @@ function catDong(x, t, w, max) {   // cắt chữ thành tối đa max dòng v�
 }
 const ngayVN = (d = new Date()) => d.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' });
 const gioPhutVN = (d = new Date()) => d.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false });
-async function veAnhBg(rows, dau, cuoi, stt0) {
-  const W = 800, K = 2, P = 32, HANG = 84, F = 'Inter,"Segoe UI",Roboto,Arial,sans-serif';
-  const CAM = '#ca741d', DO = '#e94235', DAM = '#1f2328', PHU = '#6b7280', VIEN = '#e5e8ea';
+async function veAnhBg(rows, dau, cuoi, stt0) {   // ảnh báo giá kiểu chuẩn (anh Hải 18/12: "chưa chuyên nghiệp" -> làm lại): số BG, khung khách / người báo giá,
+  //   bảng kẻ ô có cột Quy cách riêng, tổng số lượng + tổng tiền + bằng chữ, ghi chú. Vẫn KHÔNG ghi tên cửa hàng (anh chốt 18/12).
+  const W = 800, K = 2, P = 32, HANG = 92, F = 'Inter,"Segoe UI",Roboto,Arial,sans-serif';
+  const CAM = '#ca741d', DO = '#e94235', DAM = '#1f2328', PHU = '#6b7280', VIEN = '#e3e6e9', NEN = '#f7f8f9';
   const bms = await Promise.all(rows.map((r) => anhBm(r.anh)));
-  const c = document.createElement('canvas'); c.width = W * K; c.height = (P * 2 + 140 + rows.length * HANG + 600 + Math.ceil((BG.ghi || '').length / 40) * 22) * K;
+  if (!BG.id) { BG.id = Date.now().toString(36); luuBg(); }   // số báo giá cố định từ lần xem / xuất đầu tiên
+  const c = document.createElement('canvas'); c.width = W * K; c.height = (P * 2 + 420 + rows.length * HANG + 900) * K;
   const x = c.getContext('2d'); x.scale(K, K); x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height / K); x.textBaseline = 'alphabetic';
-  const chu = (t, X, Y, o = {}) => { x.font = `${o.dam || 400} ${o.co || 14}px ${F}`; x.fillStyle = o.mau || DAM; x.textAlign = o.can || 'left'; x.fillText(t, X, Y); };
-  const ke = (Y, mau = VIEN) => { x.fillStyle = mau; x.fillRect(P, Y, W - 2 * P, 1); };
-  const cSTT = P + 17, cANH = P + 34, cSP = P + 122, cDG = W - P - 186, cSL = W - P - 150, cTT = W - P, wSP = cDG - 118 - cSP;
-  let y = P;
+  const chu = (t, X, Y, o = {}) => { x.font = `${o.nghieng ? 'italic ' : ''}${o.dam || 400} ${o.co || 14}px ${F}`; x.fillStyle = o.mau || DAM; x.textAlign = o.can || 'left'; x.fillText(t, X, Y); };
+  const font = (dam, co) => { x.font = `${dam} ${co}px ${F}`; };
+  const hcn = (X, Y, w, h, mau) => { x.fillStyle = mau; x.fillRect(X, Y, w, h); };
+  const vien = (X, Y, w, h, mau = VIEN) => { x.strokeStyle = mau; x.lineWidth = 1; x.strokeRect(X + 0.5, Y + 0.5, w - 1, h - 1); };
+  // cột: STT | Hình ảnh | Sản phẩm | Quy cách | SL | Đơn giá | Thành tiền
+  const R = [36, 80, 0, 150, 44, 104, 112]; R[2] = W - 2 * P - R.reduce((s, v) => s + v, 0);
+  const X0 = []; R.reduce((s, v, i) => (X0[i] = s, s + v), P);
+  const giua = (i) => X0[i] + R[i] / 2, phai = (i) => X0[i] + R[i] - 10, trai = (i) => X0[i] + 10;
+  let y = 0;
   if (dau) {
-    chu('BÁO GIÁ', P, y + 30, { dam: 800, co: 30, mau: CAM });
-    chu('Ngày ' + ngayVN(), W - P, y + 28, { co: 14, mau: PHU, can: 'right' });
-    y += 48;
-    if (BG.kh.trim()) { chu('Kính gửi: ', P, y + 18, { co: 15, mau: PHU }); x.font = `400 15px ${F}`; const w0 = x.measureText('Kính gửi: ').width;
-      chu(catDong(x, BG.kh.trim(), W - 2 * P - w0, 1)[0] || '', P + w0, y + 18, { co: 15, dam: 700 }); y += 30; }
-    y += 6;
-  }
-  x.fillStyle = CAM; x.fillRect(P, y, W - 2 * P, 36);
-  const dauCot = { dam: 700, co: 13, mau: '#fff' };
-  chu('STT', cSTT, y + 23, { ...dauCot, can: 'center' }); chu('Sản phẩm', cANH + 8, y + 23, dauCot);
-  chu('Đơn giá', cDG, y + 23, { ...dauCot, can: 'right' }); chu('SL', cSL + 18, y + 23, { ...dauCot, can: 'center' }); chu('Thành tiền', cTT - 8, y + 23, { ...dauCot, can: 'right' });
-  y += 36;
+    hcn(0, 0, W, 6, CAM); y = P + 4;
+    const ngay = new Date(parseInt(BG.id, 36) || Date.now());
+    chu('BÁO GIÁ', P, y + 32, { dam: 800, co: 32, mau: CAM });
+    chu('Báo giá sản phẩm theo ' + (BG.gia === 'si' ? 'giá sỉ' : 'giá lẻ'), P, y + 56, { co: 13, mau: PHU });
+    const soBg = 'BG-' + ngayVN(ngay).replace(/\//g, '').replace(/^(\d{4})\d\d(\d\d)$/, '$1$2') + '-' + BG.id.slice(-4).toUpperCase();
+    [['Số báo giá', soBg], ['Ngày', ngayVN()], ['Áp dụng', BG.gia === 'si' ? 'Giá sỉ' : 'Giá lẻ']].forEach(([k, v], i) => {
+      chu(k, W - P - 230, y + 16 + i * 21, { co: 13, mau: PHU }); chu(v, W - P, y + 16 + i * 21, { co: 13, dam: 700, can: 'right' }); });
+    y += 76;
+    hcn(P, y, W - 2 * P, 62, NEN); vien(P, y, W - 2 * P, 62); hcn(W / 2, y + 12, 1, 38, VIEN);
+    [['KHÁCH HÀNG', BG.kh.trim() || 'Quý khách', P + 16], ['NGƯỜI BÁO GIÁ', BG.nguoi.trim() || '—', W / 2 + 16]].forEach(([k, v, X]) => {
+      chu(k, X, y + 23, { co: 11, dam: 700, mau: PHU }); font(700, 15); chu(catDong(x, v, W / 2 - P - 32, 1)[0] || '', X, y + 45, { co: 15, dam: 700 }); });
+    y += 62 + 18;
+  } else y = P;
+  // đầu bảng
+  hcn(P, y, W - 2 * P, 36, CAM);
+  const dc = { dam: 700, co: 12, mau: '#fff' };
+  chu('STT', giua(0), y + 23, { ...dc, can: 'center' }); chu('HÌNH ẢNH', giua(1), y + 23, { ...dc, can: 'center' }); chu('SẢN PHẨM', trai(2), y + 23, dc);
+  chu('QUY CÁCH', trai(3), y + 23, dc); chu('SL', giua(4), y + 23, { ...dc, can: 'center' }); chu('ĐƠN GIÁ', phai(5), y + 23, { ...dc, can: 'right' }); chu('THÀNH TIỀN', phai(6), y + 23, { ...dc, can: 'right' });
+  y += 36; const yBang = y;
   rows.forEach((r, i) => {
-    const g = dgBg(r), bm = bms[i];
-    x.fillStyle = '#fafafa'; x.fillRect(cANH + 6, y + 8, 68, 68);
-    if (bm) { const s = Math.min(68 / bm.width, 68 / bm.height), w = bm.width * s, h = bm.height * s; x.drawImage(bm, cANH + 6 + (68 - w) / 2, y + 8 + (68 - h) / 2, w, h); }
-    chu(String(stt0 + i + 1), cSTT, y + 47, { co: 14, mau: PHU, can: 'center' });
-    x.font = `700 15px ${F}`; const ten = catDong(x, r.ten, wSP, 2);
-    ten.forEach((d, j) => chu(d, cSP, y + 28 + j * 20, { dam: 700, co: 15 }));
-    x.font = `400 13px ${F}`; const phu = catDong(x, [r.ma, r.tt].filter(Boolean).join(' · '), wSP, 1)[0] || '';
-    chu(phu, cSP, y + (ten.length > 1 ? 70 : 50), { co: 13, mau: PHU });
-    if (g > 0) { chu(tien(g), cDG, y + 47, { co: 15, dam: 600, can: 'right' }); chu(tien(g * r.sl), cTT - 8, y + 47, { co: 15, dam: 700, can: 'right' }); }
-    else chu('Liên hệ', cDG, y + 47, { co: 14, mau: PHU, can: 'right' });
-    chu(String(r.sl), cSL + 18, y + 47, { co: 15, can: 'center' });
-    y += HANG; ke(y);
+    const g = dgBg(r), bm = bms[i], gi = y + HANG / 2;
+    if (i % 2) hcn(P, y, W - 2 * P, HANG, '#fbfbfc');
+    chu(String(stt0 + i + 1), giua(0), gi + 5, { co: 14, mau: PHU, can: 'center' });
+    const A = 72, ax = giua(1) - A / 2, ay = y + (HANG - A) / 2; hcn(ax, ay, A, A, NEN);
+    if (bm) { const s = Math.min(A / bm.width, A / bm.height), w = bm.width * s, h = bm.height * s; x.drawImage(bm, ax + (A - w) / 2, ay + (A - h) / 2, w, h); }
+    font(700, 14); const ten = catDong(x, r.ten, R[2] - 20, 3), hT = ten.length * 19 + (r.ma ? 18 : 0);
+    let ty = gi - hT / 2 + 14; ten.forEach((d) => { chu(d, trai(2), ty, { dam: 700, co: 14 }); ty += 19; });
+    if (r.ma) chu('Mã: ' + r.ma, trai(2), ty + 1, { co: 12, mau: PHU });
+    font(400, 13); const qc = String(r.tt || '').split(/\s*·\s*/).filter(Boolean).flatMap((d) => catDong(x, d, R[3] - 20, 2)).slice(0, 4);
+    qc.forEach((d, j) => chu(d, trai(3), gi - (qc.length * 18) / 2 + 13 + j * 18, { co: 13 }));
+    if (!qc.length) chu('—', trai(3), gi + 5, { co: 13, mau: PHU });
+    chu(String(r.sl), giua(4), gi + 5, { co: 14, dam: 600, can: 'center' });
+    if (g > 0) { chu(tien(g), phai(5), gi + 5, { co: 14, can: 'right' }); chu(tien(g * r.sl), phai(6), gi + 5, { co: 14, dam: 700, can: 'right' }); }
+    else { chu('Liên hệ', phai(5), gi + 5, { co: 13, mau: PHU, can: 'right' }); chu('—', phai(6), gi + 5, { co: 13, mau: PHU, can: 'right' }); }
+    y += HANG; hcn(P, y, W - 2 * P, 1, VIEN);
   });
+  X0.slice(1).forEach((X) => hcn(X, yBang, 1, y - yBang, VIEN)); vien(P, yBang - 36, W - 2 * P, y - yBang + 36, VIEN);
   if (cuoi) {
-    y += 34; x.font = `800 22px ${F}`; const wTong = x.measureText(tien(tongBg())).width;
-    chu('Tổng cộng', Math.min(cSL - 10, cTT - 8 - wTong - 18), y, { dam: 700, co: 16, can: 'right' }); chu(tien(tongBg()), cTT - 8, y + 1, { dam: 800, co: 22, mau: DO, can: 'right' });
-    y += 22;
-    if (BG.dong.some((r) => !(dgBg(r) > 0))) { chu('Sản phẩm "Liên hệ" chưa tính vào tổng', cTT - 8, y + 4, { co: 12, mau: PHU, can: 'right' }); y += 16; }
+    y += 16; const bx = W - P - 330, slTong = BG.dong.reduce((s, r) => s + (Number(r.sl) || 0), 0);
+    chu('Tổng số lượng', bx, y + 16, { co: 14, mau: PHU }); chu(so(slTong) + ' sản phẩm', W - P - 10, y + 16, { co: 14, dam: 600, can: 'right' });
+    y += 28; hcn(bx, y, 330, 46, '#fdf3e8');
+    chu('TỔNG CỘNG', bx + 14, y + 29, { co: 14, dam: 800, mau: CAM }); chu(tien(tongBg()), W - P - 10, y + 31, { co: 22, dam: 800, mau: DO, can: 'right' });
+    y += 46;
+    if (tongBg() > 0) { y += 22; font(400, 13); const bc = catDong(x, 'Bằng chữ: ' + docSoTien(tongBg()), W - 2 * P, 2);
+      bc.forEach((d, j) => chu(d, W - P, y + j * 19, { co: 13, nghieng: true, mau: PHU, can: 'right' })); y += (bc.length - 1) * 19; }
+    if (BG.dong.some((r) => !(dgBg(r) > 0))) { y += 19; chu('Sản phẩm "Liên hệ" chưa tính vào tổng', W - P, y, { co: 12, mau: PHU, can: 'right' }); }
     if (BG.ghi.trim()) {
-      y += 16; x.font = `400 14px ${F}`;
-      const dong = BG.ghi.trim().split(/\n/).flatMap((d) => catDong(x, d, W - 2 * P - 70, 6)).slice(0, 12);
-      chu('Ghi chú:', P, y + 14, { dam: 700, co: 14 }); dong.forEach((d, j) => chu(d, P + 70, y + 14 + j * 21, { co: 14 })); y += dong.length * 21 + 4;
+      y += 24; font(400, 14);
+      const dong = BG.ghi.trim().split(/\n/).flatMap((d) => catDong(x, d, W - 2 * P - 32, 6)).slice(0, 12), h = 34 + dong.length * 21;
+      hcn(P, y, W - 2 * P, h, NEN); hcn(P, y, 3, h, CAM);
+      chu('GHI CHÚ', P + 16, y + 22, { co: 11, dam: 700, mau: PHU }); dong.forEach((d, j) => chu(d, P + 16, y + 44 + j * 21, { co: 14 })); y += h;
     }
-    y += 26; ke(y - 12);
-    if (BG.nguoi.trim()) chu('Người báo giá: ' + BG.nguoi.trim(), P, y + 8, { co: 14, dam: 600 });
+    y += 30; hcn(P, y - 12, W - 2 * P, 1, VIEN);
+    chu('Cảm ơn Quý khách đã quan tâm!', P, y + 8, { co: 13, dam: 600, mau: CAM });
     chu(`Lập lúc ${gioPhutVN()} ${ngayVN()}`, W - P, y + 8, { co: 12, mau: PHU, can: 'right' });
-    y += 20;
+    y += 14;
   }
   const H = y + P, ra = document.createElement('canvas'); ra.width = W * K; ra.height = H * K;
   ra.getContext('2d').drawImage(c, 0, 0, W * K, H * K, 0, 0, W * K, H * K);
   return ra;
+}
+function docSoTien(n) {   // 46600000 -> "Bốn mươi sáu triệu sáu trăm nghìn đồng"
+  n = Math.round(Number(n) || 0); if (n <= 0) return 'Không đồng';
+  const cs = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'], dv = ['', 'nghìn', 'triệu', 'tỷ', 'nghìn tỷ', 'triệu tỷ'];
+  const doc3 = (v, du) => { const t = Math.floor(v / 100), c = Math.floor((v % 100) / 10), d = v % 10, s = [];
+    if (du || t) s.push(cs[t] + ' trăm');
+    if (c > 1) { s.push(cs[c] + ' mươi'); if (d === 1) s.push('mốt'); else if (d === 5) s.push('lăm'); else if (d) s.push(cs[d]); }
+    else if (c === 1) { s.push('mười'); if (d === 5) s.push('lăm'); else if (d) s.push(cs[d]); }
+    else if (d) { if (du || t) s.push('linh'); s.push(cs[d]); }
+    return s.join(' '); };
+  const nh = []; while (n > 0) { nh.push(n % 1000); n = Math.floor(n / 1000); }
+  const ra = []; for (let i = nh.length - 1; i >= 0; i--) if (nh[i]) ra.push(doc3(nh[i], i < nh.length - 1) + (dv[i] ? ' ' + dv[i] : ''));
+  const s = ra.join(' ') + ' đồng'; return s.charAt(0).toUpperCase() + s.slice(1);
 }
 const pngCua = (c) => new Promise((ok) => c.toBlob(ok, 'image/png'));
 const tenBg = () => `bao-gia-${ngayVN().replace(/\//g, '-')}${BG.kh.trim() ? '-' + boDau(BG.kh.trim()).replace(/[^a-z0-9]+/g, '-').slice(0, 30) : ''}`;
@@ -2002,10 +2038,10 @@ async function taiBg(nut) {
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); ghiLuot('tai_anh', { so: BG.dong.length }); luuLsBg(); }
   catch (e) { toast('Lỗi: ' + e.message); } finally { nut.disabled = false; }
 }
-async function pdfBg(nut) {   // in ra PDF: mỗi trang A4 ~9 dòng (ảnh vẽ y như ảnh gửi khách), hộp in của trình duyệt chọn "Lưu thành PDF"
+async function pdfBg(nut) {   // in ra PDF: mỗi trang A4 7 dòng (ảnh vẽ y như ảnh gửi khách), hộp in của trình duyệt chọn "Lưu thành PDF"
   nut.disabled = true;
   try {
-    const MOI = 9, trang = [];
+    const MOI = 7, trang = [];
     for (let i = 0; i < BG.dong.length; i += MOI) trang.push(await veAnhBg(BG.dong.slice(i, i + MOI), i === 0, i + MOI >= BG.dong.length, i));
     let el = $('inBg'); if (!el) { el = document.createElement('div'); el.id = 'inBg'; document.body.appendChild(el); }
     el.innerHTML = trang.map((c) => `<img alt="" src="${c.toDataURL('image/png')}">`).join('');

@@ -187,9 +187,6 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 
 9. **(18/12) Anh / Sale thử v30 trên máy thật** (Chrome không giao diện KHÔNG thử được): Chép ảnh báo giá → dán Zalo PC; Lưu ảnh vào thư mục (lần đầu chọn
    thư mục) → Zalo Gửi ảnh → Ctrl+A; Chia sẻ N ảnh trên điện thoại; Lưu PDF (hộp in → Lưu thành PDF); Chép thông tin nhiều sản phẩm → dán Zalo.
-10. **(18/12 16:40) Làm lại giao diện ẢNH BÁO GIÁ cho chuyên nghiệp, thông tin đầy đủ** (anh: "chưa chuyên nghiệp lắm"). Anh chọn: em dựng theo mẫu
-   báo giá chuẩn; còn các thông tin cần có thì anh GỬI ẢNH — chờ ảnh rồi mới làm (lưu ý: 18/12 anh từng chốt KHÔNG ghi tên cửa hàng, nếu ảnh có thì hỏi lại).
-
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
   Đúng nhất: tạo lại thành combo từ mã lẻ trên Kiot. Hoặc anh cho Claude làm tròn xuống với đơn vị "bộ".
@@ -462,3 +459,9 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   mã chung lưu máy; admin tạo / khoá nhân viên được; người khác không đọc / xoá được báo giá của nhau; anon không đọc được bảng. Không lỗi JS.
   Còn lại: 8 dòng nhật ký của tài khoản thử (id 7564–7571, tên "Thu BG tam" / "… thử tạm", 16:24–16:31) — lệnh xoá bị chặn nên để nguyên. Chưa thử: trên điện thoại thật.
   Ghi chú: mã chung lưu theo TỪNG máy / trình duyệt (xoá dữ liệu trình duyệt là mất); nick riêng dùng được nhiều máy.
+- 18/12/2026 17:34 (phiên Catalog, Windows, Monsieur Claude): v36 — anh: "giao diện báo giá chưa chuyên nghiệp, thông tin đầy đủ như mẫu" (gửi ảnh màn soạn báo giá; chọn
+  "em làm theo mẫu chuẩn"). Làm lại ẢNH báo giá (cũng là trang PDF): vạch cam đầu trang, "BÁO GIÁ" + "theo giá lẻ / sỉ", góc phải Số báo giá (BG-ddmmyy-xxxx, cố định theo
+  báo giá — lấy từ BG.id) / Ngày / Áp dụng; khung Khách hàng | Người báo giá; bảng kẻ ô STT · Hình ảnh · Sản phẩm (tên ≤ 3 dòng + "Mã: …") · Quy cách (kích thước,
+  chất liệu mỗi thứ 1 dòng) · SL · Đơn giá · Thành tiền, dòng chẵn lẻ nền nhạt; Tổng số lượng, ô TỔNG CỘNG, "Bằng chữ: …" (hàm docSoTien, đã thử 15 / 1.005.000 /
+  21.000.000 / 105.500.000 / 1.250.000.000); ô Ghi chú viền cam; chân "Cảm ơn Quý khách đã quan tâm!" + giờ lập. Vẫn KHÔNG ghi tên cửa hàng (chốt 18/12). PDF 7 dòng / trang.
+  Kiểm: ảnh 3 dòng (có dòng "Liên hệ", tên khách dài cắt "…") — chữ không đè, số thẳng cột. CHƯA kiểm: PDF nhiều trang trên máy thật, dán Zalo thật.

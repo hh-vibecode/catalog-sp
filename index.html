@@ -581,7 +581,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 27, APP_VERSION = '18/12 13:58';
+const APP_BAN = 28, APP_VERSION = '18/12 14:23';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -717,7 +717,7 @@ async function dangXuat() {   // thoát tài khoản quản lý; còn mã vào t
   try { await api('/rest/v1/rpc/sp_dang_xuat', { method: 'POST', body: {} }); } catch (e) {}
   localStorage.removeItem('spThe'); location.hash = ''; location.reload();
 }
-$('nutDn').onclick = () => { const n = localStorage.getItem('spCong'); hienCong(laKhach() ? (['kh', 'ma', 'dn'].includes(n) ? n : 'kh') : 'dn'); };   // đang là nhân viên -> tab Quản lý; còn lại -> tab lần trước
+$('nutDn').onclick = () => { const n = localStorage.getItem('spCong'); hienCong(['kh', 'ma', 'dn'].includes(n) ? n : 'kh'); };   // chỉ khách chưa đăng nhập thấy nút này -> mở tab lần trước
 $('nutThoat').onclick = () => {
   if (laKhachTk()) { if (confirm('Đăng xuất tài khoản khách hàng?')) khachThoat(); }
   else if (taiKhoan()) { if (confirm('Thoát tài khoản quản lý?')) dangXuat(); }
@@ -2052,8 +2052,8 @@ async function batDau() {
   const tk = taiKhoan(), kh = laKhach(), ktk = laKhachTk() ? khachTk() : null;
   Object.keys(MAU).forEach((k) => delete MAU[k]); if (!laQuanTri()) { S.ncc = ''; nccHienChon(); } if (!laQuanLy()) { S.ql = ''; $('o-ql').value = ''; S.chonNhieu = false; S.daChon.clear(); $('thanhChon').hidden = true; }
   $('dangNhap').hidden = true; $('app').hidden = false;
-  $('tenNguoi').textContent = tk ? tk.ten : ktk ? `${ktk.ten} · ${ktk.loai_ten}` : '';
-  $('nutDn').hidden = !!tk || !!ktk || !!xemNhu(); $('nutDn').textContent = 'Đăng nhập';
+  $('tenNguoi').textContent = tk ? tk.ten : ktk ? `${ktk.ten} · ${ktk.loai_ten}` : kh ? '' : 'Nhân viên';   // anh Hải 18/12: vào nhân viên phải thấy rõ đã vào
+  $('nutDn').hidden = !kh || !!ktk || !!xemNhu();   // nhân viên / quản lý không hiện Đăng nhập (anh Hải 18/12) — nhân viên muốn vào Quản lý: Thoát -> tab Quản lý $('nutDn').textContent = 'Đăng nhập';
   $('nutThoat').hidden = (kh && !ktk) || !!xemNhu(); $('nutThoat').textContent = tk || ktk ? 'Đăng xuất' : 'Thoát';
   if (xemNhu()) $('tenNguoi').textContent = '';
   $('nutQl').hidden = !laQuanLy(); $('o-ql').hidden = !laQuanLy(); $('o-ncc').hidden = !laQuanTri(); $('nutChon').hidden = !laQuanLy(); $('nutThem').hidden = !laQuanTri();

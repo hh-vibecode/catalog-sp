@@ -185,7 +185,10 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 
 8. **Chị thử v27 trên máy thật bằng tài khoản admin**: kéo thả nhóm (máy tính + điện thoại), thêm nhóm con trong nhóm tự thêm, thêm 1 sản phẩm chỉ có link thư mục Drive (thư mục phải mở "Bất kỳ ai có đường liên kết").
 
-9. **(18/12, anh hỏi) Chọn nhiều ảnh để SAO CHÉP (dán Zalo) thay vì tải về**: Claude đang trả lời — trình duyệt chỉ chép được 1 ảnh / lần vào clipboard, chờ anh chọn cách.
+9. **(18/12 14:40, anh chuyển tin nhắn Zalo) 4 việc gửi khách** — Claude hỏi anh cách làm báo giá trong chat 18/12, chờ trả lời rồi làm:
+   (1) chọn nhiều SẢN PHẨM 1 lúc + sao chép luôn ảnh chất lượng cao gửi khách (trình duyệt máy tính chỉ chép 1 ảnh / lần vào bộ nhớ tạm — Claude đề xuất
+   điện thoại: Chia sẻ N ảnh -> Zalo; máy tính: lưu vào 1 thư mục cố định, tự xoá ảnh cũ); (2) sao chép thông tin + mã SP gửi khách; (3) sao chép kèm giá sỉ;
+   (4) chọn nhiều sản phẩm -> tạo BÁO GIÁ gửi khách.
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
   Đúng nhất: tạo lại thành combo từ mã lẻ trên Kiot. Hoặc anh cho Claude làm tròn xuống với đơn vị "bộ".

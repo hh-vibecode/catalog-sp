@@ -46,6 +46,7 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | Kéo thả sắp xếp nhóm + Xem như `supabase-schema-sp-xem-nhu.sql` + Edge + index.html v21 | **ĐÃ CHẠY / DEPLOY / LÊN WEB** 16/12 ~17:15 | bản mới nhất của `sp_tk`, `sp_kh_ctx`, `sp_doi_mat_khau`, `sp_ghi_luot`, view `sp_kh_nhom` |
 | Thành phần bộ combo `supabase-schema-sp-combo-tp.sql` + index.html v22 | **ĐÃ CHẠY / LÊN WEB** 16/12 ~17:50 | hàm `sp_combo_tp` (chỉ đọc) |
 | Khách không thấy số tồn, giá lẻ + sỉ cho nhân viên, lọc kích thước theo nhóm `supabase-schema-sp-si-ton-kt.sql` + index.html v23 | **ĐÃ CHẠY / LÊN WEB** 17/12 ~09:00 | bản mới nhất của view `sp_mau_v`, `sp_kh_mau`, `sp_kh_hang`; hàm `sp_dem_tt_nhom`, `sp_kh_dem_tt_nhom` |
+| Chỉ nhân viên thấy + lọc khoảng giá `supabase-schema-sp-chi-nv-gia.sql` + index.html v37 | **ĐÃ CHẠY / LÊN WEB** 19/12 ~12:25 | bản mới nhất của view `sp_mau_v`, `sp_kh_mau`, `sp_kh_nhom`; hàm `sp_lam_moi_mau`, `sp_luu_tuy_chinh`, `sp_luu_nhieu` |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -137,6 +138,16 @@ không bị coi là hàng mới chờ duyệt). Tab Đồng bộ: ô "Mã ngừn
 (c) Bảng "Tất cả mẫu": Mẫu (mã ở dưới) · Giá lẻ · Giá sỉ · Tổng tồn · 3 kho; chọn 1 mẫu thì vẫn đủ bảng + tô dòng (bỏ chữ "(1 khớp)"); chọn dở thuộc tính → "Các mẫu theo lựa chọn 3 / 12 mẫu". Khung kho + Thành phần bộ cũng để Tổng tồn trước.
 (d) Ô Kích thước / Chất liệu chỉ ra giá trị của nhóm đang chọn (`sp_dem_tt_nhom()` / `sp_kh_dem_tt_nhom()` trả jsonb theo nhóm, trang cộng lên nhóm mẹ); chưa chọn nhóm thì ô Kích thước liệt kê NHÓM để bấm, gõ chữ vẫn tìm mọi nhóm; đổi sang nhóm không có cỡ đang lọc → tự bỏ lọc.
 
+**Chỉ nhân viên thấy (19/12, `supabase-schema-sp-chi-nv-gia.sql`):** `sp_tuy_chinh.an_khach` (sản phẩm) + `sp_nhom.an_khach` (nhóm, áp cả nhóm con) = khách + MỌI nhóm đại lý không thấy,
+nhân viên / quản lý vẫn thấy + lọc được. `an` vẫn = ẩn với mọi người. View khách `sp_kh_mau` / `sp_kh_nhom` bỏ thêm an_khach (sp_kh_hang, sp_kh_rieng, đếm khách đi theo sp_kh_mau).
+`sp_mau_v` thêm `an_khach`, `nhom_an_khach`, `chi_nv`. Ghi: `sp_luu_tuy_chinh` / `sp_luu_nhieu` nhận `an_khach`; nhóm `sp_luu_nhom_khach(id, bool)` (admin + sua, có nhật ký; ≥ 100 sp = chú ý).
+Trang: chi tiết 3 nút **Hiện | Chỉ NV | Ẩn**; chọn nhiều thêm "Chỉ NV" ("Hiện / duyệt" trả về hiện cho mọi người); ô lưới badge xám đậm "Chỉ NV" (nhân viên + quản lý thấy);
+lọc quản lý "Chỉ nhân viên thấy"; tab Nhóm hàng nút "Cả khách / Chỉ NV" cạnh Vuông / Ngang (điện thoại: dòng nhóm 2 tầng, tên 1 tầng, nút 1 tầng). "Chép link cho khách" cảnh báo nếu chỉ NV.
+**Lọc khoảng giá (19/12, cùng file):** `sp_mau.gia_ds` = {"_le": [giá lẻ từng mẫu > 0], "<bảng giá Kiot>": [...]} dựng bằng `sp_lam_moi_gia()` (gọi trong `sp_lam_moi_mau` sau sp_lam_moi_tt).
+View có `gia_mr` (nummultirange qua `sp_mr(jsonb)`): `sp_mau_v` = giá lẻ; `sp_kh_mau` = giá nhóm khách (chưa đăng nhập: rỗng → không lộ giá). Trang lọc `gia_mr=ov.{[tu,den]}` = có ÍT NHẤT 1 MẪU trong khoảng
+(đúng hơn kiểu chồng min–max: 5–7tr ra 201 thay vì 223). Đang lọc kích thước / chất liệu: theo g [min,max] của các mẫu khớp (ton_tt / tt_loc). Ô "Giá: tất cả" + 9 mốc (dưới 200k … trên 50tr)
++ "Tự nhập khoảng giá…" (khung nổi, gõ 5tr / 500k / 5.000.000; số < 1.000 hiểu là triệu; trống 1 ô = không giới hạn). Khách chưa đăng nhập không có ô này. Hàng tự thêm (không giá) không lên khi lọc giá.
+
 **Nhóm + sản phẩm TỰ THÊM (15/12, `supabase-schema-sp-rieng.sql`)** = thứ duy nhất nhập dữ liệu tại Catalog, KHÔNG có mã Kiot, không giá (hiện "Giá liên hệ"), không tồn. Hàng Kiot vẫn chỉ sửa trên Kiot.
 `sp_rieng` (id từ 9.000.000.000.001, ten, nhom_id, anh [url], mo_ta chữ thường, khoa uuid chống tạo trùng) → `sp_rieng_vao_mau()` chép vào `sp_mau` (cột `rieng`), gọi cuối `sp_lam_moi_mau()` nên
 đồng bộ Kiot không làm mất. Nhóm tự thêm = `sp_nhom.rieng` (cùng dải id, nằm riêng hoặc trong nhóm Kiot; chỉ xoá được khi trống). Ghi: `sp_rieng_luu / sp_rieng_xoa / sp_nhom_rieng_luu / sp_nhom_rieng_xoa` (CHỈ ADMIN, có nhật ký; nút Ngang / Vuông thì vai trò sua vẫn bấm được).
@@ -187,6 +198,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 
 9. **(18/12) Anh / Sale thử v30 trên máy thật** (Chrome không giao diện KHÔNG thử được): Chép ảnh báo giá → dán Zalo PC; Lưu ảnh vào thư mục (lần đầu chọn
    thư mục) → Zalo Gửi ảnh → Ctrl+A; Chia sẻ N ảnh trên điện thoại; Lưu PDF (hộp in → Lưu thành PDF); Chép thông tin nhiều sản phẩm → dán Zalo.
+10. **(19/12) Chị thử v37 trên máy thật**: đặt vài sản phẩm / nhóm "Chỉ NV" rồi mở link ở máy không đăng nhập + 1 tài khoản đại lý xem đúng là không thấy; lọc giá trên điện thoại (khung Tự nhập).
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
   Đúng nhất: tạo lại thành combo từ mã lẻ trên Kiot. Hoặc anh cho Claude làm tròn xuống với đơn vị "bộ".
@@ -270,6 +282,10 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   có số lượng + thành tiền + tổng cộng (+ ô ghi chú); đầu báo giá KHÔNG ghi tên cửa hàng (chỉ "BÁO GIÁ", ngày, tên Sale).
 - 18/12/2026 (anh Hải): LỊCH SỬ BÁO GIÁ tối đa 10 cái / người; vào bằng MÃ CHUNG thì lưu trên máy, TÀI KHOẢN RIÊNG thì lưu online.
   Thêm vai NHÂN VIÊN có tài khoản riêng (vai_tro 'nv') — quyền như mã chung (không vào Quản lý), admin cấp ở Quản lý → Tài khoản.
+
+- 19/12/2026 (chị, anh Hải chuyển): (1) "thêm bộ lọc theo khoảng giá khách cần"; (2) "ẩn hiện sản phẩm riêng cho tk nhân viên và tk khách — 1 số SP chỉ muốn hiện cho nhân viên lọc
+  tìm hàng cho nhanh, không muốn khách thấy". Claude chọn (anh đổi được): nhân viên lọc theo GIÁ LẺ (chưa có nút lọc theo giá sỉ); khách có tài khoản lọc theo giá nhóm mình; "khách" = mọi tài khoản
+  khách / đại lý / CTV + khách chưa đăng nhập; làm luôn mức NHÓM (cả nhóm chỉ nhân viên thấy) ngoài mức sản phẩm; quyền bấm như ẩn / hiện cũ (admin + vai sua).
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -465,3 +481,11 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   chất liệu mỗi thứ 1 dòng) · SL · Đơn giá · Thành tiền, dòng chẵn lẻ nền nhạt; Tổng số lượng, ô TỔNG CỘNG, "Bằng chữ: …" (hàm docSoTien, đã thử 15 / 1.005.000 /
   21.000.000 / 105.500.000 / 1.250.000.000); ô Ghi chú viền cam; chân "Cảm ơn Quý khách đã quan tâm!" + giờ lập. Vẫn KHÔNG ghi tên cửa hàng (chốt 18/12). PDF 7 dòng / trang.
   Kiểm: ảnh 3 dòng (có dòng "Liên hệ", tên khách dài cắt "…") — chữ không đè, số thẳng cột. CHƯA kiểm: PDF nhiều trang trên máy thật, dán Zalo thật.
+- 19/12/2026 12:22 (phiên Catalog trên máy Mac, Monsieur Claude): v37 — 2 yêu cầu của chị (mục 5b 19/12, thiết kế mục 3). SQL qua kết nối Supabase (migration `sp_chi_nhan_vien_va_loc_khoang_gia`,
+  lưu `supabase-schema-sp-chi-nv-gia.sql`); dựng gia_ds lần đầu: 2.608 / 2.668 sp có giá. Kiểm CSDL trong giao dịch tự huỷ: đặt 1 sp chỉ NV → khách 782 → 781, nhân viên vẫn thấy (chi_nv = true); đặt nhóm
+  chỉ NV → nhóm biến khỏi sp_kh_nhom, cả 16 sp của nhóm biến khỏi trang khách; thẻ đại lý tạm (dai_ly_cl) lọc 1–3tr theo giá đại lý ra 40; khách chưa đăng nhập gia_mr rỗng. Lọc 5tr qua view nhân viên 48 ms.
+  Kiểm giao diện (Chrome không giao diện, tài khoản admin `admin` — đã đăng xuất sau khi thử): khách chưa đăng nhập không có ô giá; 5–10tr 217 sp, 5–7tr (tự nhập) 134, từ 50tr 105 — đối chiếu TỪNG mẫu sp_hang: 0 sai;
+  1–3tr + kích thước 40cm: 2 sp đúng; "Từ > Đến" báo lỗi; Huỷ giữ nguyên. Bấm Chỉ NV trên SP005670 (mau 6418969) → khách không đọc được, lọc "Chỉ nhân viên thấy" ra đúng 1, rồi bấm Hiện trả lại;
+  nhóm NGŨ SỰ ĐÀI LOAN bấm Chỉ NV → khách không thấy nhóm, rồi trả "Cả khách". Không lỗi JS. Sửa trong lúc làm: nút "Cả khách" điện thoại xuống 2 dòng + tên nhóm con bị cắt còn ~5 chữ → dòng nhóm điện thoại 2 tầng.
+  Để lại: 4 dòng nhật ký thao tác thử (Chỉ NV / Hiện sản phẩm SP005670, Chỉ NV / Hiện nhóm NGŨ SỰ ĐÀI LOAN) + 2 lần "Đăng nhập quản lý" của `admin`; SP005670 giờ sua_boi = Admin (trạng thái hiện như cũ).
+  CHƯA kiểm: điện thoại thật, tài khoản đại lý thật (chưa có), vai sua bấm Chỉ NV. Ghi nhận (có sẵn từ trước, không phải do v37): mở Quản lý ngay sau đăng nhập có lúc số sp nhóm còn là số của trang khách tới khi đếm xong.

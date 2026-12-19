@@ -46,7 +46,8 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | Kéo thả sắp xếp nhóm + Xem như `supabase-schema-sp-xem-nhu.sql` + Edge + index.html v21 | **ĐÃ CHẠY / DEPLOY / LÊN WEB** 16/12 ~17:15 | bản mới nhất của `sp_tk`, `sp_kh_ctx`, `sp_doi_mat_khau`, `sp_ghi_luot`, view `sp_kh_nhom` |
 | Thành phần bộ combo `supabase-schema-sp-combo-tp.sql` + index.html v22 | **ĐÃ CHẠY / LÊN WEB** 16/12 ~17:50 | hàm `sp_combo_tp` (chỉ đọc) |
 | Khách không thấy số tồn, giá lẻ + sỉ cho nhân viên, lọc kích thước theo nhóm `supabase-schema-sp-si-ton-kt.sql` + index.html v23 | **ĐÃ CHẠY / LÊN WEB** 17/12 ~09:00 | bản mới nhất của view `sp_mau_v`, `sp_kh_mau`, `sp_kh_hang`; hàm `sp_dem_tt_nhom`, `sp_kh_dem_tt_nhom` |
-| Chỉ nhân viên thấy + lọc khoảng giá `supabase-schema-sp-chi-nv-gia.sql` + index.html v37 | **ĐÃ CHẠY / LÊN WEB** 19/12 ~12:25 | bản mới nhất của view `sp_mau_v`, `sp_kh_mau`, `sp_kh_nhom`; hàm `sp_lam_moi_mau`, `sp_luu_tuy_chinh`, `sp_luu_nhieu` |
+| Chỉ nhân viên thấy + lọc khoảng giá `supabase-schema-sp-chi-nv-gia.sql` + index.html v37 | **ĐÃ CHẠY / LÊN WEB** 19/12 ~12:25 | bản mới nhất của view `sp_mau_v`, `sp_kh_mau`, `sp_kh_nhom`; hàm `sp_lam_moi_mau` |
+| Ẩn = chỉ ẩn với khách (bỏ "Chỉ NV") `supabase-schema-sp-an-khach.sql` + index.html v38 (+ tự cắt ảnh vuông khi tải lên) | **ĐÃ CHẠY / LÊN WEB** 19/12 ~16:30 | bản mới nhất của `sp_dem_nhom`, `sp_dem_tt`, `sp_dem_tt_nhom`, `sp_luu_tuy_chinh`, `sp_luu_nhieu`, `sp_luu_nhom`, `sp_luu_nhom_khach` |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -143,6 +144,11 @@ nhân viên / quản lý vẫn thấy + lọc được. `an` vẫn = ẩn với 
 `sp_mau_v` thêm `an_khach`, `nhom_an_khach`, `chi_nv`. Ghi: `sp_luu_tuy_chinh` / `sp_luu_nhieu` nhận `an_khach`; nhóm `sp_luu_nhom_khach(id, bool)` (admin + sua, có nhật ký; ≥ 100 sp = chú ý).
 Trang: chi tiết 3 nút **Hiện | Chỉ NV | Ẩn**; chọn nhiều thêm "Chỉ NV" ("Hiện / duyệt" trả về hiện cho mọi người); ô lưới badge xám đậm "Chỉ NV" (nhân viên + quản lý thấy);
 lọc quản lý "Chỉ nhân viên thấy"; tab Nhóm hàng nút "Cả khách / Chỉ NV" cạnh Vuông / Ngang (điện thoại: dòng nhóm 2 tầng, tên 1 tầng, nút 1 tầng). "Chép link cho khách" cảnh báo nếu chỉ NV.
+**THAY bởi (19/12 chiều, `supabase-schema-sp-an-khach.sql`): `an` = ẨN VỚI KHÁCH, nhân viên / quản lý LUÔN thấy hết** (chị: "ẩn chỉ áp dụng với khách, không cần chọn nhân viên hay khách nữa").
+Dữ liệu an_khach đã gộp vào an (13 nhóm; 0 sản phẩm); cột an_khach để lại, hàm ghi tự đổi an_khach → an (trang cũ v37 bấm "Chỉ NV" vẫn thành ẩn, không lỡ hiện cho khách); `sp_luu_nhom_khach` = gọi `sp_luu_nhom`.
+Hàm đếm nhân viên (`sp_dem_nhom`, `sp_dem_tt`, `sp_dem_tt_nhom`) tính cả hàng ẩn. Trang: nhân viên không lọc ẩn (cây nhóm hiện cả nhóm ẩn, gạch ngang); ô lưới nhãn xám "Ẩn khách" (ẩn sp hoặc nhóm);
+chi tiết 2 nút **Hiện | Ẩn với khách**; chọn nhiều "Ẩn với khách" / "Hiện / duyệt"; tab Nhóm hàng bỏ nút "Cả khách / Chỉ NV", công tắc = hiện / ẩn với khách. Quản lý VẪN mặc định lọc "Đang hiện với khách"
+(ẩn xong biến khỏi màn — chị 11/12), muốn thấy như nhân viên chọn "Tất cả (gồm hàng ẩn)"; "Đang ẩn với khách" = ẩn sp HOẶC nhóm. Báo giá: nhân viên tìm được cả hàng ẩn với khách.
 **Lọc khoảng giá (19/12, cùng file):** `sp_mau.gia_ds` = {"_le": [giá lẻ từng mẫu > 0], "<bảng giá Kiot>": [...]} dựng bằng `sp_lam_moi_gia()` (gọi trong `sp_lam_moi_mau` sau sp_lam_moi_tt).
 View có `gia_mr` (nummultirange qua `sp_mr(jsonb)`): `sp_mau_v` = giá lẻ; `sp_kh_mau` = giá nhóm khách (chưa đăng nhập: rỗng → không lộ giá). Trang lọc `gia_mr=ov.{[tu,den]}` = có ÍT NHẤT 1 MẪU trong khoảng
 (đúng hơn kiểu chồng min–max: 5–7tr ra 201 thay vì 223). Đang lọc kích thước / chất liệu: theo g [min,max] của các mẫu khớp (ton_tt / tt_loc). Ô "Giá: tất cả" + 9 mốc (dưới 200k … trên 50tr)
@@ -151,7 +157,8 @@ View có `gia_mr` (nummultirange qua `sp_mr(jsonb)`): `sp_mau_v` = giá lẻ; `s
 **Nhóm + sản phẩm TỰ THÊM (15/12, `supabase-schema-sp-rieng.sql`)** = thứ duy nhất nhập dữ liệu tại Catalog, KHÔNG có mã Kiot, không giá (hiện "Giá liên hệ"), không tồn. Hàng Kiot vẫn chỉ sửa trên Kiot.
 `sp_rieng` (id từ 9.000.000.000.001, ten, nhom_id, anh [url], mo_ta chữ thường, khoa uuid chống tạo trùng) → `sp_rieng_vao_mau()` chép vào `sp_mau` (cột `rieng`), gọi cuối `sp_lam_moi_mau()` nên
 đồng bộ Kiot không làm mất. Nhóm tự thêm = `sp_nhom.rieng` (cùng dải id, nằm riêng hoặc trong nhóm Kiot; chỉ xoá được khi trống). Ghi: `sp_rieng_luu / sp_rieng_xoa / sp_nhom_rieng_luu / sp_nhom_rieng_xoa` (CHỈ ADMIN, có nhật ký; nút Ngang / Vuông thì vai trò sua vẫn bấm được).
-Ảnh: trang tự thu về ≤ 1600 px JPEG → bucket công khai `sp-anh` (tải / xoá chỉ khi `sp_quan_tri()`, qua header x-sp-the). Khách xem qua view `sp_kh_rieng`. Lọc Còn / Hết hàng không gồm hàng tự thêm; không bị "tự ẩn hàng mới".
+Ảnh: trang tự thu về ≤ 1600 px JPEG (19/12 chiều: ảnh lệch khuôn > 2% TỰ CẮT GIỮA về khung của nhóm đang chọn trong ô Nhóm — vuông 1:1, nhóm Ngang 4:3; ảnh Drive chỉ trỏ link nên KHÔNG cắt được,
+ô lưới hàng tự thêm dùng object-fit:cover cho lấp đầy khung) → bucket công khai `sp-anh` (tải / xoá chỉ khi `sp_quan_tri()`, qua header x-sp-the). Khách xem qua view `sp_kh_rieng`. Lọc Còn / Hết hàng không gồm hàng tự thêm; không bị "tự ẩn hàng mới".
 **Ảnh Drive cho hàng tự thêm (18/12, `supabase-schema-sp-rieng-drive.sql`):** ô "Link thư mục ảnh Drive" (`sp_rieng.drive`; link dán trong mô tả cũng nhận, ≤ 5 thư mục, hàm `sp_rieng_thu_muc`).
 Bộ quét `sp_drive_can_quet` đọc thêm sp_rieng; lưu xong trang gọi Edge `{kieu:"drive", thu_muc:[…]}` (chỉ admin, ≤ 5 mã) quét NGAY rồi báo số ảnh / video, thư mục chưa mở quyền thì báo chữ hoa.
 Không bắt buộc tải ảnh nếu có link Drive; ô lưới: ảnh bìa = ảnh tải lên đầu, không có thì ảnh Drive đầu (`sp_rieng_vao_mau`); `sp_drive_ghi` quét xong tự làm mới ô lưới hàng tự thêm dùng thư mục đó. Trang chi tiết: ảnh Drive nối sau ảnh tải lên + khối Video như hàng Kiot.
@@ -198,7 +205,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 
 9. **(18/12) Anh / Sale thử v30 trên máy thật** (Chrome không giao diện KHÔNG thử được): Chép ảnh báo giá → dán Zalo PC; Lưu ảnh vào thư mục (lần đầu chọn
    thư mục) → Zalo Gửi ảnh → Ctrl+A; Chia sẻ N ảnh trên điện thoại; Lưu PDF (hộp in → Lưu thành PDF); Chép thông tin nhiều sản phẩm → dán Zalo.
-10. **(19/12) Chị thử v37 trên máy thật**: đặt vài sản phẩm / nhóm "Chỉ NV" rồi mở link ở máy không đăng nhập + 1 tài khoản đại lý xem đúng là không thấy; lọc giá trên điện thoại (khung Tự nhập).
+10. **(19/12) Chị thử v38 trên máy thật**: ẩn vài sản phẩm / nhóm rồi mở link ở máy không đăng nhập + 1 tài khoản đại lý xem đúng là không thấy, tài khoản nhân viên vẫn thấy; lọc giá trên điện thoại (khung Tự nhập);
+    thêm sản phẩm tự thêm bằng ảnh dọc từ điện thoại xem ảnh tự cắt vuông (ảnh HEIC iPhone chưa thử).
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
   Đúng nhất: tạo lại thành combo từ mã lẻ trên Kiot. Hoặc anh cho Claude làm tròn xuống với đơn vị "bộ".
@@ -286,6 +294,10 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 19/12/2026 (chị, anh Hải chuyển): (1) "thêm bộ lọc theo khoảng giá khách cần"; (2) "ẩn hiện sản phẩm riêng cho tk nhân viên và tk khách — 1 số SP chỉ muốn hiện cho nhân viên lọc
   tìm hàng cho nhanh, không muốn khách thấy". Claude chọn (anh đổi được): nhân viên lọc theo GIÁ LẺ (chưa có nút lọc theo giá sỉ); khách có tài khoản lọc theo giá nhóm mình; "khách" = mọi tài khoản
   khách / đại lý / CTV + khách chưa đăng nhập; làm luôn mức NHÓM (cả nhóm chỉ nhân viên thấy) ngoài mức sản phẩm; quyền bấm như ẩn / hiện cũ (admin + vai sua).
+
+- 19/12/2026 chiều (chị, anh Hải chuyển ảnh chat 14:31): "để đơn giản hoá, chức năng ẩn chỉ áp dụng ẩn với khách hàng, không cần chọn nhân viên hay khách nữa, tk nhân viên auto nhìn thấy hết"
+  → thay luật 10/12 "ẩn = ẩn với mọi người" + luật "Chỉ NV" sáng 19/12. Kèm: "sản phẩm tự thêm có tự cắt ảnh thành khuôn vuông được không nếu ảnh tải lên chưa đúng định dạng" → tự cắt giữa.
+  Claude chọn (anh đổi được): cắt GIỮA, không có khung kéo chỉnh; nhóm khung Ngang thì cắt 4:3; quản lý vẫn mặc định lọc "Đang hiện với khách".
 
 ## 6. NHẬT KÝ
 - 10/12/2026 (phiên MKT, Monsieur Claude): dò API hàng hoá Kiot; tạo `D:\catalog-sp`; chạy schema sp_*; đẩy secrets SP_*; deploy Edge sp-dong-bo; đặt 2 lịch pg_cron;
@@ -489,3 +501,14 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   nhóm NGŨ SỰ ĐÀI LOAN bấm Chỉ NV → khách không thấy nhóm, rồi trả "Cả khách". Không lỗi JS. Sửa trong lúc làm: nút "Cả khách" điện thoại xuống 2 dòng + tên nhóm con bị cắt còn ~5 chữ → dòng nhóm điện thoại 2 tầng.
   Để lại: 4 dòng nhật ký thao tác thử (Chỉ NV / Hiện sản phẩm SP005670, Chỉ NV / Hiện nhóm NGŨ SỰ ĐÀI LOAN) + 2 lần "Đăng nhập quản lý" của `admin`; SP005670 giờ sua_boi = Admin (trạng thái hiện như cũ).
   CHƯA kiểm: điện thoại thật, tài khoản đại lý thật (chưa có), vai sua bấm Chỉ NV. Ghi nhận (có sẵn từ trước, không phải do v37): mở Quản lý ngay sau đăng nhập có lúc số sp nhóm còn là số của trang khách tới khi đếm xong.
+- 19/12/2026 ~16:30 (phiên Catalog trên máy Mac, Monsieur Claude): v38 — 2 việc chị nhắn (mục 5b 19/12 chiều, thiết kế mục 3). SQL qua kết nối Supabase (migration `sp_an_chi_voi_khach` + `sp_an_chi_voi_khach_tuong_thich_v37`,
+  lưu `supabase-schema-sp-an-khach.sql`). Trước khi đổi: 235 sp ẩn (14 chờ duyệt), 24 nhóm ẩn (20 an + 4 nhóm chỉ an_khach: BAN THỜ THẦN TÀI, BAN THỜ VIỆT NAM, HƯƠNG - NẾN - TRẦM (thường), VĂN HÓA PHẨM PHẬT GIÁO).
+  Sau: khách vẫn 727 sp / 30 nhóm (không đổi); nhân viên từ ~727 → thấy đủ 2.667 sp (1.940 sp ẩn với khách có nhãn) — gồm cả nhóm ĐẦU TƯ, DỊCH VỤ, VẬT LIỆU SẢN XUẤT, VẬT TƯ TIÊU HAO…
+  Kiểm CSDL trong khối tự huỷ: nút "Chỉ NV" trang cũ → an = true, khách 727 → 726, Hiện lại → 727; nút nhóm cũ → an = true; thẻ vai nv đếm 2.667.
+  Kiểm Chrome không giao diện (phiên TẠM của tài khoản `admin`: 1 thẻ vai nv + 1 thẻ admin chèn thẳng sp_phien, ĐÃ XOÁ; mọi lệnh ghi bị chặn trong trang — không ghi nhật ký / lượt xem): nhân viên thấy 2.667, cây nhóm có nhóm ẩn gạch ngang,
+  nhóm ĐỒ THỜ ĐÀI LOAN 375 sp nhãn "Ẩn khách", chi tiết không có nút ẩn; admin mặc định 727, lọc "Đang ẩn với khách" 1.940, chọn nhiều / chi tiết đúng nút + chữ báo; tab Nhóm hàng máy tính + điện thoại 390; thêm sản phẩm tự thêm
+  với ảnh dọc 900×1200 → cắt 1200→900 vuông, ảnh vuông giữ nguyên, báo "Đã tự cắt 1 ảnh"; hàm cắt thử 8 cỡ ảnh (dọc, ngang, vuông, lệch 1%, khung 4:3) đúng. Không lỗi JS.
+  Ghi nhận: sản phẩm chị đang thử (BAN THỜ PHẬT 01) KHÔNG có ảnh tải lên — 7 ảnh đều từ link Drive → không cắt được (chỉ trỏ link), ô lưới nay lấp đầy khung vuông, trang chi tiết vẫn xem đủ ảnh.
+  Sai / sửa trong phiên: (a) lượt thử đầu (hàm cắt ảnh) quên gắn bộ chặn ghi — đã kiểm sp_luot: KHÔNG có lượt nào bị ghi; (b) trả dòng nhóm điện thoại về 1 tầng thì tên nhóm tự thêm (có ✏ ✕) cắt còn "KHÔN…" → giữ kiểu 2 tầng của v37.
+  CHƯA kiểm: điện thoại thật, ảnh HEIC / ảnh rất lớn từ iPhone, vai sua, tài khoản đại lý thật. Ảnh Drive trên lưới điện thoại headless có lúc không tải (curl thử thì tải được — nghi Google chặn trình duyệt tự động, không do bản này).
+  Thư mục thử /private/tmp/…/scratchpad/t (ảnh chụp + hồ sơ Chrome tạm) hệ thống chặn Claude tự xoá — nằm trong thư mục tạm của máy, khởi động lại máy là mất.

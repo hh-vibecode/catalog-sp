@@ -210,6 +210,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
     thêm sản phẩm tự thêm bằng ảnh dọc từ điện thoại xem ảnh tự cắt vuông (ảnh HEIC iPhone chưa thử).
 11. **(22/12) Thử v39 bằng tài khoản admin / vai sua / đại lý thật** (phiên 22/12 chỉ thử khách + mã nhân viên + thẻ giả) và trên điện thoại thật.
 12. 23/12 xem lại tốc độ kt_pl_dinh_ky_thang (Kế toán báo đã sửa ~15h52: 850 → 90 ms) và lịch cv-phan-hoi mới của MKT đã chạy chưa.
+13. **(22/12) Thử v41 trên điện thoại thật**: nút Quay lại của máy khi đang mở Báo giá / Quản lý (phải đóng lớp đó, không thoát trang); iPhone chạm ô lọc / ô tìm không còn tự phóng to; danh sách lọc không chui dưới bàn phím.
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
   Đúng nhất: tạo lại thành combo từ mã lẻ trên Kiot. Hoặc anh cho Claude làm tròn xuống với đơn vị "bộ".
@@ -534,3 +535,9 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 22/12/2026 ~17:15 (phiên Catalog, Monsieur Claude): anh báo bộ lọc Chất liệu / Kích thước danh sách dài kéo xuống bị giật liên tục → **v40**. Nguyên nhân: trang nghe mọi sự kiện cuộn (kể cả cuộn TRONG danh sách) rồi vẽ lại
   + kéo về dòng đang sáng ở đầu. Nay cuộn chỉ đặt lại vị trí danh sách (`datDs`), không vẽ lại; ô Nhà cung cấp cùng lỗi, sửa luôn. Kiểm Edge ẩn, dữ liệu giả 150 dòng: v39 kẹt ở đầu, v40 cuộn đều (chuột + vuốt cảm ứng), cuộn trang danh sách vẫn bám ô, bấm chọn đúng dòng.
   CHƯA thử trên điện thoại thật.
+- 22/12/2026 chiều (phiên Catalog, Monsieur Claude): anh bảo rà lại tối ưu + lỗi vặt → **v41** (chỉ index.html, không đụng CSDL). Lỗi đã sửa: (1) ẩn N sản phẩm rồi cuộn tiếp thì SÓT đúng N sản phẩm; ẩn hết 48 cái đang hiện thì màn trống;
+  (2) mở A rồi mở ngay B có lúc hiện nhầm A; (3) Quản lý chuyển tab nhanh → nội dung tab cũ đè tab mới; (4) nút Quay lại của máy khi mở Báo giá / Quản lý làm thoát hẳn trang (nay có lớp lịch sử `ql`, hàm moQl / anQl / dongQl);
+  (5) bấm nhóm trên đường dẫn ở chi tiết lớp 2 (bộ → tượng lẻ) không đóng (state.sau = số lớp); (6) lật / tích ảnh vẽ lại cả trang, tắt video đang xem → veAnh() chỉ sửa dải ảnh; bấm dòng trong bảng mẫu bị nhảy về đầu bảng;
+  (7) Kiểm tồn ngay / Ẩn rồi đóng trang chi tiết → báo lỗi giả; ô ngoài lưới không cập nhật tồn mới; (8) ô NCC chỉ hiện 80 / 356, kích thước 200 / 699 → hiện đủ; (9) tìm khách làm mất chữ ở form Cấp tài khoản;
+  (10) máy chủ bận báo nhầm "Mã vào không đúng"; nút Đồng bộ kẹt chữ "Đang chạy…" khi lỗi; phím / nhảy vào ô tìm bị che; (11) báo giá trên ~40 dòng vượt giới hạn ảnh iPhone → tự giảm nét. Tối ưu: số liệu y hệt / bật Chọn nhiều không vẽ lại lưới; bỏ mã thừa.
+  Kiểm: 20 bài chạy song song v40 / v41 với máy chủ giả (vai admin), v41 đạt cả 20. CHƯA thử: điện thoại thật, tài khoản admin / đại lý thật.

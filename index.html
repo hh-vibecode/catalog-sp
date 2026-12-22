@@ -708,7 +708,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 41, APP_VERSION = '22/12 17:24';
+const APP_BAN = 42, APP_VERSION = '22/12 17:27';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -1353,6 +1353,7 @@ function nccVe() {
     else if (e.key === 'Escape') { e.stopPropagation(); i.blur(); }
   });
   $('nccXoa').onclick = () => nccChon('');
+  document.addEventListener('pointerdown', (e) => { if (!ds.hidden && e.target !== i && !ds.contains(e.target)) { ds.hidden = true; nccHienChon(); i.blur(); } });   // chạm ra ngoài là đóng (iPhone không tự bỏ chọn ô nhập)
   const dat = (e) => { if (!ds.hidden && e.target !== ds) datDs(ds, i, 320); };
   if (window.visualViewport) visualViewport.addEventListener('resize', dat);
   addEventListener('resize', dat); addEventListener('scroll', dat, true);
@@ -1416,6 +1417,7 @@ function ttBam(n) {   // bấm 1 dòng: nhóm -> vào nhóm đó rồi xổ ti�
     });
     $(k + 'Xoa').onclick = () => ttChon(k, '');
   });
+  document.addEventListener('pointerdown', (e) => { const i = $(TTK + 'Tim'); if (!ds.hidden && e.target !== i && !ds.contains(e.target)) { ds.hidden = true; ttHien(TTK); i.blur(); } });
   const dat = (e) => { if (!ds.hidden && e.target !== ds) datDs(ds, $(TTK + 'Tim'), 240); };
   if (window.visualViewport) visualViewport.addEventListener('resize', dat);
   addEventListener('resize', dat); addEventListener('scroll', dat, true);

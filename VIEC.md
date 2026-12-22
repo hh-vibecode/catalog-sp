@@ -541,3 +541,4 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   (7) Kiểm tồn ngay / Ẩn rồi đóng trang chi tiết → báo lỗi giả; ô ngoài lưới không cập nhật tồn mới; (8) ô NCC chỉ hiện 80 / 356, kích thước 200 / 699 → hiện đủ; (9) tìm khách làm mất chữ ở form Cấp tài khoản;
   (10) máy chủ bận báo nhầm "Mã vào không đúng"; nút Đồng bộ kẹt chữ "Đang chạy…" khi lỗi; phím / nhảy vào ô tìm bị che; (11) báo giá trên ~40 dòng vượt giới hạn ảnh iPhone → tự giảm nét. Tối ưu: số liệu y hệt / bật Chọn nhiều không vẽ lại lưới; bỏ mã thừa.
   Kiểm: 20 bài chạy song song v40 / v41 với máy chủ giả (vai admin), v41 đạt cả 20. CHƯA thử: điện thoại thật, tài khoản admin / đại lý thật.
+- 22/12/2026 (phiên Catalog, Monsieur Claude): **v42** — danh sách xổ của ô lọc: chạm ra ngoài là đóng (phòng iPhone không tự bỏ chọn ô nhập). Kiểm bấm chuột / chạm thật trên dữ liệu thật vai khách + chạy lại 20 bài của v41: đạt.

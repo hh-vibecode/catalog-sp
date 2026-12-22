@@ -235,7 +235,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - **Tạm khoá theo TÊN đăng nhập**: ai biết tên `hoanghai` / `admin` gõ sai 10 lần là khoá tài khoản đó 15 phút (chống dò mật khẩu nhưng có thể bị phá). Giữ hay đổi sang khoá theo máy?
 - **Phương án bậc 1** (trang phương án): làm trước khi gửi link rộng cho khách / đại lý?
 - **(22/12) Lịch `cv-phan-hoi-10p` của app MKT/Sale** (hàm `cv_lam_moi_phan_hoi`) là thứ tốn máy chủ chung nhất: 107 giây / lượt × 108 lượt / ngày, 2.249 phút từ 8/12 (hàm nặng thứ nhì 25 phút); tăng 2–3 giây / ngày, chạm trần 120 giây là hỏng
-  (22/12 đã hỏng 2 lượt lúc nghẽn). Đề xuất: ban ngày chỉ chép 2 ngày gần nhất (đo 6,2 giây), ban đêm chép lại đủ. Đồ của app MKT → chờ anh cho phép sửa.
+  (22/12 đã hỏng 2 lượt lúc nghẽn). Phiên MKT ĐỒNG Ý (22/12 chiều): không cần 10 phút; mỗi giờ phút 42 (6h–23h) chép hôm nay + hôm qua + gỡ miss đã trả lời,
+  mỗi đêm 35 ngày, tối Chủ nhật đủ từ 1/10, cắt đoạn < 120 giây; báo cáo hôm nay đọc bản chụp thay view gốc. PHIÊN MKT tự sửa, chờ anh duyệt bên đó. Catalog không đụng.
 - **(22/12) Kế toán**: giãn cron kt_* ban đêm (kt-nop-ket, kt-kiot, kt-lich-soat, kt-ncc-tu-gan, kt-don-nguon) — phiên Kế toán xem phụ thuộc rồi trình anh quyết. Nâng gói máy chủ: để sau khi giãn xong mà vẫn nghẽn.
 - (Đã xong: "Trang khách hiện giá lẻ?" → chị chốt chưa đăng nhập KHÔNG thấy giá; "Bật tự ẩn hàng mới?" → chị đã bật 11/12 13:05.)
 

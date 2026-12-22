@@ -531,3 +531,6 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - 22/12/2026 ~16:10 (phiên Catalog, Monsieur Claude): anh bảo bàn với Kế toán, cái nào không cần thì giãn. Phiên Kế toán trả lời: đợt nghẽn nhiều khả năng do bên đó chạy bộ kiểm giao diện nhiều trình duyệt cùng lúc 15h22–15h33 (chưa chứng minh tuyệt đối);
   từ nay kiểm / đo nặng để ngoài giờ. Catalog: `sp-dong-bo-2h` đổi '8 */2 * * *' → '8 0-14/2 * * *' (UTC) = 7h08–21h08 VN, bỏ 4 lượt đêm 23h08–5h08; lượt quét đủ 2h10 giữ nguyên. Tồn bán sau 21h08 cập nhật lúc 2h10 (cần gấp bấm Kiểm tồn ngay).
 - 22/12/2026 ~16:10 (phiên Catalog): Kế toán xong v1.534 — kéo Kiot + đơn nguồn chỉ ghi dòng đổi. Kiểm chéo: số UPDATE sau ~15 phút chỉ tăng 3 (sổ quỹ) và 13 (hàng). Claude nêu sai cho Kế toán: "kt-nop-ket 165 giây / ngày" là số bị đợt nghẽn thổi lên, thật ~11 giây.
+- 22/12/2026 ~17:15 (phiên Catalog, Monsieur Claude): anh báo bộ lọc Chất liệu / Kích thước danh sách dài kéo xuống bị giật liên tục → **v40**. Nguyên nhân: trang nghe mọi sự kiện cuộn (kể cả cuộn TRONG danh sách) rồi vẽ lại
+  + kéo về dòng đang sáng ở đầu. Nay cuộn chỉ đặt lại vị trí danh sách (`datDs`), không vẽ lại; ô Nhà cung cấp cùng lỗi, sửa luôn. Kiểm Edge ẩn, dữ liệu giả 150 dòng: v39 kẹt ở đầu, v40 cuộn đều (chuột + vuốt cảm ứng), cuộn trang danh sách vẫn bám ô, bấm chọn đúng dòng.
+  CHƯA thử trên điện thoại thật.

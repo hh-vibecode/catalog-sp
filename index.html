@@ -41,7 +41,7 @@ button{cursor:pointer}
 .ncc-hop .x{position:absolute;right:4px;top:5px;width:24px;height:24px;border:0;background:none;color:var(--nhat);font-size:13px;cursor:pointer}
 .tt-hop input{width:175px}
 .tt-hop input::placeholder{color:var(--chu);opacity:1}
-.ncc-ds{position:fixed;z-index:80;background:#fff;border:1px solid var(--vien);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.12);max-height:320px;overflow-y:auto;padding:4px 0}
+.ncc-ds{position:fixed;z-index:80;background:#fff;border:1px solid var(--vien);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.12);max-height:320px;overflow-y:auto;overscroll-behavior:contain;padding:4px 0}
 .ncc-ds .muc{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;cursor:pointer;font-size:13px}
 .ncc-ds .muc span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ncc-ds .muc span.so{flex:none;color:var(--nhat);font-variant-numeric:tabular-nums}
@@ -706,7 +706,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 39, APP_VERSION = '22/12 15:48';
+const APP_BAN = 40, APP_VERSION = '22/12 17:13';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -1303,6 +1303,11 @@ let NCC = [], NCCI = 0, NCCD = [];
 const nccTen = (id) => id === 'khong' ? 'Chưa có NCC' : ((NCC.find((n) => n.id === id) || {}).ten || '');
 function nccHienChon() { const i = $('nccTim'); i.value = S.ncc ? nccTen(S.ncc) : ''; i.classList.toggle('co', !!S.ncc); $('nccXoa').hidden = !S.ncc; }
 function nccChon(id) { $('nccDs').hidden = true; if (id !== S.ncc) { S.ncc = id; taiLai(); } nccHienChon(); $('nccTim').blur(); }
+// đặt danh sách xổ ngay dưới ô nhập. Cuộn / đổi cỡ trang CHỈ đặt lại chỗ, không vẽ lại: vẽ lại sẽ kéo danh sách về dòng đang sáng -> giật (anh Hải 22/12)
+function datDs(ds, i, rong) {
+  const r = i.getBoundingClientRect(), w = Math.min(Math.max(r.width, rong), innerWidth - 16);
+  ds.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; ds.style.top = (r.bottom + 4) + 'px'; ds.style.width = w + 'px';
+}
 function nccVe() {
   const i = $('nccTim'), q = boDau(i.value.trim()), tu = q.split(/\s+/).filter(Boolean);
   NCCD = (q ? [] : [{ id: '', ten: 'Tất cả nhà cung cấp', so: '' }, { id: 'khong', ten: 'Chưa có NCC (chưa từng nhập)', so: '' }])
@@ -1311,8 +1316,7 @@ function nccVe() {
   const ds = $('nccDs');
   ds.innerHTML = NCCD.length ? NCCD.map((n, k) => `<div class="muc${k === NCCI ? ' bat' : ''}${n.id === S.ncc ? ' chon' : ''}" data-k="${k}" title="${esc(n.ten)}"><span>${esc(n.ten)}</span><span class="so">${n.so}</span></div>`).join('')
     : '<div class="trong-ds">Không có NCC khớp</div>';
-  const r = i.getBoundingClientRect(), w = Math.min(Math.max(r.width, 320), innerWidth - 16);
-  ds.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; ds.style.top = (r.bottom + 4) + 'px'; ds.style.width = w + 'px';
+  datDs(ds, i, 320);
   ds.hidden = false;
   const b = ds.querySelector('.bat'); if (b) b.scrollIntoView({ block: 'nearest' });
 }
@@ -1329,7 +1333,7 @@ function nccVe() {
     else if (e.key === 'Escape') { e.stopPropagation(); i.blur(); }
   });
   $('nccXoa').onclick = () => nccChon('');
-  const dat = () => { if (!$('nccDs').hidden) nccVe(); };
+  const dat = (e) => { if (!ds.hidden && e.target !== ds) datDs(ds, i, 320); };
   addEventListener('resize', dat); addEventListener('scroll', dat, true);
 })();
 $('o-con').onchange = (e) => { S.con = e.target.value; e.target.classList.toggle('bat', !!S.con); taiLai(); };
@@ -1368,8 +1372,7 @@ function ttVe() {
   ds.innerHTML = (hoiNhom && TTD.length ? '<div class="dau-ds">Chọn nhóm hàng để xem kích thước</div>' : S.nhom && NHOM[S.nhom] ? `<div class="dau-ds" title="${esc(NHOM[S.nhom].ten)}">${esc(NHOM[S.nhom].ten)}</div>` : '')
     + (TTD.length ? TTD.map((n, j) => `<div class="muc${j === TTI ? ' bat' : ''}${!n.nhom && n.v === S[k] ? ' chon' : ''}" data-j="${j}" title="${esc(n.ten)}"><span>${esc(n.ten)}</span><span class="so">${n.so}</span></div>`).join('')
     : `<div class="trong-ds">Không có ${TT[k].ten} khớp</div>`);
-  const r = i.getBoundingClientRect(), w = Math.min(Math.max(r.width, 240), innerWidth - 16);
-  ds.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; ds.style.top = (r.bottom + 4) + 'px'; ds.style.width = w + 'px';
+  datDs(ds, i, 240);
   ds.hidden = false;
   const b = ds.querySelector('.bat'); if (b) b.scrollIntoView({ block: 'nearest' });
 }
@@ -1392,7 +1395,7 @@ function ttBam(n) {   // bấm 1 dòng: nhóm -> vào nhóm đó rồi xổ ti�
     });
     $(k + 'Xoa').onclick = () => ttChon(k, '');
   });
-  const dat = () => { if (!$('ttDs').hidden) ttVe(); };
+  const dat = (e) => { if (!ds.hidden && e.target !== ds) datDs(ds, $(TTK + 'Tim'), 240); };
   addEventListener('resize', dat); addEventListener('scroll', dat, true);
 })();
 $('nutNhom').onclick = () => { $('ben').classList.add('mo'); $('manBen').hidden = false; };

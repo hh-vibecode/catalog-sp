@@ -209,8 +209,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 10. **(19/12) Chị thử v38 trên máy thật**: ẩn vài sản phẩm / nhóm rồi mở link ở máy không đăng nhập + 1 tài khoản đại lý xem đúng là không thấy, tài khoản nhân viên vẫn thấy; lọc giá trên điện thoại (khung Tự nhập);
     thêm sản phẩm tự thêm bằng ảnh dọc từ điện thoại xem ảnh tự cắt vuông (ảnh HEIC iPhone chưa thử).
 11. **(22/12) Thử v39 bằng tài khoản admin / vai sua / đại lý thật** (phiên 22/12 chỉ thử khách + mã nhân viên + thẻ giả) và trên điện thoại thật.
-12. **(22/12) Chờ phiên Kế toán rà luồng kéo Kiot trùng** (anh giao: "luồng nào kéo trùng, có sẵn rồi thì clear hoặc gộp"): hoá đơn, đơn đặt, khách, hàng hoá đang được 2–3 app kéo riêng. Catalog sẵn sàng cho dùng chung `sp_hang`.
-    23/12 xem lại tốc độ kt_pl_dinh_ky_thang (Kế toán báo đã sửa ~15h52: 850 → 90 ms).
+12. 23/12 xem lại tốc độ kt_pl_dinh_ky_thang (Kế toán báo đã sửa ~15h52: 850 → 90 ms) và lịch cv-phan-hoi mới của MKT đã chạy chưa.
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
   Đúng nhất: tạo lại thành combo từ mã lẻ trên Kiot. Hoặc anh cho Claude làm tròn xuống với đơn vị "bộ".
@@ -237,7 +236,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - **(22/12) Lịch `cv-phan-hoi-10p` của app MKT/Sale** (hàm `cv_lam_moi_phan_hoi`) là thứ tốn máy chủ chung nhất: 107 giây / lượt × 108 lượt / ngày, 2.249 phút từ 8/12 (hàm nặng thứ nhì 25 phút); tăng 2–3 giây / ngày, chạm trần 120 giây là hỏng
   (22/12 đã hỏng 2 lượt lúc nghẽn). Phiên MKT ĐỒNG Ý (22/12 chiều): không cần 10 phút; mỗi giờ phút 42 (6h–23h) chép hôm nay + hôm qua + gỡ miss đã trả lời,
   mỗi đêm 35 ngày, tối Chủ nhật đủ từ 1/10, cắt đoạn < 120 giây; báo cáo hôm nay đọc bản chụp thay view gốc. PHIÊN MKT tự sửa, chờ anh duyệt bên đó. Catalog không đụng.
-- **(22/12) Kế toán**: giãn cron kt_* ban đêm (kt-nop-ket, kt-kiot, kt-lich-soat, kt-ncc-tu-gan, kt-don-nguon) — phiên Kế toán xem phụ thuộc rồi trình anh quyết. Nâng gói máy chủ: để sau khi giãn xong mà vẫn nghẽn.
+- **(22/12) Gộp bảng Kiot trùng giữa các app** (khách / hàng / hoá đơn / đơn đặt: MKT, Kế toán, Catalog mỗi app kéo 1 bản): Kế toán KHÔNG gộp vì bảng MKT thiếu cột họ cần. Claude khuyên chưa gộp: đã chỉ ghi dòng đổi nên tải thấp, gộp thì rủi ro số kế toán.
+  Lịch kt_* không giãn: bình thường nhẹ (kiểm lại: kt-nop-ket giữa 0,10 giây, 11 giây / ngày trừ lúc nghẽn). Nâng gói máy chủ: để sau khi MKT sửa xong mà vẫn nghẽn.
 - (Đã xong: "Trang khách hiện giá lẻ?" → chị chốt chưa đăng nhập KHÔNG thấy giá; "Bật tự ẩn hàng mới?" → chị đã bật 11/12 13:05.)
 
 ## 5b. ĐÃ CHỐT
@@ -530,3 +530,4 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   CHƯA kiểm: tài khoản admin / sua / đại lý thật, điện thoại thật. Ảnh nhỏ wsrv.nl lần đầu vẫn 0,4–2,7 giây / ảnh (dịch vụ ngoài, xem mục 5).
 - 22/12/2026 ~16:10 (phiên Catalog, Monsieur Claude): anh bảo bàn với Kế toán, cái nào không cần thì giãn. Phiên Kế toán trả lời: đợt nghẽn nhiều khả năng do bên đó chạy bộ kiểm giao diện nhiều trình duyệt cùng lúc 15h22–15h33 (chưa chứng minh tuyệt đối);
   từ nay kiểm / đo nặng để ngoài giờ. Catalog: `sp-dong-bo-2h` đổi '8 */2 * * *' → '8 0-14/2 * * *' (UTC) = 7h08–21h08 VN, bỏ 4 lượt đêm 23h08–5h08; lượt quét đủ 2h10 giữ nguyên. Tồn bán sau 21h08 cập nhật lúc 2h10 (cần gấp bấm Kiểm tồn ngay).
+- 22/12/2026 ~16:10 (phiên Catalog): Kế toán xong v1.534 — kéo Kiot + đơn nguồn chỉ ghi dòng đổi. Kiểm chéo: số UPDATE sau ~15 phút chỉ tăng 3 (sổ quỹ) và 13 (hàng). Claude nêu sai cho Kế toán: "kt-nop-ket 165 giây / ngày" là số bị đợt nghẽn thổi lên, thật ~11 giây.

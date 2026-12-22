@@ -48,6 +48,7 @@ tập trung vào làm sao dùng được như 1 catalog cho Sale: xem sản ph�
 | Khách không thấy số tồn, giá lẻ + sỉ cho nhân viên, lọc kích thước theo nhóm `supabase-schema-sp-si-ton-kt.sql` + index.html v23 | **ĐÃ CHẠY / LÊN WEB** 17/12 ~09:00 | bản mới nhất của view `sp_mau_v`, `sp_kh_mau`, `sp_kh_hang`; hàm `sp_dem_tt_nhom`, `sp_kh_dem_tt_nhom` |
 | Chỉ nhân viên thấy + lọc khoảng giá `supabase-schema-sp-chi-nv-gia.sql` + index.html v37 | **ĐÃ CHẠY / LÊN WEB** 19/12 ~12:25 | bản mới nhất của view `sp_mau_v`, `sp_kh_mau`, `sp_kh_nhom`; hàm `sp_lam_moi_mau` |
 | Ẩn = chỉ ẩn với khách (bỏ "Chỉ NV") `supabase-schema-sp-an-khach.sql` + index.html v38 (+ tự cắt ảnh vuông khi tải lên) | **ĐÃ CHẠY / LÊN WEB** 19/12 ~16:30 | bản mới nhất của `sp_dem_nhom`, `sp_dem_tt`, `sp_dem_tt_nhom`, `sp_luu_tuy_chinh`, `sp_luu_nhieu`, `sp_luu_nhom`, `sp_luu_nhom_khach` |
+| Tải nhanh + chịu được lúc máy chủ bận: index.html v39 + `supabase-schema-sp-toc-do.sql` | **ĐÃ CHẠY / LÊN WEB** 22/12 ~15:55 | bản mới nhất của `sp_dem_nhom`, `sp_dem_tt_nhom` |
 
 ## 3. THIẾT KẾ ĐANG CÓ
 **Dữ liệu Kiot (đo 10/12):** 7.718 mã hàng; 3.898 mã là biến thể (`masterProductId` → hàng cha), thuộc tính KÍCH THƯỚC / CHẤT LIỆU; có sản phẩm
@@ -207,6 +208,7 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
    thư mục) → Zalo Gửi ảnh → Ctrl+A; Chia sẻ N ảnh trên điện thoại; Lưu PDF (hộp in → Lưu thành PDF); Chép thông tin nhiều sản phẩm → dán Zalo.
 10. **(19/12) Chị thử v38 trên máy thật**: ẩn vài sản phẩm / nhóm rồi mở link ở máy không đăng nhập + 1 tài khoản đại lý xem đúng là không thấy, tài khoản nhân viên vẫn thấy; lọc giá trên điện thoại (khung Tự nhập);
     thêm sản phẩm tự thêm bằng ảnh dọc từ điện thoại xem ảnh tự cắt vuông (ảnh HEIC iPhone chưa thử).
+11. **(22/12) Thử v39 bằng tài khoản admin / vai sua / đại lý thật** (phiên 22/12 chỉ thử khách + mã nhân viên + thẻ giả) và trên điện thoại thật.
 ## 5. CHỜ ANH QUYẾT (phiên MKT tự chọn tạm, anh đổi được)
 - **(17/12) Bộ tượng KHÔNG phải combo trên Kiot, tồn lẻ phần**: SP006124 = 0,333 bộ · SP006128 = 1,66 · SP006135 = 1,61 (Kiot trừ 1/3 bộ khi bán 1 tượng) → SP006124 đang báo "Còn hàng" dù không đủ bộ.
   Đúng nhất: tạo lại thành combo từ mã lẻ trên Kiot. Hoặc anh cho Claude làm tròn xuống với đơn vị "bộ".
@@ -230,6 +232,8 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
 - **Giữ dữ liệu**: Claude tự đặt lượt xem giữ 365 ngày, nhật ký giữ 730 ngày.
 - **Tạm khoá theo TÊN đăng nhập**: ai biết tên `hoanghai` / `admin` gõ sai 10 lần là khoá tài khoản đó 15 phút (chống dò mật khẩu nhưng có thể bị phá). Giữ hay đổi sang khoá theo máy?
 - **Phương án bậc 1** (trang phương án): làm trước khi gửi link rộng cho khách / đại lý?
+- **(22/12) Máy chủ Supabase dùng CHUNG gói Micro (1 GB RAM)** cho mọi app: 15h33–15h39 đứng hẳn, Catalog chết theo. Nâng gói máy (tốn thêm tiền hàng tháng, khởi động lại vài phút, ảnh hưởng mọi app)
+  hay giữ gói cũ và nhắc các phiên Kế toán không chạy đo / sửa nặng trong giờ làm? Claude không tự đổi.
 - (Đã xong: "Trang khách hiện giá lẻ?" → chị chốt chưa đăng nhập KHÔNG thấy giá; "Bật tự ẩn hàng mới?" → chị đã bật 11/12 13:05.)
 
 ## 5b. ĐÃ CHỐT
@@ -512,3 +516,11 @@ Không chú thích dài; dòng chú ý / nguy chỉ hiện ở khung Cảnh báo
   Sai / sửa trong phiên: (a) lượt thử đầu (hàm cắt ảnh) quên gắn bộ chặn ghi — đã kiểm sp_luot: KHÔNG có lượt nào bị ghi; (b) trả dòng nhóm điện thoại về 1 tầng thì tên nhóm tự thêm (có ✏ ✕) cắt còn "KHÔN…" → giữ kiểu 2 tầng của v37.
   CHƯA kiểm: điện thoại thật, ảnh HEIC / ảnh rất lớn từ iPhone, vai sua, tài khoản đại lý thật. Ảnh Drive trên lưới điện thoại headless có lúc không tải (curl thử thì tải được — nghi Google chặn trình duyệt tự động, không do bản này).
   Thư mục thử /private/tmp/…/scratchpad/t (ảnh chụp + hồ sơ Chrome tạm) hệ thống chặn Claude tự xoá — nằm trong thư mục tạm của máy, khởi động lại máy là mất.
+- 22/12/2026 ~15:55 (phiên Catalog, Monsieur Claude): anh báo web load mãi không được + nhờ tối ưu tốc độ tải.
+  Nguyên nhân: trang tĩnh sống, CSDL Supabase dùng chung nghẽn — nhật ký: từ ~15h20 lỗi quá giờ dồn ở các hàm kt_* (app Kế toán), 15h33–15h39 máy chủ đứng hẳn (lệnh chờ tới 6 phút), ~15h39 tự hồi. Cùng lúc đó phiên Kế toán
+  chạy file "VIEC 515 — tối ưu luồng" (15h17–15h19) và đo hàm (15h32–15h33): trùng thời điểm, CHƯA chứng minh là thủ phạm. Claude không đụng gì của app Kế toán, không khởi động lại máy chủ.
+  v39: (a) nhóm + chi nhánh + đếm + danh sách + kiểm thẻ gọi CÙNG LÚC (trước nối đuôi 4–5 lượt); (b) bản lưu localStorage `spSan` (nhóm + 48 sp đầu, khoá theo người vào, 24 giờ, xoá khi đăng xuất) hiện ngay kèm nhãn "Số lúc …" rồi thay số mới;
+  (c) lệnh chỉ đọc chờ tối đa 12 giây, 502–504 / lỗi mạng thử lại 1 lần, danh sách + danh mục tự thử lại mỗi 30 giây; lệnh GHI giữ nguyên, không thử lại; (d) sửa lỗi cũ: máy chủ lỗi là bị xoá thẻ đăng nhập oan; (e) 6 ảnh đầu tải ưu tiên, nối sẵn máy chủ.
+  Đo (4 lượt, trung vị tới khi hiện hàng): khách 491 → 310 ms, nhân viên 592 → 245 ms, mở lại ~20 ms. Kiểm Chrome không giao diện: treo / 503 / thẻ chết / mã đổi / mở link #sp / Back / nhóm / tìm / lọc / cuộn; số liệu bản cũ = bản mới, không lỗi JS; chặn sp_ghi_luot nên không bẩn Lưu lượng.
+  Sai trong phiên: tưởng 2 hàm đếm chậm 1 giây (trung bình tích từ 10/12) nên sửa SQL trước, đo lại thì hàm cũ chỉ 3,8 ms — sửa vô hại nhưng gần như không lợi.
+  CHƯA kiểm: tài khoản admin / sua / đại lý thật, điện thoại thật. Ảnh nhỏ wsrv.nl lần đầu vẫn 0,4–2,7 giây / ảnh (dịch vụ ngoài, xem mục 5).

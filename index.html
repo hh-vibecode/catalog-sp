@@ -6,6 +6,8 @@
 <title>Thư Viện Sản Phẩm</title>
 <meta name="theme-color" content="#ca741d">
 <link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://bcrpxfvvjsjpvbksqzls.supabase.co" crossorigin>
+<link rel="preconnect" href="https://wsrv.nl">
 <!-- App Catalog sản phẩm (hh-vibecode/catalog-sp) — Sale xem hàng, lấy ảnh gửi khách, kiểm tồn. Nguồn: hàng hoá KiotViet
      (Edge Function sp-dong-bo kéo về bảng sp_*). Nhân sự vào bằng MÃ VÀO chung; sửa / quản lý bằng tài khoản riêng của Catalog. Monsieur Claude 10/12/2026 -->
 <style>
@@ -600,6 +602,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
   .qn-dau .gian{display:none}
   #qnDem{order:5;flex:1 1 100%}
   .nguoi{display:none}
+  .tieu-muc .dem .so-dem{display:none}   /* đang hiện bản lưu: nhường chỗ cho tiêu đề */
 }
 </style>
 </head>
@@ -703,7 +706,7 @@ td.tke-mo h4{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--phu);te
 <div id="toast"></div>
 
 <script>
-const APP_BAN = 38, APP_VERSION = '19/12 16:21';
+const APP_BAN = 39, APP_VERSION = '22/12 15:48';
 const SB = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const MOI_TRANG = 48;
@@ -744,13 +747,33 @@ const hdVao = () => {
   const h = {}, t = taiKhoan(), k = khachTk(); if (maVao()) h['x-sp-mk'] = maVao(); if (t && t.the) h['x-sp-the'] = t.the; if (k && k.the) h['x-sp-kh'] = k.the; return h;
 };
 const hdGoc = () => { const t = taiKhoanGoc(); return t && t.the ? { 'x-sp-the': t.the } : {}; };   // gọi bằng thẻ admin THẬT (bỏ thẻ xem như)
+// GIỚI HẠN CHỜ (22/12: máy chủ dùng chung đứng 6 phút, trang quay mãi): lệnh CHỈ ĐỌC quá 12 giây thì dừng, báo rõ; lỗi mạng / 502–504 tự thử lại 1 lần.
+// Lệnh GHI không đặt giờ, không thử lại (tránh ghi trùng). e.tam = lỗi tạm thời của máy chủ / mạng -> KHÔNG được xoá thẻ đăng nhập vì lỗi này.
+const RPC_DOC = /^\/rest\/v1\/rpc\/(sp_toi|sp_kh_toi|sp_dem_nhom|sp_kh_dem|sp_dem_tt_nhom|sp_kh_dem_tt_nhom|sp_combo_tp|sp_ds_ncc|sp_ncc_cua)$/;
+const loiTam = (m) => Object.assign(new Error(m), { tam: true });
+async function goiDoc(url, opt) {
+  for (let lan = 0; ; lan++) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+    try {
+      const r = await fetch(url, Object.assign({ signal: c.signal }, opt)), than = await r.text();   // đọc hết nội dung trong giờ
+      if (![502, 503, 504].includes(r.status) || lan) return { r, than };
+    } catch (e) {
+      if (c.signal.aborted) throw loiTam('Máy chủ đang bận, chưa trả lời');
+      if (lan) throw loiTam('Không kết nối được máy chủ');
+    } finally { clearTimeout(t); }
+    await new Promise((x) => setTimeout(x, 1200));
+  }
+}
 async function api(duong, o = {}) {
-  const r = await fetch(SB + duong, { method: o.method || 'GET', body: o.body ? JSON.stringify(o.body) : undefined,
-    headers: Object.assign({ apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, hdVao(), o.headers || {}) });
-  if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t).message || JSON.parse(t).error || t; } catch (e) {}
+  const opt = { method: o.method || 'GET', body: o.body ? JSON.stringify(o.body) : undefined,
+    headers: Object.assign({ apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, hdVao(), o.headers || {}) };
+  let r, than = null;
+  if (opt.method === 'GET' || RPC_DOC.test(duong)) ({ r, than } = await goiDoc(SB + duong, opt)); else r = await fetch(SB + duong, opt);
+  if (than != null && r.status >= 500) { ghiLoi(`${duong.split('?')[0].replace('/rest/v1/', '')} ${r.status}`); throw loiTam('Máy chủ đang bận (lỗi ' + r.status + ')'); }
+  if (!r.ok) { const t = than ?? await r.text(); let m = t; try { m = JSON.parse(t).message || JSON.parse(t).error || t; } catch (e) {}
     if (!/dang_nhap|doi_mat_khau|_luu|dat_mk/.test(duong)) ghiLoi(`${duong.split('?')[0].replace('/rest/v1/', '')} ${r.status}: ${m}`);   // sai mật khẩu / lỗi nhập liệu không tính là lỗi trang
     throw new Error(String(m).slice(0, 200)); }
-  const t = await r.text(); const d = t ? JSON.parse(t) : null;
+  const t = than ?? await r.text(); const d = t ? JSON.parse(t) : null;
   if (o.dem) { const cr = r.headers.get('content-range') || ''; const m = cr.match(/\/(\d+)$/); return { d, tong: m ? +m[1] : null }; }
   return d;
 }
@@ -825,7 +848,7 @@ $('fKh').addEventListener('submit', async (e) => {
 });
 async function khachThoat() {
   try { await api('/rest/v1/rpc/sp_kh_dang_xuat', { method: 'POST', body: {} }); } catch (e) {}
-  localStorage.removeItem('spKh'); location.hash = ''; location.reload();
+  localStorage.removeItem('spKh'); xoaSan(); location.hash = ''; location.reload();
 }
 $('fMa').addEventListener('submit', async (e) => {
   e.preventDefault(); const nut = $('maNut'), ma = $('maVao').value.trim(); nut.disabled = true; $('maLoi').textContent = '';
@@ -854,13 +877,13 @@ $('fDn').addEventListener('submit', async (e) => {
 });
 async function dangXuat() {   // thoát tài khoản quản lý; còn mã vào thì vẫn xem tiếp
   try { await api('/rest/v1/rpc/sp_dang_xuat', { method: 'POST', body: {} }); } catch (e) {}
-  localStorage.removeItem('spThe'); location.hash = ''; location.reload();
+  localStorage.removeItem('spThe'); xoaSan(); location.hash = ''; location.reload();
 }
 $('nutDn').onclick = () => { const n = localStorage.getItem('spCong'); hienCong(['kh', 'ma', 'dn'].includes(n) ? n : 'kh'); };   // chỉ khách chưa đăng nhập thấy nút này -> mở tab lần trước
 $('nutThoat').onclick = () => {
   if (laKhachTk()) { if (confirm('Đăng xuất tài khoản khách hàng?')) khachThoat(); }
   else if (taiKhoan()) { if (confirm(taiKhoan().vai_tro === 'nv' ? 'Đăng xuất tài khoản nhân viên?' : 'Thoát tài khoản quản lý?')) dangXuat(); }
-  else if (confirm('Thoát chế độ nhân viên? (lần sau phải nhập lại mã)')) { localStorage.removeItem('spMk'); location.hash = ''; location.reload(); }
+  else if (confirm('Thoát chế độ nhân viên? (lần sau phải nhập lại mã)')) { localStorage.removeItem('spMk'); xoaSan(); location.hash = ''; location.reload(); }
 };
 
 // ── XEM NHƯ: nút trên thanh cam (chỉ admin gốc) -> menu chọn vai. Chọn xong tải lại trang = vào app như người đó vào thật. ──
@@ -921,18 +944,38 @@ const MAU = {};   // mau_id -> dòng sp_mau_v đã tải (dùng lại khi mở c
 // -> xuống CUỐI, giữa chúng theo số sản phẩm như cũ. Mọi chế độ (cả khách) cùng thứ tự.
 const xepNhom = (a, b) => ((a.thu_tu > 0 ? 0 : 1) - (b.thu_tu > 0 ? 0 : 1)) || ((a.thu_tu || 0) - (b.thu_tu || 0))
   || (DEM[b.id] || 0) - (DEM[a.id] || 0) || a.ten.localeCompare(b.ten, 'vi');
-async function taiNen() {
-  const [nhom, cn] = laKhach() ? [await api('/rest/v1/sp_kh_nhom?select=id,ten,cha_id,duong,duong_ten,khung_ngang,thu_tu&order=ten'), []]
-    : await Promise.all([api('/rest/v1/sp_nhom?select=id,ten,cha_id,duong,duong_ten,an,an_khach,rieng,khung_ngang,thu_tu&order=ten'), api('/rest/v1/sp_chi_nhanh?select=id,ten&order=thu_tu')]);
+// BẢN LƯU TRÊN MÁY (22/12): lần mở trước giữ nhóm + 48 sản phẩm đầu -> mở lại hiện ngay, lấy số mới phía sau rồi thay vào; máy chủ bận vẫn xem được.
+// Khoá theo người đang vào (băm thẻ / mã, không lưu thẻ): đổi người, đăng xuất, quá 24 giờ -> không dùng. Đang Xem như thì không lưu.
+const bam = (s) => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+const khoaSan = () => 'v1|' + (laKhach() ? 'k' : (taiKhoan() || {}).vai_tro || 'ma') + '|' + bam(JSON.stringify(hdVao()));
+let SAN = {};   // {nhom, cn, dem, ds, tong} của lần tải này
+const xemMacDinh = () => !S.q.trim() && !S.nhom && !S.con && !S.gia && !S.cl && !S.kt && !S.ql && !S.ncc && S.sx === 'moi';
+function luuSan(p) {
+  Object.assign(SAN, p); if (xemNhu() || !SAN.nhom || !SAN.dem || !SAN.ds) return;
+  try { localStorage.setItem('spSan', JSON.stringify(Object.assign({ khoa: khoaSan(), luc: Date.now() }, SAN))); } catch (e) { try { localStorage.removeItem('spSan'); } catch (x) {} }
+}
+const xoaSan = () => { SAN = {}; localStorage.removeItem('spSan'); };
+function docSan() { const x = xemNhu() ? null : docLs('spSan'); return x && x.khoa === khoaSan() && Date.now() - x.luc < 24 * 3600e3 && (x.ds || []).length ? x : null; }
+function datNen(nhom, cn, dem) {
   NHOM = {}; (nhom || []).forEach((n) => { NHOM[n.id] = n; });
   CN = cn || [];
   $('o-kho').innerHTML = '<option value="">Tồn: tất cả kho</option>' + CN.map((c) => `<option value="${c.id}">${esc(c.ten)}</option>`).join('');
   if (KHO && !CN.some((c) => String(c.id) === KHO)) KHO = '';
   $('o-kho').value = KHO;
-  await taiDem();
-  taiGioDongBo();
-  if (laQuanTri()) taiNcc();
-  taiTt();
+  datDem(dem);
+}
+const layDem = () => laKhach() ? api('/rest/v1/rpc/sp_kh_dem', { method: 'POST', body: {} }) : api('/rest/v1/rpc/sp_dem_nhom', { method: 'POST', body: { p_ca_ngung: false } });
+function datDem(d) {
+  DEM = {}; (d || []).forEach((x) => { const n = NHOM[x.nhom_id]; (n ? n.duong : [x.nhom_id]).forEach((id) => { DEM[id] = (DEM[id] || 0) + x.so; }); });
+  veNhom();
+}
+function taiPhu() { taiGioDongBo(); if (laQuanTri()) taiNcc(); taiTt(); }   // phần phụ (giờ đồng bộ, NCC, giá trị lọc): không chặn trang
+async function taiNen(phu = true) {   // nhóm + chi nhánh + đếm gọi CÙNG LÚC (trước nối đuôi nhau)
+  const [nhom, cn, dem] = await Promise.all([
+    api(laKhach() ? '/rest/v1/sp_kh_nhom?select=id,ten,cha_id,duong,duong_ten,khung_ngang,thu_tu&order=ten' : '/rest/v1/sp_nhom?select=id,ten,cha_id,duong,duong_ten,an,an_khach,rieng,khung_ngang,thu_tu&order=ten'),
+    laKhach() ? [] : api('/rest/v1/sp_chi_nhanh?select=id,ten&order=thu_tu'), layDem()]);
+  datNen(nhom, cn, dem); luuSan({ nhom, cn, dem });
+  if (phu) taiPhu();
 }
 async function taiNcc() {   // chị số 9: lọc theo NCC — NCC suy ra từ phiếu nhập Kiot (hàng hoá Kiot không có trường NCC)
   try {
@@ -942,12 +985,7 @@ async function taiNcc() {   // chị số 9: lọc theo NCC — NCC suy ra từ 
     nccHienChon();
   } catch (e) { NCC = []; $('nccTim').placeholder = 'NCC: lỗi tải'; }
 }
-async function taiDem() {
-  const d = laKhach() ? await api('/rest/v1/rpc/sp_kh_dem', { method: 'POST', body: {} })
-    : await api('/rest/v1/rpc/sp_dem_nhom', { method: 'POST', body: { p_ca_ngung: false } });
-  DEM = {}; (d || []).forEach((x) => { const n = NHOM[x.nhom_id]; (n ? n.duong : [x.nhom_id]).forEach((id) => { DEM[id] = (DEM[id] || 0) + x.so; }); });
-  veNhom();
-}
+async function taiDem() { const dem = await layDem(); datDem(dem); luuSan({ dem }); }
 async function taiGioDongBo() {
   if (laKhach()) { $('benChan').innerHTML = `v${APP_BAN} · ${APP_VERSION}`; return; }
   try { const d = await api('/rest/v1/sp_dong_bo?select=ket_thuc&trang_thai=like.xong*&order=id.desc&limit=1');
@@ -1080,18 +1118,27 @@ $('o-gia').onchange = (e) => { if (e.target.value === 'tu') { moGiaNhap(); retur
 $('giaOk').onclick = apGiaNhap; $('giaHuy').onclick = dongGiaNhap;
 $('giaNhap').onkeydown = (e) => { if (e.key === 'Enter') apGiaNhap(); else if (e.key === 'Escape') { e.stopPropagation(); dongGiaNhap(); } };
 document.addEventListener('pointerdown', (e) => { if (!$('giaNhap').hidden && !e.target.closest('#giaNhap,#o-gia')) dongGiaNhap(); });
-async function taiLai() {
-  S.dangTai = false;   // lượt cũ chưa xong cũng bỏ (S.luot chặn kết quả cũ) — không thì đổi lọc lúc đang tải là quay vòng mãi (14/12)
-  S.trang = 0; S.het = false; S.ds = []; S.tong = null; S.luot++; Object.keys(TP).forEach((k) => delete TP[k]);   // tồn tượng lẻ lấy lại mỗi lần tải danh sách
-  $('luoi').innerHTML = ''; $('dem').innerHTML = '<span class="xoay"></span>';
+async function taiLai(giu) {   // giu = đang hiện bản lưu: để nguyên lưới tới khi có số mới
+  clearTimeout(_tuThu); S.dangTai = false;   // lượt cũ chưa xong cũng bỏ (S.luot chặn kết quả cũ) — không thì đổi lọc lúc đang tải là quay vòng mãi (14/12)
+  S.trang = 0; S.het = false; if (!giu) S.ds = []; S.tong = null; S.luot++; Object.keys(TP).forEach((k) => delete TP[k]);   // tồn tượng lẻ lấy lại mỗi lần tải danh sách
+  if (!giu) { $('luoi').innerHTML = ''; $('dem').innerHTML = '<span class="xoay"></span>'; }
   $('luoi').classList.toggle('ngang', khungNgang());
   $('tenMuc').textContent = S.q.trim() ? `Tìm: ${S.q.trim()}` : S.nhom && NHOM[S.nhom] ? NHOM[S.nhom].ten : 'Tất cả sản phẩm';
-  window.scrollTo({ top: 0 });
+  if (!giu) window.scrollTo({ top: 0 });
   await taiTiep();
+}
+let _tuThu;   // máy chủ bận: tự thử lại mỗi 30 giây (chỉ khi đang mở trang)
+function henThuLai(luot) { clearTimeout(_tuThu); _tuThu = setTimeout(() => { if (luot !== S.luot) return; if (document.hidden) henThuLai(luot); else taiTiep(); }, 30000); }
+function hienSan() {   // vẽ bản lưu lần trước, kèm giờ của số liệu
+  const x = docSan(); if (!x || !xemMacDinh()) return false;
+  datNen(x.nhom, x.cn, x.dem); x.ds.forEach((m) => { MAU[m.mau_id] = m; });
+  S.ds = x.ds; $('luoi').classList.remove('ngang'); $('luoi').innerHTML = x.ds.map(theHtml).join('');
+  $('dem').innerHTML = `<span class="badge cam" title="Số liệu lần mở trước, đang lấy số mới">Số lúc ${gioVN(new Date(x.luc).toISOString())}</span><span class="so-dem"> ${so(x.tong ?? x.ds.length)} sản phẩm</span>`;
+  return true;
 }
 async function taiTiep() {
   if (S.dangTai || S.het) return;
-  S.dangTai = true; const luot = S.luot;
+  clearTimeout(_tuThu); S.dangTai = true; const luot = S.luot;
   $('cuoi').innerHTML = '<span class="xoay"></span>';
   try {
     const [bang, sel] = laKhach() ? ['sp_kh_mau', 'mau_id,ten,ma,nhom_duong,so_bien_the,so_anh,anh,gia_min,gia_max,con_hang,noi_bat,rieng']
@@ -1104,12 +1151,14 @@ async function taiTiep() {
       clearTimeout(window._timLuotT); const q = S.q.trim();
       if (q) window._timLuotT = setTimeout(() => { if (luot === S.luot) ghiLuot('tim', { q, so: tong ?? (d || []).length }); }, 2500); }
     (d || []).forEach((m) => { MAU[m.mau_id] = m; });
+    if (S.trang === 0) { S.ds = []; $('luoi').innerHTML = ''; if (xemMacDinh()) luuSan({ ds: d || [], tong }); }   // số mới về: thay bản lưu
     S.ds = S.ds.concat(d || []); S.trang++;
     if (!d || d.length < MOI_TRANG) S.het = true;
     $('luoi').insertAdjacentHTML('beforeend', (d || []).map(theHtml).join('')); boSungTp(d || []);
     $('dem').innerHTML = `${so(S.tong ?? S.ds.length)} sản phẩm`;
     $('cuoi').innerHTML = S.het ? (S.ds.length ? '' : '<div class="trong">Không có sản phẩm nào khớp bộ lọc</div>') : '';
-  } catch (e) { if (luot !== S.luot) return; $('cuoi').innerHTML = `<span style="color:var(--do)">Lỗi tải: ${esc(e.message)}</span> <button class="nut nho" onclick="S.dangTai=false;taiTiep()">Thử lại</button>`; }
+  } catch (e) { if (luot !== S.luot) return; $('cuoi').innerHTML = `<span style="color:var(--do)">Lỗi tải: ${esc(e.message)}</span> <button class="nut nho" onclick="S.dangTai=false;taiTiep()">Thử lại</button>`; if (e.tam) henThuLai(luot);
+    if (!S.ds.length) $('dem').textContent = ''; else { const b = $('dem').querySelector('.badge'); if (b && !b.dataset.ban) { b.dataset.ban = 1; b.textContent = 'Máy bận · ' + b.textContent.toLowerCase(); b.title = 'Máy chủ đang bận, tự thử lại mỗi 30 giây'; } } }
   finally { if (luot === S.luot) S.dangTai = false; }
 }
 // khung ảnh ngang theo nhóm đang xem (sp_nhom.khung_ngang). Danh sách lẫn nhiều nhóm (Tất cả, nhóm mẹ) giữ ô vuông cho các hàng thẳng đều
@@ -1170,13 +1219,14 @@ function giaSiThe(m) {   // dòng giá sỉ trên ô (nhân viên / quản lý) 
   return `<div class="gia-si">Sỉ: ${!b ? 'chưa có' : a === b ? `<b>${tien(a)}</b>` : `<b><span class="gia-day">${so(a)} – ${tien(b)}</span><span class="gia-ngan">từ ${tien(a)}</span></b>`}</div>`;
 }
 const anKhach = (m) => !!(m.an || m.nhom_an || m.chi_nv);   // ẩn với khách (sản phẩm hoặc nhóm); nhân viên vẫn thấy
-function theHtml(m) {   // ô sản phẩm kiểu web Kiot: ảnh vuông, tên 2 dòng, giá đỏ, nút cam nhạt; HẾT HÀNG = thẻ đỏ góc ảnh (anh Hải 10/12)
+function theHtml(m, i) {   // i < 6 = ảnh trên màn hình đầu: tải ngay, ưu tiên
+    // ô sản phẩm kiểu web Kiot: ảnh vuông, tên 2 dòng, giá đỏ, nút cam nhạt; HẾT HÀNG = thẻ đỏ góc ảnh (anh Hải 10/12)
   const t = tonCua(m), kh = laKhach(), chon = S.chonNhieu && S.daChon.has(m.mau_id);
   const het = m.rieng ? false : kh ? !(m.loc ? m.loc.c : m.con_hang) : t <= 0;   // sản phẩm tự thêm: không giá, không tồn
   const [g0, g1] = m.loc ? m.loc.g || [] : [m.gia_min, m.gia_max];   // đang lọc kích thước / chất liệu: giá của các mẫu khớp
   const thieu = het && !kh ? thieuCua(m.mau_id, KHO) : [];   // bộ combo đang hết: tượng lẻ nào thiếu (nhân viên / quản lý)
   return `<div class="the${m.dang_ban === false ? ' ngung' : ''}${m.rieng ? ' rieng' : ''}${chon ? ' da-chon' : ''}" data-id="${m.mau_id}">
-    <div class="anh">${m.anh ? `<img loading="lazy" alt="" src="${esc(thumb(m.anh))}" data-goc="${esc(m.anh)}" onerror="anhLoi(this)">` : '<span class="khong">Chưa có ảnh</span>'}
+    <div class="anh">${m.anh ? `<img ${i < 6 && S.trang < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} alt="" src="${esc(thumb(m.anh))}" data-goc="${esc(m.anh)}" onerror="anhLoi(this)">` : '<span class="khong">Chưa có ảnh</span>'}
       ${S.chonNhieu ? `<span class="o-chon">${chon ? '✓' : ''}</span>` : ''}
       <div class="goc">${het ? '<span class="badge het">Hết hàng</span>' : ''}${m.noi_bat ? '<span class="badge den">Nổi bật</span>' : ''}${m.cho_duyet ? '<span class="badge cam">Chờ duyệt</span>' : !kh && anKhach(m) ? '<span class="badge nv" title="Khách / đại lý không thấy — nhân viên vẫn thấy">Ẩn khách</span>' : ''}${m.dang_ban === false ? '<span class="badge">Ngừng KD</span>' : ''}</div>
       ${m.so_anh > 1 ? `<span class="so-anh">${m.so_anh} ảnh</span>` : ''}</div>
@@ -2739,25 +2789,35 @@ $('tenNguoi').onclick = () => {
 };
 
 // ── KHỞI ĐỘNG ──
+// kiểm thẻ phiên (hết hạn / bị khoá / đăng xuất nơi khác / đổi vai) CÙNG LÚC với tải dữ liệu; trả true = người vào đã đổi -> vào lại từ đầu.
+// CHỈ bỏ thẻ khi CSDL trả lời rõ là thẻ hết hiệu lực — máy chủ bận thì giữ (trước 22/12 máy chủ lỗi là bị đăng xuất oan)
+async function kiemPhien() {
+  const g = taiKhoanGoc(), k = khachTk();
+  try {
+    if (g) { const t = await api('/rest/v1/rpc/sp_toi', { method: 'POST', body: {}, headers: hdGoc() });
+      if ((taiKhoanGoc() || {}).the !== g.the) return false;   // vừa đăng nhập / đăng xuất trong lúc chờ
+      if (!t) { localStorage.removeItem('spThe'); return true; }
+      if (t.vai_tro && t.vai_tro !== g.vai_tro) { localStorage.setItem('spThe', JSON.stringify(Object.assign(g, { vai_tro: t.vai_tro }))); return true; }
+    } else if (k && laKhach() && !xemNhu()) { const t = await api('/rest/v1/rpc/sp_kh_toi', { method: 'POST', body: {} });
+      if ((khachTk() || {}).the !== k.the) return false;
+      if (!t) { localStorage.removeItem('spKh'); return true; }
+      const doi = t.loai !== k.loai || t.ten !== k.ten || t.loai_ten !== k.loai_ten; localStorage.setItem('spKh', JSON.stringify(Object.assign(k, t))); return doi; }
+  } catch (e) {}
+  return false;
+}
+let _luotVao = 0;
+function thuNen(lv) { setTimeout(() => { if (lv !== _luotVao) return; if (document.hidden) thuNen(lv); else taiNen().catch(() => thuNen(lv)); }, 30000); }   // danh mục chưa tải được: thử lại mỗi 30 giây
 async function batDau() {
-  if (taiKhoanGoc()) {   // thẻ phiên còn hiệu lực? (hết hạn 30 ngày / bị khoá / đăng xuất nơi khác -> bỏ). Kiểm bằng thẻ GỐC kể cả lúc đang xem như
-    try { const t = await api('/rest/v1/rpc/sp_toi', { method: 'POST', body: {}, headers: hdGoc() }); if (!t) localStorage.removeItem('spThe');
-      else if (t.vai_tro && t.vai_tro !== taiKhoanGoc().vai_tro) localStorage.setItem('spThe', JSON.stringify(Object.assign(taiKhoanGoc(), { vai_tro: t.vai_tro }))); }
-    catch (e) { if (!/fetch|network/i.test(e.message)) localStorage.removeItem('spThe'); }
-  }
+  const lv = ++_luotVao;
   const xn = docLs('spXemNhu');
   if (xn && !laAdminGoc()) localStorage.removeItem('spXemNhu');   // hết là admin / đã đăng xuất -> bỏ xem như
   else if (xn && xn.kieu !== 'an' && !(Date.now() - (xn.luc || 0) < 6 * 3600e3)) {   // thẻ xem như sống 12 tiếng -> quá 6 tiếng xin thẻ mới
     try { const j = await api('/rest/v1/rpc/sp_xem_nhu', { method: 'POST', body: { p_kieu: xn.kieu, p_loai: xn.loai || null }, headers: hdGoc() });
       localStorage.setItem('spXemNhu', JSON.stringify(Object.assign(xn, { the: j.the, luc: Date.now() }))); }
-    catch (e) { if (!/fetch|network/i.test(e.message)) { localStorage.removeItem('spXemNhu'); toast('Đã thoát Xem như: ' + e.message); } }
+    catch (e) { if (!e.tam && !/fetch|network/i.test(e.message)) { localStorage.removeItem('spXemNhu'); toast('Đã thoát Xem như: ' + e.message); } }
   }
   veXemNhu();
-  if (khachTk() && laKhach() && !xemNhu()) {   // thẻ khách còn hiệu lực? (hết 90 ngày / bị khoá / đặt lại mật khẩu -> bỏ)
-    try { const t = await api('/rest/v1/rpc/sp_kh_toi', { method: 'POST', body: {} });
-      if (!t) localStorage.removeItem('spKh'); else localStorage.setItem('spKh', JSON.stringify(Object.assign(khachTk(), t))); }
-    catch (e) { if (!/fetch|network/i.test(e.message)) localStorage.removeItem('spKh'); }
-  }
+  const phien = kiemPhien();
   const tk = taiKhoan(), kh = laKhach(), ktk = laKhachTk() ? khachTk() : null;
   Object.keys(MAU).forEach((k) => delete MAU[k]); if (!laQuanTri()) { S.ncc = ''; nccHienChon(); } if (!laQuanLy()) { S.ql = ''; $('o-ql').value = ''; S.chonNhieu = false; S.daChon.clear(); $('thanhChon').hidden = true; }
   $('dangNhap').hidden = true; $('app').hidden = false;
@@ -2771,10 +2831,17 @@ async function batDau() {
   [...$('o-sx').options].forEach((o) => { if (/^gia/.test(o.value)) o.hidden = !coGia; });
   $('o-gia').hidden = !coGia; if (!coGia) S.gia = ''; veOGia();
   if (!coGia && /^gia/.test(S.sx)) { S.sx = 'moi'; $('o-sx').value = 'moi'; }
-  try { await taiNen(); } catch (e) { $('dem').innerHTML = `<span style="color:var(--do)">Lỗi: ${esc(e.message)}</span>`; return; }
-  if (!tk && !kh && !CN.length && !xemNhu()) { localStorage.removeItem('spMk'); hienCong(false); $('maLoi').textContent = 'Mã vào đã đổi — hỏi quản lý mã mới'; return; }
-  await taiLai();
-  ghiLuot('vao');
+  SAN = {}; const kho0 = KHO, coSan = hienSan();
+  phien.then((doi) => { if (doi && lv === _luotVao) { xoaSan(); batDau(); } });
+  const ds = taiLai(coSan);   // danh sách tải cùng lúc với nhóm, không đợi nhau
+  let loiNen = null; try { await taiNen(false); } catch (e) { loiNen = e; }
+  if (lv !== _luotVao) return;
+  if (loiNen) { thuNen(lv); if (!coSan) $('dsNhom').innerHTML = `<div class="trong">Chưa tải được danh mục<br><button class="nut nho" onclick="batDau()">Thử lại</button></div>`; }
+  else if (!tk && !kh && !CN.length && !xemNhu()) { localStorage.removeItem('spMk'); xoaSan(); hienCong(false); $('maLoi').textContent = 'Mã vào đã đổi — hỏi quản lý mã mới'; return; }
+  ds.then(() => { if (lv !== _luotVao || loiNen) return;
+    if (KHO !== kho0 && S.trang) $('luoi').innerHTML = S.ds.map(theHtml).join('');   // kho đã nhớ không còn -> vẽ lại tồn tất cả kho
+    taiPhu(); });
+  if (!loiNen) ghiLuot('vao');
   // mở thẳng link #sp=…: chèn trang danh sách phía trước để nút ✕ / Esc / Back quay về danh sách, không thoát khỏi app
   const m = location.hash.match(/^#sp=(\d+)/);
   if (m && !(history.state && history.state.sp)) { history.replaceState(null, '', location.pathname + location.search); moChiTiet(+m[1]); }
